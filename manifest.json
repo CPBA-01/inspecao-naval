@@ -1,0 +1,9 @@
+{
+  "name": "Inspeção Naval · CPBA",
+  "short_name": "Inspeção Naval",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f2f4f8",
+  "theme_color": "#0b1f3a",
+  "lang": "pt-BR"
+}
