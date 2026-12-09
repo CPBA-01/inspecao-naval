@@ -128,6 +128,7 @@ textarea.in{min-height:76px;resize:vertical}
 .kv span{color:#6a7586}
 .reset{margin:30px auto 0;display:block}
 .app.largo{max-width:1100px}
+.who{flex-wrap:wrap;row-gap:6px}
 a.btn{text-decoration:none}
 .days{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px}
 .day{flex:0 0 118px;background:#fff;border:1px solid #e1e6ee;border-radius:14px;padding:9px 10px;text-align:left;display:flex;flex-direction:column;gap:3px}
@@ -274,6 +275,7 @@ function render(){
  else if(VIEW==='entrada')VIEW='main';
  if(['acao','info','meios','abord','infr','cadinf','equipe','resumo'].indexOf(VIEW)>=0&&!A())VIEW='main';
  if(VIEW==='cadinf'&&!S.draft)VIEW='infr';
+ if(SESS&&SESS.usuario.conferente&&VIEW!=='conf'&&VIEW!=='conffic')VIEW='conf';
  cab();
  document.querySelector('.app').classList.toggle('largo',VIEW==='conf'||VIEW==='conffic');
  var f=TELAS[VIEW]||TELAS.main;$('v').innerHTML=f();
@@ -289,7 +291,7 @@ TELAS.entrada=function(){var av=(!ARMAZ||EMBUTIDO)?'<div class="erro" style="fon
  +'<div class="hint" style="text-align:center">O aparelho lembra o código por 7 dias.<br>Esqueceu o código? Peça um novo ao Chefe do Departamento de Segurança do Tráfego Aquaviário.</div></main>'};
 function entrar(){var c=$('cod').value.trim(),b=document.querySelector('main .btn.acc');if(c.length<4){$('cerr').innerHTML='<div class="erro">Digite o código completo.</div>';return}
  b.disabled=true;b.textContent='ENTRANDO…';$('cerr').innerHTML='';
- chamar('entrar',{codigo:c,dispositivo:dispositivo()}).then(function(r){guardarSessao(r);ir('main');atualizarDoMotor()}).catch(function(e){b.disabled=false;b.textContent='ENTRAR';$('cerr').innerHTML='<div class="erro">'+esc(msgErro(e))+'</div>'})}
+ chamar('entrar',{codigo:c,dispositivo:dispositivo()}).then(function(r){guardarSessao(r);if(r.usuario.conferente){CONF.dias=null;CONF.erro='';ir('conf')}else{ir('main');atualizarDoMotor()}}).catch(function(e){b.disabled=false;b.textContent='ENTRAR';$('cerr').innerHTML='<div class="erro">'+esc(msgErro(e))+'</div>'})}
 function sair(){var n=S.acoes.length;sheet('<h3>Sair deste aparelho?</h3><div style="font-size:15.5px">'+(n?'As '+n+' Ação(ões) em andamento continuam guardadas neste aparelho e voltam quando você entrar de novo. ':'')+'Para entrar de novo, será preciso digitar o código de acesso.</div><div class="g2"><button class="btn" onclick="fecharSheet()">Cancelar</button><button class="btn pri" onclick="fecharSheet();encerrarSessao()">Sair</button></div>')}
 
 /* ---------- menu principal ---------- */
@@ -297,7 +299,7 @@ TELAS.main=function(){S.cur=null;
  var h='<main><div class="row" style="justify-content:flex-end"><button class="lnk" onclick="sair()">Sair</button></div>'
  +'<button class="btn acc big" onclick="novaAcao()">NOVA AÇÃO DE INSPEÇÃO NAVAL</button>'
  +'<button class="btn" style="border:2px solid #143a6b;color:#143a6b;min-height:58px;padding:0 6px" onclick="abrirSemIN()"><span style="white-space:nowrap;font-size:15px;letter-spacing:-.1px">NÃO HOUVE INSPEÇÃO NAVAL NO DIA DE HOJE</span></button>';
- if(SESS&&SESS.usuario.conferente)h+='<button class="mi" style="margin-top:4px" onclick="CONF.dia=null;ir(\'conf\')"><span class="ic">'+ICO.abord+'</span><span style="flex:1"><span class="mt">APROVAÇÃO DE FICHAS</span><span class="ms">Conferente da '+esc(SESS.usuario.om)+'</span></span>'+ICO.chev+'</button>';
+ if(SESS&&SESS.usuario.aprova)h+='<button class="mi" style="margin-top:4px" onclick="CONF.dias=null;CONF.erro=\'\';ir(\'conf\')"><span class="ic">'+ICO.abord+'</span><span style="flex:1"><span class="mt">APROVAÇÃO DE FICHAS</span><span class="ms">Acesso total · aprovação da '+esc(SESS.usuario.om)+'</span></span>'+ICO.chev+'</button>';
  h+='<div class="lbl">ABRIR INSPEÇÃO NAVAL INICIADA · '+S.acoes.length+'</div>';
  if(!S.acoes.length)h+='<div class="hint" style="margin:0 4px">Nenhuma Ação em andamento neste aparelho.</div>';
  S.acoes.slice().reverse().forEach(function(a){
@@ -593,6 +595,7 @@ function envSemIN(){var s=S.semin;if(!s.idEnvio){s.idEnvio=uid()+uid();save()}fe
   sheet('<h3>Registro enviado</h3><div class="card"><div class="t1">'+esc(r.codigo)+'</div><div class="t2">'+esc(s.pin)+' · sem Inspeção Naval</div></div><button class="btn pri big" onclick="fecharSheet();VIEW=\'main\';history.replaceState({v:\'main\'},\'\',\'#main\');render()">VOLTAR À TELA DE ABERTURA</button>')
  },falhaEnvio)}
 
+function botaoSaidaConf(){return SESS&&SESS.usuario.conferente?'<button class="btn back" onclick="sair()">Sair</button>':'<button class="btn back" onclick="ir(\'main\')">Voltar à tela de abertura</button>'}
 /* ---------- conferente: aprovação ficha a ficha ---------- */
 var CONF={dia:null,dias:null,dest:[],erro:'',ficha:null,carregando:false};
 var SEMANA=['dom','seg','ter','qua','qui','sex','sáb'];
@@ -608,7 +611,7 @@ TELAS.conf=function(){
  if(!CONF.dias&&!CONF.carregando&&!CONF.erro){setTimeout(function(){carregarConf()},0)}
  var h='<div class="ctx"><div style="flex:1;min-width:0"><div class="k">Conferente · '+esc(SESS.usuario.om)+'</div><b>Aprovação de fichas</b></div><button class="lnk" onclick="carregarConf(true)">Atualizar</button></div><main>';
  if(CONF.erro)h+='<div class="erro">'+esc(CONF.erro)+'</div>';
- if(!CONF.dias){h+='<div class="carreg">'+(CONF.carregando?'Carregando as fichas…':'')+'</div>'+'<button class="btn back" onclick="ir(\'main\')">Voltar à tela de abertura</button></main>';return h}
+ if(!CONF.dias){h+='<div class="carreg">'+(CONF.carregando?'Carregando as fichas…':'')+'</div>'+botaoSaidaConf()+'</main>';return h}
  h+='<div class="days">'+CONF.dias.map(function(d){var e=estadoDia(d);return '<button class="day'+(d.data===CONF.dia?' sel':'')+'" onclick="CONF.dia=\''+d.data+'\';render()"><span class="dw">'+(d.data===hoje()?'hoje':semana(d.data))+'</span><span class="dd">'+brc(d.data)+'</span><span class="pill '+e[0]+'" style="align-self:flex-start;white-space:normal;line-height:1.15">'+e[1]+'</span></button>'}).join('')+'</div>';
  var d=CONF.dias.filter(function(x){return x.data===CONF.dia})[0];
  var pend=d.fichas.filter(function(f){return f.situacao==='Aguardando'}).length,apr=d.fichas.filter(function(f){return f.situacao==='Aprovada'}).length,rec=d.fichas.length-pend-apr;
@@ -633,7 +636,7 @@ TELAS.conf=function(){
    +'<div class="t2">Destinatários: '+(CONF.dest.length?esc(CONF.dest.join(', ')):'<b style="color:#b42318">nenhum cadastrado</b>')+'</div></div>';
  }
  h+='<div class="card"><div class="t1">Achou um erro?</div><div class="t2">O conferente não altera fichas. Recuse com o motivo, ou avise o Chefe do Departamento de Segurança do Tráfego Aquaviário, que corrige na planilha.</div></div>';
- return h+'<button class="btn back" onclick="ir(\'main\')">Voltar à tela de abertura</button></main>'};
+ return h+botaoSaidaConf()+'</main>'};
 function abrirFichaConf(cod){CONF.ficha=null;CONF.erroFicha='';ir('conffic');
  chamar('confFicha',{codigo:cod}).then(function(r){CONF.ficha=r.ficha;if(VIEW==='conffic')render()},function(e){CONF.erroFicha=msgErro(e);if(VIEW==='conffic')render()})}
 function dec1(n){return String(Math.round(Number(n||0)*10)/10).replace('.',',')}
@@ -674,8 +677,8 @@ function baixarArquivo(data,fmt){sheet('<h3>Gerando '+(fmt==='pdf'?'o PDF':'o CS
 /* ---------- início ---------- */
 window.addEventListener('online',function(){render();atualizarDoMotor()});window.addEventListener('offline',function(){render()});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){navigator.serviceWorker.register('sw.js').catch(function(){})}
-(function(){var h=(location.hash||'').slice(1);if(SESS)setTimeout(atualizarDoMotor,300);
- if(SESS&&(h==='conf'||h==='conffic')&&SESS.usuario.conferente){history.replaceState({v:'main'},'','#main');history.pushState({v:'conf'},'','#conf');VIEW='conf';render();return}
+(function(){var h=(location.hash||'').slice(1);if(SESS&&!SESS.usuario.conferente)setTimeout(atualizarDoMotor,300);
+ if(SESS&&(h==='conf'||h==='conffic')&&(SESS.usuario.conferente||SESS.usuario.aprova)){history.replaceState({v:'main'},'','#main');history.pushState({v:'conf'},'','#conf');VIEW='conf';render();return}
  if(!S.logado){VIEW='entrada';history.replaceState({v:VIEW},'','#entrada');render();return}
  var sub=['acao','info','meios','abord','infr','cadinf','equipe','resumo'];
  history.replaceState({v:'main'},'','#main');VIEW='main';
