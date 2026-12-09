@@ -149,6 +149,8 @@ var HER='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIwAAADICAYAAAA6CQlEAADIe
 var MOTOR=(window.CONFIG&&window.CONFIG.MOTOR_URL)||'';
 var SK='inspecao-naval-sessao';
 var SESS=null;try{SESS=JSON.parse(localStorage.getItem(SK))}catch(e){}
+var ARMAZ=(function(){try{var k='__teste__';localStorage.setItem(k,'1');localStorage.removeItem(k);return true}catch(e){return false}})();
+var EMBUTIDO=/FBAN|FBAV|Instagram|WhatsApp|Line\/|; wv\)|GSA\//i.test(navigator.userAgent||'');
 var DADOS={pins:[],locs:{},meios:[],comb:['Gasolina','ODR'],enq:[]};
 var TIPOS=['Pesca','Transporte de passageiros','Transporte de passageiros e pesca','Esporte e recreio (exceto motoaquáticas)','Motoaquática','Balsa','Rebocador','Draga','Outra'];
 var TIPOS_CURTO={'Transporte de passageiros':'Passageiros','Transporte de passageiros e pesca':'Passageiros e pesca','Esporte e recreio (exceto motoaquáticas)':'Esporte e recreio'};
@@ -206,17 +208,20 @@ function meioInfo(n){return DADOS.meios.filter(function(m){return m[1]===n})[0]}
 function meioTxt(n){var m=meioInfo(n);if(!m)return n;return m[0]==='Viatura'?(n+' – '+m[2].split(' – ')[0]):(n+' ('+m[2]+')')}
 
 /* ---------- motor ---------- */
-function dispositivo(){var k='inspecao-naval-aparelho',d=localStorage.getItem(k);if(!d){d=uid()+uid();localStorage.setItem(k,d)}return d}
+function dispositivo(){var k='inspecao-naval-aparelho',d=null;try{d=localStorage.getItem(k);if(!d){d=uid()+uid();localStorage.setItem(k,d)}}catch(e){d=d||'sem-armazenamento'}return d}
 function chamar(acao,dados){
  if(!MOTOR||MOTOR.indexOf('COLE')>=0)return Promise.reject({mensagem:'O endereço do motor ainda não foi configurado (arquivo config.js).'});
  var corpo=Object.assign({acao:acao,token:SESS&&SESS.token},dados||{});
- return fetch(MOTOR,{method:'POST',body:JSON.stringify(corpo),redirect:'follow'}).then(function(r){return r.json()},function(){throw {rede:true,mensagem:'Sem conexão com o sistema. Nada foi perdido: tente de novo quando houver sinal.'}})
+ var ctl=window.AbortController?new AbortController():null,tmo=setTimeout(function(){if(ctl)ctl.abort()},45000);
+ return fetch(MOTOR,{method:'POST',body:JSON.stringify(corpo),redirect:'follow',signal:ctl?ctl.signal:undefined}).then(function(r){clearTimeout(tmo);return r.text().then(function(t){try{return JSON.parse(t)}catch(e){throw {mensagem:'O sistema respondeu de forma inesperada (HTTP '+r.status+'). Avise o administrador: '+t.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').slice(0,160)}}})},function(e){clearTimeout(tmo);throw {rede:true,mensagem:(e&&e.name==='AbortError')?'O sistema demorou demais para responder. Nada foi perdido: tente de novo.':'Sem conexão com o sistema. Nada foi perdido: tente de novo quando houver sinal.'}})
  .then(function(r){if(!r||!r.ok){if(r&&r.erro==='SESSAO'){encerrarSessao(r.mensagem)}throw r||{mensagem:'Resposta inválida do sistema.'}}return r})}
 function encerrarSessao(msg){SESS=null;try{localStorage.removeItem(SK)}catch(e){}carregarEstado();VIEW='entrada';try{history.replaceState({v:'entrada'},'','#entrada')}catch(e){}render();if(msg)setTimeout(function(){toast(msg)},100)}
-function guardarSessao(r){SESS={token:r.token||SESS.token,usuario:r.usuario,modo:r.modo,cad:r.cad,em:Date.now()};localStorage.setItem(SK,JSON.stringify(SESS));carregarEstado();aplicarCad()}
+function guardarSessao(r){SESS={token:r.token||SESS.token,usuario:r.usuario,modo:r.modo,cad:r.cad,em:Date.now()};try{localStorage.setItem(SK,JSON.stringify(SESS))}catch(e){};carregarEstado();aplicarCad()}
 function atualizarDoMotor(){if(!SESS)return;chamar('cadastros').then(function(r){guardarSessao(r);if(VIEW==='main')render()},function(){});
  chamar('meusEnvios').then(function(r){S.envios=r.envios;save();if(VIEW==='main')render()},function(){})}
-function msgErro(e){return (e&&e.mensagem)||'Erro inesperado. Tente de novo.'}
+function msgErro(e){return (e&&e.mensagem)||('Erro na página: '+((e&&e.message)||e||'desconhecido')+'. Tente de novo; se repetir, avise o administrador.')}
+window.addEventListener('error',function(ev){try{toast('Erro na página: '+ev.message)}catch(x){}});
+window.addEventListener('unhandledrejection',function(ev){try{toast(msgErro(ev.reason))}catch(x){}});
 
 /* ---------- cálculos ---------- */
 function totAb(a){var t=0;TIPOS.forEach(function(k){t+=(a.abord[k]||0)});return t}
@@ -271,14 +276,15 @@ function render(){
 
 var TELAS={};
 /* ---------- entrada ---------- */
-TELAS.entrada=function(){return '<main style="padding-top:36px"><div class="ttl">Entrar</div>'
+TELAS.entrada=function(){var av=(!ARMAZ||EMBUTIDO)?'<div class="erro" style="font-size:15px;line-height:1.4">'+(!ARMAZ?'Este navegador está bloqueando o armazenamento da página (modo anônimo ou navegador dentro de outro aplicativo). Sem isso, o formulário não consegue salvar o que for preenchido.':'A página foi aberta dentro de outro aplicativo (WhatsApp, Instagram etc.), que pode travar o sistema.')+'<br><b>Abra no Chrome (Android) ou no Safari (iPhone):</b> toque nos três pontinhos ou no ícone de compartilhar e escolha "Abrir no navegador".</div>':'';
+ return '<main style="padding-top:36px">'+av+'<div class="ttl">Entrar</div>'
  +'<div class="hint" style="margin:-4px 2px 6px;font-size:15px">Digite o seu código de acesso individual.</div>'
  +'<div class="card col"><div><label for="cod">Código de acesso</label><input class="in" id="cod" type="password" inputmode="numeric" maxlength="8" autocomplete="off" style="font-size:22px;letter-spacing:6px;text-align:center" onkeydown="if(event.key===\'Enter\')entrar()"></div>'
  +'<div id="cerr"></div><button class="btn acc big" onclick="entrar()">ENTRAR</button></div>'
  +'<div class="hint" style="text-align:center">O aparelho lembra o código por 7 dias.<br>Esqueceu o código? Peça um novo ao Chefe do Departamento de Segurança do Tráfego Aquaviário.</div></main>'};
 function entrar(){var c=$('cod').value.trim(),b=document.querySelector('main .btn.acc');if(c.length<4){$('cerr').innerHTML='<div class="erro">Digite o código completo.</div>';return}
  b.disabled=true;b.textContent='ENTRANDO…';$('cerr').innerHTML='';
- chamar('entrar',{codigo:c,dispositivo:dispositivo()}).then(function(r){guardarSessao(r);ir('main');atualizarDoMotor()},function(e){b.disabled=false;b.textContent='ENTRAR';$('cerr').innerHTML='<div class="erro">'+esc(msgErro(e))+'</div>'})}
+ chamar('entrar',{codigo:c,dispositivo:dispositivo()}).then(function(r){guardarSessao(r);ir('main');atualizarDoMotor()}).catch(function(e){b.disabled=false;b.textContent='ENTRAR';$('cerr').innerHTML='<div class="erro">'+esc(msgErro(e))+'</div>'})}
 function sair(){var n=S.acoes.length;sheet('<h3>Sair deste aparelho?</h3><div style="font-size:15.5px">'+(n?'As '+n+' Ação(ões) em andamento continuam guardadas neste aparelho e voltam quando você entrar de novo. ':'')+'Para entrar de novo, será preciso digitar o código de acesso.</div><div class="g2"><button class="btn" onclick="fecharSheet()">Cancelar</button><button class="btn pri" onclick="fecharSheet();encerrarSessao()">Sair</button></div>')}
 
 /* ---------- menu principal ---------- */
