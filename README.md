@@ -1,0 +1,43 @@
+# Inspeção Naval · Capitania dos Portos da Bahia
+
+Página do **Sistema de Controle de Inspeções Navais** da Capitania dos Portos da Bahia (CPBA), Marinha do Brasil.
+
+**Endereço da página:** https://cpba-01.github.io/inspecao-naval/
+
+## Para que serve
+
+- **Inspetores** lançam no celular cada Ação de Inspeção Naval: equipe, meios (ciclos do motor e odômetro), abastecimentos, abordagens e infrações. Também registram os dias em que não houve Inspeção Naval.
+- **Conferentes** aprovam ou recusam cada ficha e enviam o compilado diário por e-mail.
+- Só as fichas aprovadas entram no arquivo do dia (PDF e CSV) e nas estatísticas.
+
+O acesso é feito com um código individual. Sem código, a página não mostra nenhum dado.
+
+## Como o sistema está montado
+
+| Parte | Onde fica |
+| --- | --- |
+| Página (este repositório) | GitHub, conta CPBA-01 |
+| Motor (Apps Script), planilha com os dados e cadastros, PDFs e CSVs diários | Google Drive da conta cpsalv01, pasta "Inspeção Naval" |
+
+Este repositório não guarda nenhum dado das fichas, nomes, NIPs, códigos ou e-mails. Tudo isso fica na conta cpsalv01.
+
+## Arquivos
+
+| Arquivo | Função |
+| --- | --- |
+| `index.html` | A página: formulário do inspetor e aprovação do conferente |
+| `config.js` | Endereço do motor. **É o único arquivo que se edita aqui.** Nas atualizações, não substitua |
+| `sw.js` | Guarda a página no celular para que ela abra mesmo sem sinal |
+| `manifest.json` e `icone-*.png` | Permitem instalar a página como ícone na tela do celular |
+
+## Administração
+
+- **Cadastros** (militares, códigos de acesso, conferentes, destinatários, meios, localidades): abas da planilha "Inspeção Naval – CPBA" e menu **Inspeção Naval**, na conta cpsalv01.
+- **Correção de fichas:** feita pelo Chefe do Departamento de Segurança do Tráfego Aquaviário, direto na planilha, com o menu *Refazer arquivo do dia*.
+- **Guias de instalação, uso do GitHub e atualização:** na pasta "Inspeção Naval" do Drive da conta cpsalv01.
+
+## Atualizar a página
+
+1. *Add file* → *Upload files* → arraste os arquivos novos (nunca o `config.js`) → *Commit changes*.
+2. Aguarde a bolinha verde na aba *Actions* (de 1 a 3 minutos).
+3. Para voltar a uma versão anterior: *Commits* → escolha a data → `<>` → *Code* → *Download ZIP* → envie de novo esses arquivos.
