@@ -8,6 +8,7 @@ Página do **Sistema de Controle de Inspeções Navais** da Capitania dos Portos
 
 - **Inspetores** lançam no celular cada Ação de Inspeção Naval: equipe, meios (ciclos do motor e odômetro), abastecimentos, abordagens e infrações. Também registram os dias em que não houve Inspeção Naval.
 - **Conferentes** aprovam ou recusam cada ficha e enviam o compilado diário por e-mail.
+- **Corretores** corrigem, cancelam ou devolvem fichas, sempre com motivo registrado.
 - Só as fichas aprovadas entram no arquivo do dia (PDF e CSV) e nas estatísticas.
 
 O acesso é feito com um código individual. Sem código, a página não mostra nenhum dado.
@@ -33,7 +34,7 @@ Este repositório não guarda nenhum dado das fichas, nomes, NIPs, códigos ou e
 ## Administração
 
 - **Cadastros** (militares, códigos de acesso, conferentes, destinatários, meios, localidades): abas da planilha "Inspeção Naval – CPBA" e menu **Inspeção Naval**, na conta cpsalv01.
-- **Correção de fichas:** feita pelo Chefe do Departamento de Segurança do Tráfego Aquaviário, direto na planilha, com o menu *Refazer arquivo do dia*.
+- **Correção de fichas:** pela própria página, com perfil *Corretor* (Chefe do Departamento de Segurança do Tráfego Aquaviário e substituto eventual). Toda correção exige motivo e guarda a versão anterior na aba *Histórico de correções*. Ninguém além do administrador precisa de acesso à planilha.
 - **Guias de instalação, uso do GitHub e atualização:** na pasta "Inspeção Naval" do Drive da conta cpsalv01.
 
 ## Atualizar a página

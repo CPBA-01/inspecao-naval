@@ -275,9 +275,9 @@ function render(){
  else if(VIEW==='entrada')VIEW='main';
  if(['acao','info','meios','abord','infr','cadinf','equipe','resumo'].indexOf(VIEW)>=0&&!A())VIEW='main';
  if(VIEW==='cadinf'&&!S.draft)VIEW='infr';
- if(SESS&&SESS.usuario.conferente&&VIEW!=='conf'&&VIEW!=='conffic')VIEW='conf';
+ if(SESS&&SESS.usuario.lanca===false){var u=SESS.usuario,ok=[];if(u.aprova)ok=ok.concat(['conf','conffic']);if(u.corrige)ok=ok.concat(['cor','corfic','corsem','acao','info','meios','abord','infr','cadinf','equipe','resumo']);if(ok.indexOf(VIEW)<0)VIEW=u.aprova?'conf':'cor'}
  cab();
- document.querySelector('.app').classList.toggle('largo',VIEW==='conf'||VIEW==='conffic');
+ document.querySelector('.app').classList.toggle('largo',VIEW==='conf'||VIEW==='conffic'||VIEW==='cor'||VIEW==='corfic');
  var f=TELAS[VIEW]||TELAS.main;$('v').innerHTML=f();
 }
 
@@ -291,7 +291,7 @@ TELAS.entrada=function(){var av=(!ARMAZ||EMBUTIDO)?'<div class="erro" style="fon
  +'<div class="hint" style="text-align:center">O aparelho lembra o código por 7 dias.<br>Esqueceu o código? Peça um novo ao Chefe do Departamento de Segurança do Tráfego Aquaviário.</div></main>'};
 function entrar(){var c=$('cod').value.trim(),b=document.querySelector('main .btn.acc');if(c.length<4){$('cerr').innerHTML='<div class="erro">Digite o código completo.</div>';return}
  b.disabled=true;b.textContent='ENTRANDO…';$('cerr').innerHTML='';
- chamar('entrar',{codigo:c,dispositivo:dispositivo()}).then(function(r){guardarSessao(r);if(r.usuario.conferente){CONF.dias=null;CONF.erro='';ir('conf')}else{ir('main');atualizarDoMotor()}}).catch(function(e){b.disabled=false;b.textContent='ENTRAR';$('cerr').innerHTML='<div class="erro">'+esc(msgErro(e))+'</div>'})}
+ chamar('entrar',{codigo:c,dispositivo:dispositivo()}).then(function(r){guardarSessao(r);if(r.usuario.lanca===false){CONF.dias=null;CONF.erro='';COR.fichas=null;ir(r.usuario.aprova?'conf':'cor')}else{ir('main');atualizarDoMotor()}}).catch(function(e){b.disabled=false;b.textContent='ENTRAR';$('cerr').innerHTML='<div class="erro">'+esc(msgErro(e))+'</div>'})}
 function sair(){var n=S.acoes.length;sheet('<h3>Sair deste aparelho?</h3><div style="font-size:15.5px">'+(n?'As '+n+' Ação(ões) em andamento continuam guardadas neste aparelho e voltam quando você entrar de novo. ':'')+'Para entrar de novo, será preciso digitar o código de acesso.</div><div class="g2"><button class="btn" onclick="fecharSheet()">Cancelar</button><button class="btn pri" onclick="fecharSheet();encerrarSessao()">Sair</button></div>')}
 
 /* ---------- menu principal ---------- */
@@ -299,7 +299,8 @@ TELAS.main=function(){S.cur=null;
  var h='<main><div class="row" style="justify-content:flex-end"><button class="lnk" onclick="sair()">Sair</button></div>'
  +'<button class="btn acc big" onclick="novaAcao()">NOVA AÇÃO DE INSPEÇÃO NAVAL</button>'
  +'<button class="btn" style="border:2px solid #143a6b;color:#143a6b;min-height:58px;padding:0 6px" onclick="abrirSemIN()"><span style="white-space:nowrap;font-size:15px;letter-spacing:-.1px">NÃO HOUVE INSPEÇÃO NAVAL NO DIA DE HOJE</span></button>';
- if(SESS&&SESS.usuario.aprova)h+='<button class="mi" style="margin-top:4px" onclick="CONF.dias=null;CONF.erro=\'\';ir(\'conf\')"><span class="ic">'+ICO.abord+'</span><span style="flex:1"><span class="mt">APROVAÇÃO DE FICHAS</span><span class="ms">Acesso total · aprovação da '+esc(SESS.usuario.om)+'</span></span>'+ICO.chev+'</button>';
+ if(SESS&&SESS.usuario.aprova&&SESS.usuario.lanca!==false)h+='<button class="mi" style="margin-top:4px" onclick="CONF.dias=null;CONF.erro=\'\';ir(\'conf\')"><span class="ic">'+ICO.abord+'</span><span style="flex:1"><span class="mt">APROVAÇÃO DE FICHAS</span><span class="ms">Acesso total · aprovação da '+esc(SESS.usuario.om)+'</span></span>'+ICO.chev+'</button>';
+ if(SESS&&SESS.usuario.corrige&&SESS.usuario.lanca!==false)h+='<button class="mi" style="margin-top:4px" onclick="COR.fichas=null;COR.data=null;ir(\'cor\')"><span class="ic">'+ICO.info+'</span><span style="flex:1"><span class="mt">CORREÇÃO DE FICHAS</span><span class="ms">Corrigir, cancelar ou devolver fichas</span></span>'+ICO.chev+'</button>';
  h+='<div class="lbl">ABRIR INSPEÇÃO NAVAL INICIADA · '+S.acoes.length+'</div>';
  if(!S.acoes.length)h+='<div class="hint" style="margin:0 4px">Nenhuma Ação em andamento neste aparelho.</div>';
  S.acoes.slice().reverse().forEach(function(a){
@@ -354,7 +355,7 @@ TELAS.info=function(){var a=A();
    +'<div class="row" id="lnov" style="display:none;margin-top:8px"><input class="in" id="lnovi" placeholder="Nome da localidade" style="flex:1"><button class="btn pri sm" onclick="var v=$(\'lnovi\').value.trim();if(v)addLoc(v)">Incluir</button></div>'
    :'<div class="hint">Escolha o PIN primeiro: a lista mostra as localidades dele.</div>')+'</div>'
  +'<div><label>Equipe · '+a.equipe.length+' militar'+(a.equipe.length>1?'es':'')+'</label><div class="box">'
- +a.equipe.map(function(m,i){return '<div class="row ln" style="min-height:54px"><span style="flex:1"><b>'+esc(m)+'</b>'+(m===EU?'<span class="t2" style="display:block">Você · responsável pelo envio</span>':'')+'</span>'+(m===EU?'':'<button class="lnk r" style="font-size:20px;padding:6px 10px" onclick="remEq('+i+')" aria-label="Remover">×</button>')+'</div>'}).join('')
+ +a.equipe.map(function(m,i){return '<div class="row ln" style="min-height:54px"><span style="flex:1"><b>'+esc(m)+'</b>'+(m===RESPA()?'<span class="t2" style="display:block">Você · responsável pelo envio</span>':'')+'</span>'+(m===RESPA()?'':'<button class="lnk r" style="font-size:20px;padding:6px 10px" onclick="remEq('+i+')" aria-label="Remover">×</button>')+'</div>'}).join('')
  +'</div>'+'<button class="btn" style="margin-top:8px" onclick="EQSEL=[];EQBUSCA=\'\';ir(\'equipe\')">+ Adicionar militar</button>'
  +'<div class="hint" style="margin-top:6px">Quem entrou com o código é o responsável pelo envio e já faz parte da equipe.</div></div></div>'
  +'<div class="card col"><div class="g2"><div><label>Hora de saída</label><input class="in" type="time" value="'+a.saida+'" onchange="setA(\'saida\',this.value,1)"></div><div><label>Hora de chegada</label><input class="in" type="time" value="'+a.chegada+'" onchange="setA(\'chegada\',this.value,1)"></div></div>'
@@ -374,7 +375,7 @@ TELAS.equipe=function(){var a=A();
  var h=ctxAcao(a)+'<main><div class="ttl">Adicionar militar</div><div class="hint" style="margin:-4px 2px 0">Você já está incluído. Marque quantos militares forem necessários.</div>'
  +'<input class="in" placeholder="Buscar por nome de guerra ou NIP" value="'+esc(EQBUSCA)+'" oninput="EQBUSCA=this.value;var p=this.selectionStart;render();var e=document.querySelector(\'main input\');e.focus();e.setSelectionRange(p,p)">'
  +'<div class="card" style="padding:0 14px">'+lista.map(function(m){var ja=a.equipe.indexOf(m)>=0,on=ja||EQSEL.indexOf(m)>=0;
-   return '<div class="ln" style="'+(ja?'opacity:.55':'')+'">'+ck(on,'<b>'+esc(m)+'</b>'+(ja?'<span class="t2" style="float:right">'+(m===EU?'você':'na equipe')+'</span>':''),ja?'':'togEq(\''+m+'\')',false,ja)+'</div>'}).join('')
+   return '<div class="ln" style="'+(ja?'opacity:.55':'')+'">'+ck(on,'<b>'+esc(m)+'</b>'+(ja?'<span class="t2" style="float:right">'+(m===RESPA()?'você':'na equipe')+'</span>':''),ja?'':'togEq(\''+m+'\')',false,ja)+'</div>'}).join('')
  +(lista.length?'':'<div class="hint" style="padding:14px 0">Ninguém encontrado. Use "Outro (não cadastrado)".</div>')+'</div>'
  +'<button class="btn" onclick="outroMil()">Outro (não cadastrado)</button>'
  +'<button class="btn pri big" '+(EQSEL.length?'':'disabled')+' onclick="incEq()">'+(EQSEL.length?'INCLUIR '+EQSEL.length+' SELECIONADO'+(EQSEL.length>1?'S':''):'SELECIONE OS MILITARES')+'</button>'
@@ -575,7 +576,7 @@ TELAS.semin=function(){var s=S.semin;if(!s){abrirSemIN();return ''}
  var h=ctxSem()+'<main><div class="ttl">Não houve Inspeção Naval no dia de hoje</div><div class="hint" style="margin:-4px 2px 0">Use quando a equipe saiu, mas não houve Inspeção Naval. Conta como ida ao PIN e como dia de missão dos militares.</div>'
  +'<div class="card col"><div><label>Data</label><input class="in" disabled value="'+br(s.data)+' · hoje (fixa)"><div class="hint" style="margin-top:4px">Para um dia anterior, fale com o Chefe do Departamento de Segurança do Tráfego Aquaviário.</div></div>'
  +'<div id="sel-pin"><label>Polo de Inspeção Naval</label><select class="in" onchange="S.semin.pin=this.value;save();render()"><option value="">Escolha o PIN</option>'+DADOS.pins.map(function(p){return '<option'+(p===s.pin?' selected':'')+'>'+p+'</option>'}).join('')+'</select>'+(ja?'<div class="erro" style="margin-top:6px">Já foi enviado hoje um registro sem IN para este PIN. Só um por PIN e por dia.</div>':'')+'</div>'
- +'<div><label>Equipe · '+s.equipe.length+' militar'+(s.equipe.length>1?'es':'')+'</label><div class="box">'+s.equipe.map(function(m,i){return '<div class="row ln" style="min-height:54px"><span style="flex:1"><b>'+esc(m)+'</b>'+(m===EU?'<span class="t2" style="display:block">Você · responsável pelo envio</span>':'')+'</span>'+(m===EU?'':'<button class="lnk r" style="font-size:20px;padding:6px 10px" onclick="S.semin.equipe.splice('+i+',1);save();render()">×</button>')+'</div>'}).join('')+'</div>'
+ +'<div><label>Equipe · '+s.equipe.length+' militar'+(s.equipe.length>1?'es':'')+'</label><div class="box">'+s.equipe.map(function(m,i){return '<div class="row ln" style="min-height:54px"><span style="flex:1"><b>'+esc(m)+'</b>'+(m===RESPA()?'<span class="t2" style="display:block">Você · responsável pelo envio</span>':'')+'</span>'+(m===RESPA()?'':'<button class="lnk r" style="font-size:20px;padding:6px 10px" onclick="S.semin.equipe.splice('+i+',1);save();render()">×</button>')+'</div>'}).join('')+'</div>'
  +'<button class="btn" style="margin-top:8px" onclick="eqSemIN()">+ Adicionar militar</button></div></div>'
  +'<div class="card" id="sel-mot"><span class="lb">Motivo</span>'+MOT_SEMIN.map(function(m){return '<div class="ln">'+ck(s.motivo===m,m,'S.semin.motivo=\''+m+'\';save();render()',true)+'</div>'}).join('')
  +'<div style="margin-top:12px"><label>Observação (opcional)</label><textarea class="in" placeholder="Ex.: mar de 2,5 m, aviso de mau tempo da Marinha" oninput="S.semin.obs=this.value;save()">'+esc(s.obs)+'</textarea></div></div>'
@@ -617,7 +618,7 @@ TELAS.conf=function(){
  var pend=d.fichas.filter(function(f){return f.situacao==='Aguardando'}).length,apr=d.fichas.filter(function(f){return f.situacao==='Aprovada'}).length,rec=d.fichas.length-pend-apr;
  h+='<div class="ttl" style="font-size:26px">'+br(d.data)+'</div><div class="hint" style="margin:-6px 2px 0">'+(d.fichas.length?d.fichas.length+' recebida'+(d.fichas.length>1?'s':'')+' · '+apr+' aprovada'+(apr!==1?'s':'')+' · '+rec+' recusada'+(rec!==1?'s':'')+' · '+pend+' aguardando':'Nenhuma ficha recebida neste dia.')+'</div>';
  h+='<div class="lista" style="display:flex;flex-direction:column;gap:10px">'+d.fichas.map(function(f){
-  var est=f.situacao==='Aprovada'?'<span class="pill ok">Aprovada</span>':f.situacao==='Recusada'?'<span class="pill rec">Recusada</span>':'';
+  var est=f.situacao==='Aprovada'?'<span class="pill ok">Aprovada</span>':f.situacao==='Recusada'?'<span class="pill rec">Recusada</span>':f.situacao==='Cancelada'?'<span class="pill vz">Cancelada</span>':'';
   return '<div class="fi'+(f.situacao==='Aguardando'?' agu':'')+'"><div class="row" style="align-items:flex-start"><div style="flex:1;min-width:0"><button class="lnk" style="padding:0;text-decoration:underline;text-underline-offset:3px" onclick="abrirFichaConf(\''+f.codigo+'\')">'+esc(f.codigo)+'</button>'
    +'<div class="t2">'+(f.tipo==='Sem IN'?'Não houve IN · ':'Ação de IN · ')+esc(f.pin)+'</div><div class="t2">'+esc(f.responsavel)+(f.horario?' · '+esc(f.horario):'')+(f.motivo?' · '+esc(f.motivo):'')+'</div>'
    +(f.situacao==='Recusada'?'<div class="t2" style="color:#b42318">Motivo: '+esc(f.motivoRecusa)+'</div>':'')+'</div>'+est+'</div>'
@@ -674,10 +675,94 @@ function baixarArquivo(data,fmt){sheet('<h3>Gerando '+(fmt==='pdf'?'o PDF':'o CS
   function(e){sheet('<h3>Não foi possível</h3><div style="font-size:15.5px">'+esc(msgErro(e))+'</div><button class="btn pri" onclick="fecharSheet()">Fechar</button>')})}
 
 
+/* ---------- corretor: correção de fichas pela página ---------- */
+var COR={data:null,fichas:null,carregando:false,erro:'',ficha:null,erroFicha:''};
+function RESPA(){var a=S&&S.cur&&A();return a&&a.correcao?a.correcao.resp:EU}
+function sairOuVoltar(){return SESS&&SESS.usuario.lanca===false&&!SESS.usuario.aprova?'<button class="btn back" onclick="sair()">Sair</button>':'<button class="btn back" onclick="ir(SESS.usuario.lanca===false?\'conf\':\'main\')">'+(SESS.usuario.lanca===false?'Voltar à aprovação':'Voltar à tela de abertura')+'</button>'}
+function carregarCor(){COR.carregando=true;COR.erro='';if(VIEW==='cor')render();
+ chamar('corDia',{data:COR.data||hoje()}).then(function(r){COR.fichas=r.fichas;COR.data=r.data;COR.carregando=false;if(VIEW==='cor')render()},function(e){COR.carregando=false;COR.erro=msgErro(e);if(VIEW==='cor')render()})}
+TELAS.cor=function(){
+ if(!COR.data)COR.data=hoje();
+ if(!COR.fichas&&!COR.carregando&&!COR.erro)setTimeout(carregarCor,0);
+ var h='<div class="ctx"><div style="flex:1;min-width:0"><div class="k">Corretor · '+esc(SESS.usuario.om)+'</div><b>Correção de fichas</b></div><button class="lnk" onclick="COR.fichas=null;carregarCor()">Atualizar</button></div><main>';
+ var pend=S.acoes.filter(function(a){return a.correcao});
+ if(pend.length)h+='<div class="lbl" style="margin-top:0">CORREÇÕES EM ANDAMENTO NESTE APARELHO</div>'+pend.map(function(a){return '<div class="card"><div class="t1">'+esc(a.correcao.codigo)+'</div><div class="t2">Não salva ainda</div><div class="row" style="margin-top:8px"><button class="btn pri" style="flex:1" onclick="S.cur=\''+a.id+'\';save();ir(\'acao\')">Continuar</button><button class="btn sm" style="min-height:54px;color:#b3261e" onclick="desistirCorrecao(\''+a.id+'\')">Desistir</button></div></div>'}).join('');
+ if(S.corsem)h+='<div class="card"><div class="t1">'+esc(S.corsem.codigo)+'</div><div class="t2">Correção de registro sem IN, não salva ainda</div><div class="row" style="margin-top:8px"><button class="btn pri" style="flex:1" onclick="ir(\'corsem\')">Continuar</button><button class="btn sm" style="min-height:54px;color:#b3261e" onclick="S.corsem=null;save();render()">Desistir</button></div></div>';
+ h+='<div class="card col" style="gap:8px"><label style="margin:0">Data das fichas</label><div class="row"><input class="in" type="date" max="'+hoje()+'" value="'+COR.data+'" style="flex:1" onchange="COR.data=this.value||hoje();COR.fichas=null;carregarCor()"></div><div class="hint">Escolha o dia para ver todas as fichas recebidas, em qualquer situação.</div></div>';
+ if(COR.erro)h+='<div class="erro">'+esc(COR.erro)+'</div>';
+ if(!COR.fichas)h+='<div class="carreg">'+(COR.carregando?'Carregando…':'')+'</div>';
+ else if(!COR.fichas.length)h+='<div class="hint" style="margin:0 4px">Nenhuma ficha em '+br(COR.data)+'.</div>';
+ else h+='<div class="lista" style="display:flex;flex-direction:column;gap:10px">'+COR.fichas.map(function(f){
+  var cls=f.situacao==='Aprovada'?'ok':f.situacao==='Aguardando'?'warn':'rec';
+  return '<div class="fi"><div class="row" style="align-items:flex-start"><div style="flex:1;min-width:0"><button class="lnk" style="padding:0;text-decoration:underline;text-underline-offset:3px" onclick="abrirFichaCor(\''+f.codigo+'\')">'+esc(f.codigo)+'</button><div class="t2">'+(f.tipo==='Sem IN'?'Não houve IN · ':'Ação de IN · ')+esc(f.pin)+'</div><div class="t2">'+esc(f.responsavel)+(f.horario?' · '+esc(f.horario):'')+(f.motivo?' · '+esc(f.motivo):'')+'</div>'+(f.corrigida?'<div class="t2" style="color:#1d4f8f;font-weight:700">Corrigida</div>':'')+'</div><span class="pill '+cls+'">'+esc(f.situacao)+'</span></div><button class="btn sm" onclick="abrirFichaCor(\''+f.codigo+'\')">Abrir ficha</button></div>'}).join('')+'</div>';
+ h+='<div class="card"><div class="t1">Como funciona</div><div class="t2">Toda correção exige o motivo e guarda a versão anterior no histórico da planilha. A ficha corrigida mantém a situação (aprovada continua aprovada). O PDF e o CSV do dia são refeitos sozinhos.</div></div>';
+ return h+sairOuVoltar()+'</main>'};
+function abrirFichaCor(cod){COR.ficha=null;COR.erroFicha='';ir('corfic');
+ chamar('corFicha',{codigo:cod}).then(function(r){COR.ficha=r.ficha;if(VIEW==='corfic')render()},function(e){COR.erroFicha=msgErro(e);if(VIEW==='corfic')render()})}
+TELAS.corfic=function(){var f=COR.ficha;
+ var bakF=CONF.ficha,bakE=CONF.erroFicha;CONF.ficha=f;CONF.erroFicha=COR.erroFicha;var h=TELAS.conffic();CONF.ficha=bakF;CONF.erroFicha=bakE;
+ h=h.replace('Conferente · ficha','Correção · ficha').replace(/<div class="g2" style="position:sticky[\s\S]*?<\/div>(<\/main>)$/,'$1').replace('O conferente não altera: aprova ou recusa.','');
+ if(!f)return h;
+ var ex=(f.corrigidaEm?'<div class="card" style="border-color:#b9cbe4;background:#f4f8fd"><div class="t1" style="color:#143a6b">Corrigida por '+esc(f.corrigidaPor)+' em '+esc(f.corrigidaEm)+'</div><div class="t2">Motivo: '+esc(f.motivoCorrecao)+'</div></div>':'')
+  +'<div class="lbl">AÇÕES DO CORRETOR</div><div class="card col" style="gap:10px">'
+  +(f.situacao!=='Cancelada'?'<button class="btn acc" onclick="iniciarCorrecao()">Corrigir esta ficha</button>':'')
+  +(f.situacao!=='Cancelada'?'<button class="btn" style="color:#b3261e;border-color:#f0c4bf" onclick="mudarSit(\'corCancelar\')">Cancelar ficha (ex.: duplicada)</button>':'')
+  +(f.situacao!=='Aguardando'?'<button class="btn" onclick="mudarSit(\'corReabrir\')">'+(f.situacao==='Cancelada'?'Desfazer cancelamento (volta para aprovação)':'Devolver para o conferente aprovar de novo')+'</button>':'')
+  +'<div class="hint">Situação atual: <b>'+esc(f.situacao)+'</b>. Corrigir não muda a situação.</div></div>';
+ return h.replace(/<\/main>$/,ex+'</main>')};
+function mudarSit(acao){var f=COR.ficha,tit=acao==='corCancelar'?'Cancelar '+f.codigo+'?':'Devolver '+f.codigo+' ao conferente?';
+ sheet('<h3>'+esc(tit)+'</h3><div class="hint">'+(acao==='corCancelar'?'A ficha sai das estatísticas e do arquivo do dia, mas continua registrada e pode ser restaurada.':'A ficha volta para "Aguardando" e o conferente decide de novo.')+'</div><textarea class="in" id="motsit" placeholder="Motivo (obrigatório)"></textarea><div id="motsiterr"></div><div class="g2"><button class="btn" onclick="fecharSheet()">Voltar</button><button class="btn '+(acao==='corCancelar'?'red':'pri')+'" onclick="confMudarSit(\''+acao+'\')">Confirmar</button></div>');setTimeout(function(){var e=$('motsit');if(e)e.focus()},60)}
+function confMudarSit(acao){var m=$('motsit').value.trim();if(!m){$('motsiterr').innerHTML='<div class="erro">Escreva o motivo.</div>';return}var cod=COR.ficha.codigo;
+ sheet('<h3>Gravando…</h3>');chamar(acao,{codigo:cod,motivo:m}).then(function(r){fecharSheet();toast(r.aviso||(cod+' agora está '+r.situacao.toLowerCase()+'.'));COR.fichas=null;abrirFichaCor(cod)},function(e){sheet('<h3>Não foi possível</h3><div style="font-size:15.5px">'+esc(msgErro(e))+'</div><button class="btn pri" onclick="fecharSheet()">Fechar</button>')})}
+function iniciarCorrecao(){var f=COR.ficha;
+ (f.equipe||[]).forEach(function(n,i){var k=limpaNome(n);if(!NIPS[k])NIPS[k]=(f.equipeNips||[])[i]||''});
+ if(f.tipo==='Sem IN'){S.corsem={codigo:f.codigo,data:f.data,pin:f.pin,equipe:f.equipe.map(limpaNome),motivo:f.motivo,obs:f.obs||'',resp:limpaNome(f.responsavel)};save();ir('corsem');return}
+ var ab={};(f.abord||[]).forEach(function(x){ab[x.tipo]=x.n});
+ var md={};f.meios.forEach(function(m){var n=limpaNome(m.nome);md[n]=m.categoria==='Viatura'?{ks:String(m.ks),kc:String(m.kc)}:{ciclos:m.ciclos.map(function(c){return {p:c.p,c:c.c}})}});
+ var a={id:uid(),correcao:{codigo:f.codigo,resp:limpaNome(f.responsavel),situacao:f.situacao},criada:agoraHM(),data:f.data,pin:f.pin,
+  locs:String(f.localidades||'').split(';').map(function(x){return limpaNome(x)}).filter(String),equipe:f.equipe.map(limpaNome),
+  saida:f.saida,chegada:f.chegada,chegSeg:!!f.chegSeg,meios:f.meios.map(function(m){return limpaNome(m.nome)}),md:md,
+  abast:f.abast.map(function(x){return {id:uid(),meio:limpaNome(x.meio),comb:x.comb,litros:x.litros,hora:x.hora}}),abord:ab,testes:f.testes,
+  infr:f.infr.map(function(x){return {pap:x.pap,tipo:x.tipo,loc:limpaNome(x.loc),enq:x.enq,outro:x.outro||'',alc:!!x.alc,med:x.med.map(function(t){return MEDIDAS.indexOf(t)}).filter(function(i){return i>=0})}}),
+  motivoZero:f.abordagens?'':f.motivo,obsZero:f.abordagens?'':(f.obs||'')};
+ S.acoes.push(a);S.cur=a.id;save();ir('acao');toast('Corrija o que for preciso e salve no Resumo.')}
+function desistirCorrecao(id){sheet('<h3>Desistir da correção?</h3><div style="font-size:15.5px">O que foi alterado neste aparelho é descartado. A ficha no sistema continua como estava.</div><div class="g2"><button class="btn" onclick="fecharSheet()">Continuar corrigindo</button><button class="btn red" onclick="S.acoes=S.acoes.filter(function(x){return x.id!==\''+id+'\'});S.cur=null;save();fecharSheet();ir(\'cor\')">Desistir</button></div>')}
+function tentarCorrecao(){var a=A(),p=pendencias(a);if(p.length){tentarEnvio();return}
+ sheet('<h3>Salvar correção de '+esc(a.correcao.codigo)+'</h3><div class="t2">Ficha como ficará (role para conferir)</div><div class="ficha">'+fichaHTML(a)+'</div><div><label>Motivo da correção (obrigatório)</label><textarea class="in" id="motcor" placeholder="Ex.: abordagens de pesca não lançadas; PIN errado"></textarea></div><div id="motcorerr"></div><div class="g2"><button class="btn" onclick="fecharSheet()">Voltar</button><button class="btn acc" onclick="salvarCorrecao()">Salvar correção</button></div>')}
+function salvarCorrecao(){var a=A(),m=$('motcor').value.trim();if(!m){$('motcorerr').innerHTML='<div class="erro">Escreva o motivo da correção.</div>';return}
+ fecharSheet();telaEnviando();
+ chamar('corrigir',{codigo:a.correcao.codigo,ficha:payloadAcao(a),motivo:m}).then(function(r){var cod=a.correcao.codigo;S.acoes=S.acoes.filter(function(x){return x.id!==a.id});S.cur=null;save();fecharSheet();COR.fichas=null;history.replaceState({v:'cor'},'','#cor');VIEW='cor';abrirFichaCor(cod);setTimeout(function(){toast(r.aviso||'Correção salva. A ficha mantém a situação.')},100)},falhaEnvio)}
+TELAS.corsem=function(){var s=S.corsem;if(!s){setTimeout(function(){ir('cor')},0);return ''}
+ var livres=MILITARES.filter(function(m){return s.equipe.indexOf(m)<0});
+ return '<div class="ctx"><div style="flex:1;min-width:0"><div class="k">Correção · registro sem IN</div><b>'+esc(s.codigo)+'</b></div></div><main>'
+ +'<div class="card col"><div><label>Data</label><input class="in" type="date" max="'+hoje()+'" value="'+s.data+'" onchange="S.corsem.data=this.value;save()"></div>'
+ +'<div><label>Polo de Inspeção Naval</label><select class="in" onchange="S.corsem.pin=this.value;save()">'+DADOS.pins.map(function(p){return '<option'+(p===s.pin?' selected':'')+'>'+esc(p)+'</option>'}).join('')+'</select></div>'
+ +'<div><label>Equipe · '+s.equipe.length+'</label><div class="box">'+s.equipe.map(function(m,i){return '<div class="row ln" style="min-height:50px"><span style="flex:1"><b>'+esc(m)+'</b>'+(m===s.resp?'<span class="t2" style="display:block">Responsável pelo envio</span>':'')+'</span>'+(m===s.resp?'':'<button class="lnk r" style="font-size:20px;padding:6px 10px" onclick="S.corsem.equipe.splice('+i+',1);save();render()">×</button>')+'</div>'}).join('')+'</div>'
+ +(livres.length?'<div class="row" style="margin-top:8px"><select class="in" id="csadd" style="flex:1"><option value="">Incluir militar</option>'+livres.map(function(m){return '<option>'+esc(m)+'</option>'}).join('')+'</select><button class="btn pri sm" onclick="var v=$(\'csadd\').value;if(v){S.corsem.equipe.push(v);save();render()}">Incluir</button></div>':'')+'</div></div>'
+ +'<div class="card"><span class="lb">Motivo</span>'+MOT_SEMIN.map(function(m){return '<div class="ln">'+ck(s.motivo===m,m,'S.corsem.motivo=\''+m+'\';save();render()',true)+'</div>'}).join('')
+ +'<div style="margin-top:10px"><label>Observação</label><textarea class="in" oninput="S.corsem.obs=this.value;save()">'+esc(s.obs)+'</textarea></div></div>'
+ +'<button class="btn acc big" onclick="salvarCorSem()">SALVAR CORREÇÃO</button><button class="btn back" onclick="ir(\'cor\')">Voltar sem salvar (fica guardado neste aparelho)</button></main>'};
+function salvarCorSem(){sheet('<h3>Salvar correção de '+esc(S.corsem.codigo)+'</h3><div><label>Motivo da correção (obrigatório)</label><textarea class="in" id="motcor"></textarea></div><div id="motcorerr"></div><div class="g2"><button class="btn" onclick="fecharSheet()">Voltar</button><button class="btn acc" onclick="confCorSem()">Salvar correção</button></div>')}
+function confCorSem(){var s=S.corsem,m=$('motcor').value.trim();if(!m){$('motcorerr').innerHTML='<div class="erro">Escreva o motivo da correção.</div>';return}
+ fecharSheet();telaEnviando();
+ chamar('corrigir',{codigo:s.codigo,motivo:m,ficha:{tipo:'Sem IN',data:s.data,pin:s.pin,equipe:s.equipe.map(function(n){return {nome:n,nip:NIPS[n]||''}}),motivo:s.motivo,obs:s.obs||''}}).then(function(r){var cod=s.codigo;S.corsem=null;save();fecharSheet();COR.fichas=null;history.replaceState({v:'cor'},'','#cor');VIEW='cor';abrirFichaCor(cod);setTimeout(function(){toast(r.aviso||'Correção salva.')},100)},falhaEnvio)}
+/* ajustes nas telas do formulário quando a Ação é uma correção */
+(function(){
+ var _ctx=ctxAcao;ctxAcao=function(a){var h=_ctx(a);return a.correcao?h.replace('Ação de Inspeção Naval','Correção · '+esc(a.correcao.codigo)):h};
+ var _acao=TELAS.acao;TELAS.acao=function(){var h=_acao(),a=A();if(!a||!a.correcao)return h;
+  return h.replace(/<button class="exit"[\s\S]*<\/button><\/main>$/,'<button class="btn back" style="margin-top:8px" onclick="ir(\'cor\')">Voltar à correção de fichas (fica guardado)</button><button class="btn" style="color:#b3261e" onclick="desistirCorrecao(\''+a.id+'\')">Desistir desta correção</button></main>')};
+ var _info=TELAS.info;TELAS.info=function(){var h=_info(),a=A();if(!a||!a.correcao)return h;
+  return h.replace(/<select class="in" onchange="setA\('data',this.value\)">[\s\S]*?<\/select><div class="hint"[^>]*>[^<]*<\/div>/,'<input class="in" type="date" max="'+hoje()+'" value="'+a.data+'" onchange="setA(\'data\',this.value)"><div class="hint" style="margin-top:4px">Na correção, qualquer data até hoje.</div>')};
+ var _res=TELAS.resumo;TELAS.resumo=function(){var h=_res(),a=A();if(!a||!a.correcao)return h;return h.replace('onclick="tentarEnvio()">REVISAR E ENVIAR','onclick="tentarCorrecao()">SALVAR CORREÇÃO')};
+ var _main=TELAS.main;TELAS.main=function(){var b=S.acoes;S.acoes=b.filter(function(a){return !a.correcao});var h=_main();S.acoes=b;return h};
+})();
+
+
 /* ---------- início ---------- */
 window.addEventListener('online',function(){render();atualizarDoMotor()});window.addEventListener('offline',function(){render()});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){navigator.serviceWorker.register('sw.js').catch(function(){})}
-(function(){var h=(location.hash||'').slice(1);if(SESS&&!SESS.usuario.conferente)setTimeout(atualizarDoMotor,300);
+(function(){var h=(location.hash||'').slice(1);if(SESS&&SESS.usuario.lanca!==false)setTimeout(atualizarDoMotor,300);
+ if(SESS&&(h==='cor'||h==='corfic'||h==='corsem')&&SESS.usuario.corrige){history.replaceState({v:'main'},'','#main');history.pushState({v:'cor'},'','#cor');VIEW='cor';render();return}
  if(SESS&&(h==='conf'||h==='conffic')&&(SESS.usuario.conferente||SESS.usuario.aprova)){history.replaceState({v:'main'},'','#main');history.pushState({v:'conf'},'','#conf');VIEW='conf';render();return}
  if(!S.logado){VIEW='entrada';history.replaceState({v:VIEW},'','#entrada');render();return}
  var sub=['acao','info','meios','abord','infr','cadinf','equipe','resumo'];
