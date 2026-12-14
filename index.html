@@ -752,9 +752,51 @@ function confCorSem(){var s=S.corsem,m=$('motcor').value.trim();if(!m){$('motcor
  var _acao=TELAS.acao;TELAS.acao=function(){var h=_acao(),a=A();if(!a||!a.correcao)return h;
   return h.replace(/<button class="exit"[\s\S]*<\/button><\/main>$/,'<button class="btn back" style="margin-top:8px" onclick="ir(\'cor\')">Voltar à correção de fichas (fica guardado)</button><button class="btn" style="color:#b3261e" onclick="desistirCorrecao(\''+a.id+'\')">Desistir desta correção</button></main>')};
  var _info=TELAS.info;TELAS.info=function(){var h=_info(),a=A();if(!a||!a.correcao)return h;
-  return h.replace(/<select class="in" onchange="setA\('data',this.value\)">[\s\S]*?<\/select><div class="hint"[^>]*>[^<]*<\/div>/,'<input class="in" type="date" max="'+hoje()+'" value="'+a.data+'" onchange="setA(\'data\',this.value)"><div class="hint" style="margin-top:4px">Na correção, qualquer data até hoje.</div>')};
+  return h.replace(/<select class="in" onchange="setA\('data',this.value\)">[\s\S]*?<\/select><div class="hint"[^>]*>[^<]*<\/div>/,'<input class="in" type="date" max="'+hoje()+'" value="'+a.data+'" onchange="setA(\'data\',this.value)"><div class="hint" style="margin-top:4px">Na correção, qualquer data até hoje.</div>').replace('Você · responsável pelo envio','Responsável pelo envio')};
  var _res=TELAS.resumo;TELAS.resumo=function(){var h=_res(),a=A();if(!a||!a.correcao)return h;return h.replace('onclick="tentarEnvio()">REVISAR E ENVIAR','onclick="tentarCorrecao()">SALVAR CORREÇÃO')};
  var _main=TELAS.main;TELAS.main=function(){var b=S.acoes;S.acoes=b.filter(function(a){return !a.correcao});var h=_main();S.acoes=b;return h};
+})();
+
+
+/* ---------- acesso total: transcrição de fichas em papel ---------- */
+var PAPEL={tipo:'Ação',data:null,resp:'',aprovar:true};
+(function(){var _r=RESPA;RESPA=function(){if(VIEW==='semin'&&S&&S.semin&&S.semin.papel)return S.semin.papel.resp;var a=S&&S.cur&&A();if(a&&a.papel)return a.papel.resp;return _r()}})();
+function novaTranscricao(){if(!PAPEL.data)PAPEL.data=hoje();desenharPapel()}
+function desenharPapel(){var mil=MILITARES.slice();
+ sheet('<h3>Transcrever ficha em papel</h3><div class="hint">Lance a ficha preenchida em papel. Ela fica registrada com o responsável que assinou o papel e com o seu nome como quem transcreveu.</div>'
+ +'<div class="card col" style="gap:12px"><div><span class="lb">Tipo de registro</span><div class="g2">'+['Ação','Sem IN'].map(function(t){return '<button class="opt'+(PAPEL.tipo===t?' on':'')+'" onclick="PAPEL.tipo=\''+t+'\';desenharPapel()">'+(t==='Ação'?'Ação de Inspeção Naval':'Não houve IN')+'</button>'}).join('')+'</div></div>'
+ +'<div><label>Data da ficha</label><input class="in" type="date" max="'+hoje()+'" value="'+PAPEL.data+'" onchange="PAPEL.data=this.value"></div>'
+ +'<div><label>Responsável (quem assinou o papel)</label><select class="in" id="papresp" onchange="PAPEL.resp=this.value"><option value="">Escolha o militar</option>'+mil.map(function(m){return '<option'+(m===PAPEL.resp?' selected':'')+'>'+esc(m)+'</option>'}).join('')+'</select><div class="hint" style="margin-top:4px">Não está na lista? Cadastre-o antes na aba Usuários da planilha.</div></div>'
+ +ck(PAPEL.aprovar,'<b>Já aprovar ao salvar</b><span class="t2" style="display:block">Dispensa a aprovação do conferente</span>','PAPEL.aprovar=!PAPEL.aprovar;desenharPapel()')+'</div>'
+ +'<div id="paperr"></div><div class="g2"><button class="btn" onclick="fecharSheet()">Cancelar</button><button class="btn acc" onclick="comecarPapel()">Começar</button></div>')}
+function comecarPapel(){var d=PAPEL.data,r=PAPEL.resp||($('papresp')&&$('papresp').value);
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(d||'')||d>hoje()){$('paperr').innerHTML='<div class="erro">Escolha a data da ficha (até hoje).</div>';return}
+ if(!r){$('paperr').innerHTML='<div class="erro">Escolha o responsável que assinou o papel.</div>';return}
+ PAPEL.resp=r;var p={resp:r,aprovar:PAPEL.aprovar};fecharSheet();
+ if(PAPEL.tipo==='Sem IN'){S.semin={idEnvio:uid()+uid(),data:d,pin:'',equipe:[r],motivo:'',obs:'',papel:p};save();ir('semin');return}
+ var a={id:uid(),idEnvio:uid()+uid(),papel:p,criada:agoraHM(),data:d,pin:'',locs:[],equipe:[r],saida:'',chegada:'',chegSeg:false,meios:[],abast:[],abord:{},testes:0,infr:[],motivoZero:'',obsZero:''};
+ S.acoes.push(a);S.cur=a.id;save();ir('acao')}
+function okPapel(r,pin,data,aprovada){S.envios.unshift({codigo:r.codigo,data:data,pin:pin,tipo:'',abordagens:0,infracoes:0,situacao:aprovada?'Aprovada':'Aguardando',motivoRecusa:''});save();
+ sheet('<h3>Ficha em papel lançada</h3><div class="card"><div class="t1">'+esc(r.codigo)+'</div><div class="t2">'+esc(pin)+' · '+br(data)+' · '+(r.aprovada?'aprovada':'aguardando o conferente')+'</div></div>'+(r.aviso?'<div class="erro">'+esc(r.aviso)+'</div>':'')
+ +'<button class="btn acc big" onclick="fecharSheet();VIEW=\'main\';history.replaceState({v:\'main\'},\'\',\'#main\');render();novaTranscricao()">TRANSCREVER OUTRA FICHA</button><button class="btn" onclick="fecharSheet();VIEW=\'main\';history.replaceState({v:\'main\'},\'\',\'#main\');render();window.scrollTo(0,0)">Voltar à tela de abertura</button>')
+ atualizarDoMotor()}
+(function(){
+ var _main=TELAS.main;TELAS.main=function(){var h=_main();if(!(SESS&&SESS.usuario.total))return h;
+  return h.replace('NÃO HOUVE INSPEÇÃO NAVAL NO DIA DE HOJE</span></button>','NÃO HOUVE INSPEÇÃO NAVAL NO DIA DE HOJE</span></button><button class="btn" style="border:2px dashed #143a6b;color:#143a6b;min-height:54px" onclick="novaTranscricao()">TRANSCREVER FICHA EM PAPEL</button>')};
+ var _ctx=ctxAcao;ctxAcao=function(a){var h=_ctx(a);return a.papel?h.replace('Ação de Inspeção Naval','Ficha em papel · '+esc(a.papel.resp)):h};
+ var _ctxS=ctxSem;ctxSem=function(){var h=_ctxS();return S.semin&&S.semin.papel?h.replace('Registro sem Inspeção Naval','Sem IN em papel · '+esc(S.semin.papel.resp)).replace(br(hoje()),br(S.semin.data)):h};
+ var _info=TELAS.info;TELAS.info=function(){var h=_info(),a=A();if(!a||!a.papel)return h;
+  return h.replace(/<select class="in" onchange="setA\('data',this.value\)">[\s\S]*?<\/select><div class="hint"[^>]*>[^<]*<\/div>/,'<input class="in" type="date" max="'+hoje()+'" value="'+a.data+'" onchange="setA(\'data\',this.value)"><div class="hint" style="margin-top:4px">Data da ficha em papel.</div>').replace('Você · responsável pelo envio','Responsável pela ficha em papel')};
+ var _res=TELAS.resumo;TELAS.resumo=function(){var h=_res(),a=A();if(!a||!a.papel)return h;return h.replace('onclick="tentarEnvio()">REVISAR E ENVIAR','onclick="tentarEnvio()">REVISAR E SALVAR FICHA EM PAPEL')};
+ var _sem=TELAS.semin;TELAS.semin=function(){var h=_sem(),s=S.semin;if(!s||!s.papel)return h;
+  return h.replace(/<input class="in" disabled value="[^"]*"><div class="hint"[^>]*>[^<]*<\/div>/,'<input class="in" type="date" max="'+hoje()+'" value="'+s.data+'" onchange="S.semin.data=this.value;save()"><div class="hint" style="margin-top:4px">Data da ficha em papel.</div>').replace('Não houve Inspeção Naval no dia de hoje','Não houve Inspeção Naval (ficha em papel)').replace('Você · responsável pelo envio','Responsável pela ficha em papel')};
+ var _abrir=abrirSemIN;abrirSemIN=function(){if(S.semin&&S.semin.papel){sheet('<h3>Transcrição em andamento</h3><div style="font-size:15.5px">Há um registro sem IN em papel ainda não salvo.</div><div class="g2"><button class="btn" onclick="S.semin=null;save();fecharSheet();abrirSemIN()">Descartar</button><button class="btn pri" onclick="fecharSheet();ir(\'semin\')">Continuar</button></div>');return}_abrir()};
+ var _conf=confirmarEnvio;confirmarEnvio=function(){_conf();var a=A();if(!a||!a.papel)return;var o=$('ov');o.innerHTML=o.innerHTML.replace(/Responsável pelo envio: <b>[^<]*<\/b>\. Depois de enviada[^<]*/,'Ficha em papel de <b>'+esc(a.papel.resp)+'</b>, transcrita por <b>'+esc(EU)+'</b>. '+(a.papel.aprovar?'Será salva já aprovada.':'Ficará aguardando o conferente.')).replace(/>Confirmar envio<\/button>/,'>Salvar ficha</button>').replace('<h3>Confirmar envio</h3>','<h3>Salvar ficha em papel</h3>')};
+ var _confS=confSemIN;confSemIN=function(){_confS();var s=S.semin;if(!s||!s.papel)return;var o=$('ov');o.innerHTML=o.innerHTML.replace(/Responsável pelo envio: <b>[^<]*<\/b>\.[^<]*/,'Ficha em papel de <b>'+esc(s.papel.resp)+'</b>, transcrita por <b>'+esc(EU)+'</b>. '+(s.papel.aprovar?'Será salva já aprovada.':'Ficará aguardando o conferente.')).replace(/>Confirmar envio<\/button>/,'>Salvar ficha</button>').replace('<h3>Confirmar envio</h3>','<h3>Salvar ficha em papel</h3>')};
+ var _env=enviar;enviar=function(){var a=A();if(!a||!a.papel)return _env();if(!a.idEnvio){a.idEnvio=uid()+uid();save()}fecharSheet();telaEnviando();
+  chamar('enviar',{idEnvio:a.idEnvio,ficha:payloadAcao(a),papel:{responsavel:a.papel.resp,nip:NIPS[a.papel.resp]||'',aprovar:a.papel.aprovar}}).then(function(r){S.acoes=S.acoes.filter(function(x){return x.id!==a.id});S.cur=null;okPapel(r,a.pin,a.data,r.aprovada)},falhaEnvio)};
+ var _envS=envSemIN;envSemIN=function(){var s=S.semin;if(!s||!s.papel)return _envS();fecharSheet();telaEnviando();
+  chamar('enviar',{idEnvio:s.idEnvio,ficha:{tipo:'Sem IN',data:s.data,pin:s.pin,equipe:s.equipe.map(function(n){return {nome:n,nip:NIPS[n]||''}}),motivo:s.motivo,obs:s.obs||''},papel:{responsavel:s.papel.resp,nip:NIPS[s.papel.resp]||'',aprovar:s.papel.aprovar}}).then(function(r){S.semin=null;okPapel(r,s.pin,s.data,r.aprovada)},falhaEnvio)};
 })();
 
 
