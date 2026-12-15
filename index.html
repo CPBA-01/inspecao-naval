@@ -275,7 +275,7 @@ function render(){
  else if(VIEW==='entrada')VIEW='main';
  if(['acao','info','meios','abord','infr','cadinf','equipe','resumo'].indexOf(VIEW)>=0&&!A())VIEW='main';
  if(VIEW==='cadinf'&&!S.draft)VIEW='infr';
- if(SESS&&SESS.usuario.lanca===false){var u=SESS.usuario,ok=[];if(u.aprova)ok=ok.concat(['conf','conffic']);if(u.corrige)ok=ok.concat(['cor','corfic','corsem','acao','info','meios','abord','infr','cadinf','equipe','resumo']);if(ok.indexOf(VIEW)<0)VIEW=u.aprova?'conf':'cor'}
+ if(SESS&&SESS.usuario.lanca===false){var u=SESS.usuario,ok=[];if(u.aprova)ok=ok.concat(['conf','conffic']);if(u.corrige)ok=ok.concat(['cor','corfic','corsem','acao','info','meios','abord','infr','cadinf','equipe','resumo']);if(u.estat)ok.push('est');if(ok.indexOf(VIEW)<0)VIEW=u.aprova?'conf':u.corrige?'cor':'est'}
  cab();
  document.querySelector('.app').classList.toggle('largo',VIEW==='conf'||VIEW==='conffic'||VIEW==='cor'||VIEW==='corfic');
  var f=TELAS[VIEW]||TELAS.main;$('v').innerHTML=f();
@@ -469,7 +469,7 @@ TELAS.infr=function(){var a=A();
  +'<button class="btn acc big" onclick="novaInf()">+ CADASTRAR INFRAÇÃO</button>'
  +'<div class="lbl">INFRAÇÕES REGISTRADAS · '+a.infr.length+'</div>';
  if(!a.infr.length)h+='<div class="hint" style="margin:0 4px">Nenhuma infração registrada nesta Ação.</div>';
- else h+='<div class="card">'+a.infr.map(function(x,i){return '<div class="it"><div class="tx"><div class="t1">'+tc(x.tipo)+'</div><div class="t2">'+x.enq.map(function(e){return e===OUT?'Outros: '+esc(x.outro):e.replace('RLESTA ','')}).join(' · ')+(x.med.length?' · medida '+x.med.map(function(m){return MEDIDAS[m].slice(0,2)}).join(' '):'')+(x.alc?' · alcoolemia +':'')+'</div><div class="t2">'+esc(x.loc)+'</div><div class="t2" style="margin-top:4px"><button class="lnk" style="font-size:14px" onclick="editInf('+i+')">Editar</button> · <button class="lnk r" style="font-size:14px" onclick="remInf('+i+')">Remover</button></div></div><span class="pill '+(x.pap==='Auto de Infração'?'warn':'')+'">'+(x.pap==='Auto de Infração'?'Auto':'Notificação')+'</span></div>'}).join('')+'</div>';
+ else h+='<div class="card">'+a.infr.map(function(x,i){return '<div class="it"><div class="tx"><div class="t1">'+tc(x.tipo)+'</div><div class="t2">'+x.enq.map(function(e){return e===OUT?'Outros: '+esc(x.outro):e.replace('RLESTA ','')}).join(' · ')+(x.med.length?' · medida '+x.med.map(function(m){return MEDIDAS[m].slice(0,2)}).join(' '):'')+(x.alc?' · alcoolemia +':'')+'</div><div class="t2">'+identEmb(x)+'</div><div class="t2">'+esc(x.loc)+'</div><div class="t2" style="margin-top:4px"><button class="lnk" style="font-size:14px" onclick="editInf('+i+')">Editar</button> · <button class="lnk r" style="font-size:14px" onclick="remInf('+i+')">Remover</button></div></div><span class="pill '+(x.pap==='Auto de Infração'?'warn':'')+'">'+(x.pap==='Auto de Infração'?'Auto':'Notificação')+'</span></div>'}).join('')+'</div>';
  return h+VOLTAR+'</main>'};
 function novaInf(){S.draft={idx:-1,d:{pap:'',tipo:'',loc:'',enq:[],outro:'',alc:false,med:[]}};save();ir('cadinf')}
 function editInf(i){S.draft={idx:i,d:JSON.parse(JSON.stringify(A().infr[i]))};save();ir('cadinf')}
@@ -542,7 +542,7 @@ function fichaHTML(a){var lt=litros(a);
  +'<h4>Equipe ('+a.equipe.length+')</h4><div>'+a.equipe.map(esc).join(' · ')+'</div>'
  +'<h4>Meios</h4>'+a.meios.map(function(m){var mi=meioInfo(m)||[],d=(a.md||{})[m]||{};return '<div>'+esc(meioTxt(m))+' · '+(mi[0]==='Viatura'?'odômetro '+d.ks+' → '+d.kc+' = <b>'+kmRod(d)+' km</b>':'<b>'+horas(totMin(d))+' h</b> de funcionamento do motor'+((d.ciclos||[]).length?' ('+d.ciclos.map(function(c){return c.p+'–'+c.c}).join(', ')+')':''))+'</div>'}).join('')+(a.abast.length?'<div class="t2">Abastecimentos ('+a.abast.length+'): '+a.abast.map(function(x){return x.hora+' '+esc(x.meio)+' '+x.litros+' L'}).join(' · ')+' · total '+Object.keys(lt).map(function(k){return k+' '+lt[k]+' L'}).join(', ')+'</div>':'')
  +'<h4>Abordagens ('+totAb(a)+')</h4><div>'+(TIPOS.filter(function(t){return a.abord[t]}).map(function(t){return tc(t)+' '+a.abord[t]}).join(' · ')||'Nenhuma. Motivo: '+esc(a.motivoZero)+(a.obsZero?' ('+esc(a.obsZero)+')':''))+'</div><div class="t2">Testes de alcoolemia: '+a.testes+' ('+positivos(a)+' positivo'+(positivos(a)!==1?'s':'')+')</div>'
- +'<h4>Infrações ('+a.infr.length+')</h4>'+(a.infr.length?a.infr.map(function(x,i){return '<div style="padding:6px 0;border-bottom:1px solid #eef1f5"><b>'+(i+1)+'. '+x.pap+'</b> · '+esc(x.loc)+(x.alc?' · <b style="color:#b3261e">alcoolemia positiva</b>':'')+'<div><b>'+tc(x.tipo)+'</b></div><div>'+x.enq.map(function(e){return e===OUT?'Outros: '+esc(x.outro):esc(enqCurto(e))}).join('<br>')+'</div>'+(x.med.length?'<div class="t2">'+x.med.map(function(m){return MEDIDAS[m]}).join('; ')+'</div>':'')+'</div>'}).join(''):'<div>Nenhuma.</div>')
+ +'<h4>Infrações ('+a.infr.length+')</h4>'+(a.infr.length?a.infr.map(function(x,i){return '<div style="padding:6px 0;border-bottom:1px solid #eef1f5"><b>'+(i+1)+'. '+x.pap+'</b> · '+esc(x.loc)+(x.alc?' · <b style="color:#b3261e">alcoolemia positiva</b>':'')+'<div><b>'+tc(x.tipo)+'</b> · '+identEmb(x)+'</div><div>'+x.enq.map(function(e){return e===OUT?'Outros: '+esc(x.outro):esc(enqCurto(e))}).join('<br>')+'</div>'+(x.med.length?'<div class="t2">'+x.med.map(function(m){return MEDIDAS[m]}).join('; ')+'</div>':'')+'</div>'}).join(''):'<div>Nenhuma.</div>')
  +'<div style="text-align:center;color:#8a95a6;margin-top:10px">— fim da ficha —</div>'}
 function confirmarEnvio(){var a=A();
  sheet('<h3>Confirmar envio</h3><div class="card"><div class="t1">'+esc(a.pin)+' · '+br(a.data)+' · '+a.saida+' às '+a.chegada+(a.chegSeg?' (dia seguinte)':'')+'</div><div class="t2">'+totAb(a)+' abordage'+(totAb(a)!==1?'ns':'m')+' · '+a.infr.length+' infraç'+(a.infr.length!==1?'ões':'ão')+' · '+a.equipe.length+' militar'+(a.equipe.length!==1?'es':'')+'</div></div>'
@@ -656,7 +656,7 @@ TELAS.conffic=function(){var f=CONF.ficha;
    +(f.abast.length?'<div class="t2" style="margin-top:8px">Abastecimentos: '+f.abast.length+' registro'+(f.abast.length>1?'s':'')+' · total '+dec1(f.litros)+' L ('+f.abast.map(function(a){return a.hora+' '+esc(a.meio)+' '+dec1(a.litros)+' L '+esc(a.comb)}).join('; ')+')</div>':'<div class="t2" style="margin-top:8px">Sem abastecimento.</div>')+'</div>';
   h+='<div class="lbl">ABORDAGENS ('+f.abordagens+')</div><div class="card">'+(f.abord.length?kv(f.abord.map(function(a){return [esc(tc(a.tipo)),'<b>'+a.n+'</b>']})):'<div class="t2">Nenhuma. Motivo: '+esc(f.motivo)+(f.obs?' ('+esc(f.obs)+')':'')+'</div>')+'<div class="t2" style="margin-top:6px">Testes de alcoolemia: '+f.testes+' · positivos: '+f.positivos+'</div></div>';
   h+='<div class="lbl">INFRAÇÕES ('+f.infr.length+')</div>'+(f.infr.length?f.infr.map(function(x,i){return '<div class="card"><div class="row" style="flex-wrap:wrap;margin-bottom:6px"><span class="nn" style="width:24px;height:24px;border-radius:50%;background:#143a6b;color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center">'+(i+1)+'</span><b>'+esc(x.pap)+'</b>'+(x.alc?'<span class="pill rec">Alcoolemia positiva</span>':'')+'<span class="t2" style="margin-left:auto">'+esc(x.loc)+'</span></div>'
-   +kv([['Embarcação','<b>'+esc(tc(x.tipo))+'</b>'],['Enquadramento'+(x.enq.length>1?'s':''),x.enq.map(function(q){return q===OUT?'Outros: '+esc(x.outro):esc(enqCurto(q))}).join('<br>')],['Medidas',x.med.length?x.med.map(esc).join('<br>'):'<span class="t2">nenhuma</span>']])+'</div>'}).join(''):'<div class="hint" style="margin:0 4px">Nenhuma infração registrada.</div>');
+   +kv([['Embarcação','<b>'+esc(tc(x.tipo))+'</b><br>'+identEmb(x)+(x.confDup?'<br><span class="t2">repetição de medida confirmada pelo inspetor</span>':'')],['Enquadramento'+(x.enq.length>1?'s':''),x.enq.map(function(q){return q===OUT?'Outros: '+esc(x.outro):esc(enqCurto(q))}).join('<br>')],['Medidas',x.med.length?x.med.map(esc).join('<br>'):'<span class="t2">nenhuma</span>']])+'</div>'}).join(''):'<div class="hint" style="margin:0 4px">Nenhuma infração registrada.</div>');
  }
  if(f.situacao==='Aguardando')h+='<div class="g2" style="position:sticky;bottom:0;background:rgba(242,244,248,.96);padding:10px 0"><button class="btn" style="color:#b3261e;border-color:#f0c4bf" onclick="recusarConf(\''+f.codigo+'\')">Recusar</button><button class="btn pri" onclick="decidir(\''+f.codigo+'\',\'Aprovada\')">Aprovar</button></div>';
  return h+'</main>'};
@@ -723,7 +723,7 @@ function iniciarCorrecao(){var f=COR.ficha;
   locs:String(f.localidades||'').split(';').map(function(x){return limpaNome(x)}).filter(String),equipe:f.equipe.map(limpaNome),
   saida:f.saida,chegada:f.chegada,chegSeg:!!f.chegSeg,meios:f.meios.map(function(m){return limpaNome(m.nome)}),md:md,
   abast:f.abast.map(function(x){return {id:uid(),meio:limpaNome(x.meio),comb:x.comb,litros:x.litros,hora:x.hora}}),abord:ab,testes:f.testes,
-  infr:f.infr.map(function(x){return {pap:x.pap,tipo:x.tipo,loc:limpaNome(x.loc),enq:x.enq,outro:x.outro||'',alc:!!x.alc,med:x.med.map(function(t){return MEDIDAS.indexOf(t)}).filter(function(i){return i>=0})}}),
+  infr:f.infr.map(function(x){return {pap:x.pap,tipo:x.tipo,loc:limpaNome(x.loc),enq:x.enq,outro:x.outro||'',alc:!!x.alc,med:x.med.map(function(t){return MEDIDAS.indexOf(t)}).filter(function(i){return i>=0}),insc:x.insc||'',naoInsc:!!x.naoInsc,desc:x.desc||'',confDup:!!x.confDup,legado:!x.insc&&!x.naoInsc}}),
   motivoZero:f.abordagens?'':f.motivo,obsZero:f.abordagens?'':(f.obs||'')};
  S.acoes.push(a);S.cur=a.id;save();ir('acao');toast('Corrija o que for preciso e salve no Resumo.')}
 function desistirCorrecao(id){sheet('<h3>Desistir da correção?</h3><div style="font-size:15.5px">O que foi alterado neste aparelho é descartado. A ficha no sistema continua como estava.</div><div class="g2"><button class="btn" onclick="fecharSheet()">Continuar corrigindo</button><button class="btn red" onclick="S.acoes=S.acoes.filter(function(x){return x.id!==\''+id+'\'});S.cur=null;save();fecharSheet();ir(\'cor\')">Desistir</button></div>')}
@@ -800,6 +800,299 @@ function okPapel(r,pin,data,aprovada){S.envios.unshift({codigo:r.codigo,data:dat
 })();
 
 
+/* ---------- identificação da embarcação nas infrações ---------- */
+function chaveInsc(v){return String(v||'').toUpperCase().normalize('NFD').replace(/[^A-Z0-9]/g,'')}
+function identEmb(x){if(x.naoInsc)return 'Não inscrita'+(x.desc?' · '+esc(x.desc):'');return x.insc?'Inscrição '+esc(x.insc):'<span style="color:#b3261e">Identificação não informada</span>'}
+function semIdent(x){return !x.naoInsc&&!chaveInsc(x.insc)&&!x.legado}
+// outras infrações desta Ação com a mesma inscrição (exceto a que está sendo editada)
+function mesmaInsc(a,d){var ch=chaveInsc(d.insc);if(d.naoInsc||!ch)return [];return a.infr.map(function(x,i){return {x:x,i:i}}).filter(function(o){return o.i!==S.draft.idx&&!o.x.naoInsc&&chaveInsc(o.x.insc)===ch})}
+function inscInfo(){var el=$('inscinfo');if(!el||!S.draft)return;var a=A(),d=S.draft.d,ch=chaveInsc(d.insc),m=mesmaInsc(a,d);
+ if(!ch){el.innerHTML='';return}
+ var h=ch.length<3?'<span style="color:#b3261e">Número incompleto.</span>':'Conferência: <b style="letter-spacing:.06em">'+esc(String(d.insc).trim().toUpperCase())+'</b>';
+ if(m.length)h+='<br>Já nesta Ação: '+m.map(function(o){return (o.x.pap==='Auto de Infração'?'Auto':'Notificação')+' nº '+(o.i+1)+' · '+esc(tc(o.x.tipo))}).join('; ')+'. Conta como a mesma embarcação.';
+ el.innerHTML=h}
+function togNaoInsc(){var d=S.draft.d;d.naoInsc=!d.naoInsc;if(d.naoInsc)d.insc='';else d.desc='';save();render();setTimeout(function(){var e=$(d.naoInsc?'descemb':'insc');if(e)e.focus()},50)}
+(function(){
+ var _cad=TELAS.cadinf;TELAS.cadinf=function(){var d=S.draft.d;if(d.insc==null)d.insc='';if(d.desc==null)d.desc='';
+  var bl='<div id="f-insc"><label for="insc">Identificação da embarcação</label>'
+   +(d.naoInsc?'':'<input class="in" id="insc" inputmode="text" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Nº de inscrição" value="'+esc(d.insc)+'" oninput="S.draft.d.insc=this.value;save();inscInfo()"><div class="hint" id="inscinfo" style="margin-top:4px"></div>')
+   +'<div class="ln" style="margin-top:6px">'+ck(!!d.naoInsc,'Embarcação não inscrita','togNaoInsc()')+'</div>'
+   +(d.naoInsc?'<input class="in" id="descemb" maxlength="120" placeholder="Nome ou descrição (opcional) – ex.: lancha azul, casco de alumínio" value="'+esc(d.desc)+'" oninput="S.draft.d.desc=this.value;save()">':'')
+   +(d.legado?'<div class="hint" style="margin-top:4px">Ficha anterior à identificação obrigatória: pode ficar sem identificação.</div>':'')+'</div>';
+  var h=_cad().replace('<div id="f-loc">',bl+'<div id="f-loc">');setTimeout(inscInfo,0);return h};
+ // lista de infrações e pendências
+ var _pend=pendencias;pendencias=function(a){var p=_pend(a),n=a.infr.filter(semIdent).length;
+  if(n)p.push({t:'Falta identificar a embarcação em '+n+' infraç'+(n>1?'ões':'ão')+' (nº de inscrição ou "não inscrita")',s:'Ir para Cadastrar infração',v:'infr'});return p};
+ var _pay=payloadAcao;payloadAcao=function(a){var r=_pay(a);
+  r.infr=r.infr.map(function(x,i){var o=a.infr[i];x.insc=o.naoInsc?'':String(o.insc||'').trim();x.naoInsc=!!o.naoInsc;x.desc=o.naoInsc?String(o.desc||'').trim():'';x.confDup=!!o.confDup;if(o.legado&&!chaveInsc(o.insc)&&!o.naoInsc)x.legado=true;return x});
+  if(REP_OK){r.confirmarRepeticao=true;REP_OK=false}return r};
+ // envio recusado por repetição de apreensão/retirada no mesmo dia (outra ficha)
+ var _falha=falhaEnvio;falhaEnvio=function(e){if(!(e&&e.erro==='REPETICAO'))return _falha(e);
+  sheet('<h3>Confira a embarcação</h3><div style="font-size:15.5px">Já há registro, hoje, de medida para esta embarcação em outra ficha:</div><div class="card">'+(e.repeticoes||[]).map(function(r){return '<div class="t2" style="padding:3px 0">• <b>'+esc(r.insc)+'</b>: '+esc(r.medida)+' na ficha '+esc(r.codigo)+' ('+esc(r.pin)+')</div>'}).join('')+'</div><div style="font-size:15px">Duas apreensões ou retiradas da mesma embarcação no mesmo dia não são normais. Se for engano de número, corrija a infração. Se for de fato nova medida, confirme.</div><div class="g2"><button class="btn" onclick="fecharSheet();ir(\'infr\')">Corrigir</button><button class="btn acc" onclick="REP_OK=true;fecharSheet();enviar()">Confirmar e enviar</button></div><div class="hint">Os dados continuam salvos neste aparelho.</div>')};
+})();
+var REP_OK=false;
+salvarInf=function(){var a=A(),d=S.draft.d,e=[],ch=chaveInsc(d.insc);
+ if(!d.pap)e.push(['Papeleta','f-pap']);if(!d.tipo)e.push(['Tipo de embarcação','f-tipo']);
+ if(!d.naoInsc&&!d.legado&&!ch)e.push(['Nº de inscrição da embarcação (ou marque "não inscrita")','f-insc']);
+ else if(!d.naoInsc&&ch&&ch.length<3)e.push(['Nº de inscrição incompleto','f-insc']);
+ if(!d.loc)e.push(['Localidade da autuação','f-loc']);if(!d.enq.length)e.push(['Enquadramento','f-enq']);if(d.enq.indexOf(OUT)>=0&&!d.outro.trim())e.push(['Transcrição do dispositivo (Outros)','f-enq']);
+ if(e.length){sheet('<h3>Antes de salvar, falta:</h3>'+e.map(function(x){return '<button class="pend" onclick="fecharSheet();document.getElementById(\''+x[1]+'\').scrollIntoView({block:\'center\',behavior:\'smooth\'})"><span style="flex:1"><span class="t1" style="display:block;color:#8a2a0b">'+x[0]+'</span><span class="t2" style="display:block;color:#1d4f8f;font-weight:700;text-decoration:underline;text-underline-offset:3px">Ir para o campo</span></span><span style="font-size:22px;color:#8a2a0b">›</span></button>'}).join('')+'<button class="btn" onclick="fecharSheet()">Fechar</button>');return}
+ var m=mesmaInsc(a,d);
+ // a mesma embarcação não pode ter dois tipos
+ var outroTipo=m.filter(function(o){return o.x.tipo!==d.tipo})[0];
+ if(outroTipo){sheet('<h3>Tipo diferente para a mesma embarcação</h3><div style="font-size:15.5px">A inscrição <b>'+esc(String(d.insc).trim().toUpperCase())+'</b> já está nesta Ação como <b>'+esc(tc(outroTipo.x.tipo))+'</b> (infração nº '+(outroTipo.i+1)+'). Confira o número ou o tipo.</div><div class="g2"><button class="btn" onclick="fecharSheet()">Voltar e corrigir</button><button class="btn acc" onclick="S.draft.d.tipo=\''+outroTipo.x.tipo+'\';save();fecharSheet();render()">Usar '+esc(tc(outroTipo.x.tipo))+'</button></div>');return}
+ // abordagens: conta embarcações distintas do tipo (a mesma inscrição em várias papeletas é uma embarcação só)
+ var emb={};a.infr.forEach(function(x,i){if(i===S.draft.idx||x.tipo!==d.tipo)return;var c=chaveInsc(x.insc);emb[(!x.naoInsc&&c)?'I'+c:'N'+i]=1});
+ emb[(!d.naoInsc&&ch)?'I'+ch:'Natual']=1;var need=Object.keys(emb).length;
+ if((a.abord[d.tipo]||0)<need){sheet('<h3>Falta a abordagem desta embarcação</h3><div style="font-size:15.5px">Esta infração traz '+(need===1?'1 embarcação':need+' embarcações')+' de <b>'+tc(d.tipo)+'</b> autuada'+(need>1?'s':'')+' nesta Ação, mas há '+(a.abord[d.tipo]||0)+' abordage'+((a.abord[d.tipo]||0)!==1?'ns':'m')+' desse tipo. Toda embarcação autuada foi abordada.</div><div class="g2"><button class="btn" onclick="fecharSheet()">Voltar e corrigir</button><button class="btn acc" onclick="A().abord[\''+d.tipo+'\']='+need+';fecharSheet();salvarInf()">Somar e salvar</button></div><div class="hint" style="text-align:center">"Somar e salvar" ajusta as abordagens de '+tc(d.tipo)+' para '+need+' e salva a infração. Papeletas da mesma inscrição contam como uma embarcação.</div>');return}
+ var posOutras=a.infr.filter(function(x,i){return i!==S.draft.idx&&x.alc}).length;
+ if(d.alc&&a.testes<posOutras+1){sheet('<h3>Falta o teste de alcoolemia</h3><div style="font-size:15.5px">Esta infração tem alcoolemia positiva, mas os testes aplicados ('+a.testes+') não cobrem os positivos.</div><div class="g2"><button class="btn" onclick="fecharSheet()">Voltar e corrigir</button><button class="btn acc" onclick="A().testes='+(posOutras+1)+';fecharSheet();salvarInf()">Somar 1 e salvar</button></div><div class="hint" style="text-align:center">"Somar 1 e salvar" acrescenta 1 teste de alcoolemia e salva a infração.</div>');return}
+ // apreensão ou retirada repetida da mesma embarcação nesta Ação
+ var bc=function(x){return x.med.indexOf(1)>=0||x.med.indexOf(2)>=0};
+ var rep=bc(d)?m.filter(function(o){return bc(o.x)})[0]:null;
+ if(rep&&!d.confDup){var q=function(x){return x.med.indexOf(1)>=0?'apreensão':'retirada de tráfego'};
+  sheet('<h3>Medida repetida para a mesma embarcação</h3><div style="font-size:15.5px">A embarcação <b>'+esc(String(d.insc).trim().toUpperCase())+'</b> já tem <b>'+q(rep.x)+'</b> nesta Ação (infração nº '+(rep.i+1)+'). Duas apreensões ou retiradas da mesma embarcação no mesmo dia não são normais.</div><div class="g2"><button class="btn" onclick="fecharSheet()">Voltar e corrigir</button><button class="btn acc" onclick="S.draft.d.confDup=true;fecharSheet();salvarInf()">Confirmar mesmo assim</button></div>');return}
+ if(!rep)d.confDup=false;
+ if(d.naoInsc)d.insc='';else{d.desc='';d.insc=String(d.insc).trim().toUpperCase()}
+ if(S.draft.idx>=0)a.infr[S.draft.idx]=d;else a.infr.push(d);
+ var ed=S.draft.idx>=0;S.draft=null;BUSCA='';save();history.back();setTimeout(function(){toast(ed?'Infração alterada.':'Infração salva.')},50)};
+
+
+/* ---------- FICHA DE TREINO (adestramento: percorre tudo, não envia nada) ---------- */
+function novaTreino(){novaAcao();var a=A();a.treino=true;delete a.idEnvio;save();render();toast('Ficha de treino: nada será enviado.')}
+(function(){
+ var _m=TELAS.main;TELAS.main=function(){var h=_m();if(!(SESS&&SESS.usuario.lanca))return h;
+  S.acoes.forEach(function(a){if(a.treino)h=h.split('abrirAcao(\''+a.id+'\')">Abrir</button>').join('abrirAcao(\''+a.id+'\')">Abrir treino</button>')});
+  var bt='<div class="card" style="border:1.5px dashed #8a97ab;background:#fafbfd"><div class="t1">🎓 Ficha de treino</div><div class="t2" style="margin:2px 0 10px">Para aprender ou adestrar: percorre todas as telas e conferências, mas <b>nada é enviado nem gravado</b>.</div><button class="btn" onclick="novaTreino()">PRATICAR COM UMA FICHA DE TREINO</button></div>';
+  var i=h.indexOf('<p style="text-align:center;margin:18px 0 6px"><a href="manual/');if(i<0)i=h.lastIndexOf('</main>');return i<0?h+bt:h.slice(0,i)+bt+h.slice(i)};
+ var _ctx=ctxAcao;ctxAcao=function(a){var h=_ctx(a);return a&&a.treino?h.replace('Ação de Inspeção Naval','🎓 Ficha de treino · nada é enviado'):h};
+ var _env=enviar;enviar=function(){var a=A();if(!a||!a.treino)return _env();fecharSheet();
+  S.acoes=S.acoes.filter(function(x){return x.id!==a.id});S.cur=null;save();
+  sheet('<h3>🎓 Treino concluído</h3><div class="card"><div class="t1">'+esc(a.pin||'')+' · '+br(a.data)+'</div><div class="t2">'+totAb(a)+' abordage'+(totAb(a)!==1?'ns':'m')+' · '+a.infr.length+' infraç'+(a.infr.length!==1?'ões':'ão')+'</div></div><div style="font-size:15.5px">Numa ficha real, este seria o momento do envio ao conferente. <b>Nada foi enviado nem gravado.</b></div><button class="btn pri big" onclick="fecharSheet();VIEW=\'main\';history.replaceState({v:\'main\'},\'\',\'#main\');render();window.scrollTo(0,0)">VOLTAR À TELA DE ABERTURA</button>')};
+})();
+
+
+/* ---------- ESTATÍSTICAS (painel) ---------- */
+var ALVO_EST=/^#est/.test(location.hash||'');
+var EST={dados:null,carregando:false,erro:'',per:'mes',sel:{},enqModo:'total',enqVal:'',locPin:'',mais:{},qEmb:'',qMil:'',foco:null};
+(function(){var st=document.createElement('style');st.textContent=[
+'.app.tela{max-width:1440px}.app.tela main{padding:18px 22px 60px}',
+'.eg{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}.ecol{display:contents}@media(min-width:960px){.eg{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.eg .w2{grid-column:1/-1}.ecol{display:flex;flex-direction:column;gap:14px;min-width:0}}',
+'.ec{background:#fff;border-radius:18px;padding:16px 16px 14px;box-shadow:0 1px 3px rgba(13,42,82,.08);min-width:0}',
+'.eh{display:flex;align-items:center;gap:10px;margin:0 0 12px;flex-wrap:wrap}.eh h3{margin:0;font-size:17px;color:#0d2a52;flex:1;min-width:160px;display:flex;align-items:center;gap:9px}',
+'.eh h3 i{width:30px;height:30px;border-radius:9px;background:#e8eef7;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:16px;flex:none}',
+'.eper{display:flex;flex-wrap:wrap;gap:10px;align-items:center}',
+'.seg{display:inline-flex;background:#e8eef7;border-radius:12px;padding:3px;gap:2px;flex-wrap:wrap}.seg button{border:0;background:transparent;padding:8px 12px;border-radius:9px;font:600 14px inherit;color:#33496b;cursor:pointer}.seg button.on{background:#fff;color:#0d2a52;box-shadow:0 1px 3px rgba(13,42,82,.18)}',
+'.esel{min-height:42px;border:1px solid #c9d4e4;border-radius:10px;padding:0 10px;font:15px inherit;background:#fff;color:#152238;max-width:100%}',
+'.kp{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}@media(min-width:960px){.kp{grid-template-columns:repeat(5,minmax(0,1fr))}}',
+'.kc{background:linear-gradient(180deg,#f6f8fc,#eef2f8);border-radius:14px;padding:12px 12px 11px;display:flex;gap:10px;align-items:flex-start;min-width:0}',
+'.kc .ic{width:34px;height:34px;border-radius:10px;background:#143a6b;color:#fff;display:flex;align-items:center;justify-content:center;font-size:17px;flex:none}',
+'.kc .kl{font-size:12.5px;color:#5a6a85;line-height:1.25}.kc .kv{font-size:24px;font-weight:700;color:#0d2a52;line-height:1.15;letter-spacing:-.01em}.kc .ks{font-size:12px;color:#5a6a85}',
+'.kc.dest .ic{background:#f05a28}',
+'.br{display:grid;grid-template-columns:minmax(0,1fr) 40px;column-gap:10px;row-gap:3px;align-items:center;padding:5px 0;font-size:14px}.br .bl{grid-column:1/-1;line-height:1.3}',
+'.br .bt{height:12px;background:#eef2f8;border-radius:0 6px 6px 0}.br .bf{height:12px;background:#143a6b;border-radius:0 6px 6px 0;min-width:3px}.br b{text-align:right;color:#0d2a52}',
+'.br.g .bf{background:#8a97ab}',
+'.mais{border:0;background:none;color:#1d4f8f;font:600 14px inherit;padding:8px 0 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}',
+'.et{width:100%;border-collapse:collapse;font-size:14px}.et th{font-size:12px;color:#5a6a85;font-weight:600;text-align:right;padding:6px 6px;border-bottom:1px solid #e3e8f0;white-space:nowrap}.et td{padding:8px 6px;border-bottom:1px solid #eef1f5;text-align:right;white-space:nowrap}.et th:first-child,.et td:first-child{text-align:left;white-space:normal}',
+'.ets{overflow-x:auto;-webkit-overflow-scrolling:touch}',
+'.pb{height:12px;border-radius:6px;background:#eef2f8;overflow:hidden;min-width:70px}.pb i{display:block;height:100%;border-radius:6px}',
+'.pr{background:#d93b30}.pg{background:#3d8b37}.pn{background:#b9c3d3}',
+'.ep{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}.ep.r{background:#fde7e4;color:#a1251b}.ep.g{background:#e3f3e0;color:#2b6a26}.ep.n{background:#eef1f5;color:#5a6a85}',
+'@media(max-width:599px){.dsk{display:none!important}.app.tela main{padding:14px 12px 50px}.ec{padding:14px 12px 12px}.et{font-size:13.5px}.et th,.et td{padding:7px 4px}}@media(min-width:600px){.mob{display:none!important}}',
+'.nw{white-space:nowrap!important}',
+'.cz{color:#8a97ab}.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:#5a6a85;margin:2px 0 6px}.leg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}',
+'.evc{font-size:13.5px;color:#33496b;min-height:20px;margin-top:4px}.evg rect{cursor:pointer}',
+'.aviso{background:#fff5e6;border:1px solid #f3d29b;color:#7a4b07;border-radius:12px;padding:10px 12px;font-size:14px;display:flex;gap:8px;align-items:flex-start}',
+'.chip2{display:inline-block;background:#eef2f8;color:#0d2a52;border-radius:999px;padding:4px 10px;font-size:13px;margin:0 6px 6px 0}.chip2.a{background:#143a6b;color:#fff}.chip2.r{background:#fde7e4;color:#a1251b}',
+'.lnkb{border:0;background:none;color:#1d4f8f;font:inherit;text-decoration:underline;cursor:pointer;padding:0}',
+'.esk{height:110px;border-radius:18px;background:linear-gradient(90deg,#eef2f8 25%,#f6f8fc 50%,#eef2f8 75%);background-size:200% 100%;animation:esk 1.2s infinite}@keyframes esk{to{background-position:-200% 0}}'
+].join('\n');document.head.appendChild(st)})();
+
+function estFmt(n,d){return Number(n||0).toLocaleString('pt-BR',{minimumFractionDigits:d||0,maximumFractionDigits:d||0})}
+function estNorm(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim()}
+var MESES_C=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'],MESES_L=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+function isoD(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function dtIso(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2])}
+function fimMes(a,m){return isoD(new Date(a,m,0))}
+function carregarEst(){EST.carregando=true;EST.erro='';if(VIEW==='est')render();
+ chamar('estat').then(function(r){EST.dados=r;EST.carregando=false;EST.foco=null;estIndices();if(VIEW==='est')render()},function(e){EST.carregando=false;EST.erro=msgErro(e);if(VIEW==='est')render()})}
+// índices auxiliares feitos uma vez por carga
+function estIndices(){var D=EST.dados;D.porFicha=D.fichas.map(function(){return {infr:[],meios:[],abast:[]}});
+ D.infr.forEach(function(x){D.porFicha[x[0]].infr.push(x)});D.meios.forEach(function(x){D.porFicha[x[0]].meios.push(x)});D.abast.forEach(function(x){D.porFicha[x[0]].abast.push(x)})}
+// opções de período (12 meses)
+function estOpcoes(){var D=EST.dados,h=dtIso(D.hoje),a=h.getFullYear(),m=h.getMonth()+1,o={mes:[],tri:[],sem:[],ano:[]};
+ for(var k=0;k<12;k++){var d=new Date(a,m-1-k,1);o.mes.push([d.getFullYear()+'-'+pad(d.getMonth()+1),MESES_L[d.getMonth()]+' de '+d.getFullYear()])}
+ var q=Math.ceil(m/3),qa=a;for(k=0;k<4;k++){o.tri.push([qa+'-'+q,q+'º trimestre de '+qa]);q--;if(!q){q=4;qa--}}
+ var s=m<=6?1:2;o.sem.push([a+'-'+s,s+'º semestre de '+a]);o.sem.push(s===1?[(a-1)+'-2','2º semestre de '+(a-1)]:[a+'-1','1º semestre de '+a]);
+ o.ano.push([String(a),'Ano de '+a]);o.ano.push(['12m','Últimos 12 meses']);return o}
+function estPeriodo(){var D=EST.dados,o=estOpcoes(),hoje=D.hoje,s=EST.sel,de,ate,rot;
+ if(!s[EST.per])s[EST.per]=EST.per==='livre'?null:o[EST.per][0][0];
+ var v=s[EST.per];
+ if(EST.per==='mes'){var p=v.split('-');de=v+'-01';ate=fimMes(+p[0],+p[1])}
+ else if(EST.per==='tri'){p=v.split('-');var q=+p[1];de=p[0]+'-'+pad(q*3-2)+'-01';ate=fimMes(+p[0],q*3)}
+ else if(EST.per==='sem'){p=v.split('-');de=p[0]+(p[1]==='1'?'-01-01':'-07-01');ate=p[0]+(p[1]==='1'?'-06-30':'-12-31')}
+ else if(EST.per==='ano'){if(v==='12m'){var x=dtIso(hoje);x.setFullYear(x.getFullYear()-1);x.setDate(x.getDate()+1);de=isoD(x);ate=hoje}else{de=v+'-01-01';ate=v+'-12-31'}}
+ else{if(!s.livre)s.livre={de:hoje.slice(0,8)+'01',ate:hoje};de=s.livre.de;ate=s.livre.ate}
+ if(de<D.de)de=D.de;if(ate>hoje)ate=hoje;if(de>ate)de=ate;
+ return {de:de,ate:ate,txt:br(de)+' a '+br(ate)}}
+// conta tudo para o período
+function estCalc(P){var D=EST.dados,R={fi:[],acoes:0,abord:0,testes:0,pos:0,N:0,A:0,med:{a:0,b:0,c:0,d:0,e:0,f:0},odr:0,gas:0,infr:[],aguard:0};
+ D.fichas.forEach(function(f,i){if(f[0]<P.de||f[0]>P.ate)return;R.fi.push(i);if(f[1]==='A'){R.acoes++;R.abord+=f[3];R.testes+=f[4];R.pos+=f[5]}
+  D.porFicha[i].infr.forEach(function(x){R.infr.push(x);if(x[1]==='A')R.A++;else R.N++;x[5].split('').forEach(function(l){if(R.med[l]!=null)R.med[l]++})});
+  D.porFicha[i].abast.forEach(function(x){if(/odr|diesel/i.test(x[2]))R.odr+=x[3];else R.gas+=x[3]})});
+ D.aguardando.forEach(function(d){if(d>=P.de&&d<=P.ate)R.aguard++});return R}
+function estTaxa(inf,ab){if(!ab)return '<span class="cz">—</span>';var t=estFmt(inf*100/ab,1);return ab<20?'<span class="cz" title="Poucas abordagens: taxa pouco confiável">'+t+'*</span>':t}
+function estBarras(lista,max,id,limite,cls){var tot=lista.length,ab=EST.mais[id],v=ab?lista:lista.slice(0,limite||5),mx=max||Math.max.apply(null,lista.map(function(x){return x[1]}).concat([1]));
+ if(!tot)return '<div class="hint">Nada no período.</div>';
+ return v.map(function(x){return '<div class="br'+(cls?' '+cls:'')+'" title="'+esc(x[2]||x[0])+': '+x[1]+'"><span class="bl">'+x[0]+'</span><span class="bt"><span class="bf" style="display:block;width:'+Math.max(2,Math.round(x[1]*100/mx))+'%"></span></span><b>'+estFmt(x[1])+'</b></div>'}).join('')
+  +(tot>(limite||5)?'<button class="mais" onclick="EST.mais[\''+id+'\']=!EST.mais[\''+id+'\'];render()">'+(ab?'Mostrar menos ▴':'Ver '+(id==='loc'?'todas':'todos')+' ('+tot+') ▾')+'</button>':'')}
+function estCard(ic,tit,corpo,extra,w2,ord){return '<section class="ec'+(w2?' w2':'')+'"'+(ord?' style="order:'+ord+'"':'')+'><div class="eh"><h3><i aria-hidden="true">'+ic+'</i>'+tit+'</h3>'+(extra||'')+'</div>'+corpo+'</section>'}
+function estSel(lista,val,on,todos){return '<select class="esel" onchange="'+on+'">'+(todos?'<option value="">'+todos+'</option>':'')+lista.map(function(x){var k=typeof x==='string'?x:x[0],t=typeof x==='string'?x:x[1];return '<option value="'+esc(k)+'"'+(k===val?' selected':'')+'>'+esc(t)+'</option>'}).join('')+'</select>'}
+function trim3(t){return t.length>34?t.slice(0,32)+'…':t}
+
+TELAS.est=function(){var u=SESS.usuario,so=!(u.lanca||u.aprova||u.corrige);
+ var h='<div class="ctx"><div style="flex:1;min-width:0"><div class="k">Estatísticas · '+esc(u.om)+'</div><b>Inspeção Naval em números</b></div><button class="lnk" onclick="carregarEst()">Atualizar</button>'+(so?'<button class="lnk" onclick="sair()">Sair</button>':'')+'</div><main>';
+ if(EST.erro)h+='<div class="erro">'+esc(EST.erro)+'</div>';
+ if(!EST.dados){if(!EST.carregando&&!EST.erro)setTimeout(carregarEst,0);
+  return h+'<div class="hint" style="margin:0 4px 10px">Carregando as estatísticas… pode levar alguns segundos.</div><div class="eg"><div class="esk w2"></div><div class="esk"></div><div class="esk"></div></div>'+(so?'':'<button class="btn back" onclick="history.back()">Voltar</button>')+'</main>'}
+ var D=EST.dados,o=estOpcoes(),P=estPeriodo(),R=estCalc(P);
+ // período
+ var per='<section class="ec w2"><div class="eper"><div class="seg">'+[['mes','Mês'],['tri','Trimestre'],['sem','Semestre'],['ano','Ano'],['livre','Datas livres']].map(function(x){return '<button class="'+(EST.per===x[0]?'on':'')+'" onclick="EST.per=\''+x[0]+'\';render()">'+x[1]+'</button>'}).join('')+'</div>';
+ if(EST.per==='livre')per+='<span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><input class="esel" type="date" min="'+D.de+'" max="'+D.hoje+'" value="'+P.de+'" onchange="EST.sel.livre.de=this.value||EST.sel.livre.de;render()"> a <input class="esel" type="date" min="'+D.de+'" max="'+D.hoje+'" value="'+P.ate+'" onchange="EST.sel.livre.ate=this.value||EST.sel.livre.ate;render()"></span>';
+ else per+=estSel(o[EST.per],EST.sel[EST.per],'EST.sel[EST.per]=this.value;render()');
+ per+='<span class="t2" style="margin-left:auto">'+P.txt+' · só fichas aprovadas · dados de '+esc(D.geradoEm)+'</span></div>'
+  +(R.aguard?'<div class="aviso" style="margin-top:10px"><span>⏳</span><span><b>'+R.aguard+' ficha'+(R.aguard>1?'s':'')+'</b> deste período aguarda'+(R.aguard>1?'m':'')+' aprovação e ainda não '+(R.aguard>1?'estão contadas':'está contada')+'.</span></div>':'')+'</section>';
+ h+='<div class="eg">'+per;
+ // números principais
+ var inf=R.N+R.A,k=function(ic,l,v,s,d){return '<div class="kc'+(d?' dest':'')+'"><span class="ic" aria-hidden="true">'+ic+'</span><div style="min-width:0"><div class="kl">'+l+'</div><div class="kv">'+v+'</div>'+(s?'<div class="ks">'+s+'</div>':'')+'</div></div>'};
+ h+=estCard('📊','Números principais','<div class="kp">'+k('⚓','Ações de IN',estFmt(R.acoes))+k('🚤','Abordagens',estFmt(R.abord))+k('📄','Notificações',estFmt(R.N))+k('⚖️','Autos de Infração',estFmt(R.A))
+  +k('✋','Retiradas de tráfego',estFmt(R.med.c),'',1)+k('🔒','Apreensões de embarcação',estFmt(R.med.b),'',1)+k('🧪','Testes de alcoolemia',estFmt(R.testes),estFmt(R.pos)+' positivo'+(R.pos!==1?'s':''))
+  +k('％','Infrações por 100 abordagens',R.abord?estTaxa(inf,R.abord):'—',R.abord&&R.abord<20?'* poucas abordagens':'')+k('⛽','Abastecimento ODR',estFmt(R.odr)+' L')+k('⛽','Abastecimento gasolina',estFmt(R.gas)+' L')+'</div>','',1);
+ var o_=function(x,n){return x.replace('<section class="ec','<section style="order:'+n+'" class="ec')},Lc='',Rc='';
+ Rc+=o_(estEvolucao(P,R),1);
+ Lc+=o_(estPresenca(P,R),2);
+ // enquadramentos
+ var tipos=[],pinsI=[];R.infr.forEach(function(x){var p=D.fichas[x[0]][2];if(tipos.indexOf(x[2])<0)tipos.push(x[2]);if(pinsI.indexOf(p)<0)pinsI.push(p)});
+ if(EST.enqModo==='pin'&&pinsI.indexOf(EST.enqVal)<0)EST.enqVal=pinsI[0]||'';if(EST.enqModo==='tipo'&&tipos.indexOf(EST.enqVal)<0)EST.enqVal=tipos[0]||'';
+ var ce={};R.infr.forEach(function(x){if(EST.enqModo==='pin'&&D.fichas[x[0]][2]!==EST.enqVal)return;if(EST.enqModo==='tipo'&&x[2]!==EST.enqVal)return;x[4].forEach(function(q){var c=q==='OUTROS'?'OUTROS':q;ce[c]=(ce[c]||0)+1})});
+ var le=Object.keys(ce).map(function(c){return [c==='OUTROS'?'Outros (transcritos)':esc(enqCurto(c)),ce[c],c==='OUTROS'?'Outros':enqCurto(c)]}).sort(function(a,b){return b[1]-a[1]});
+ var fe='<div class="seg">'+[['total','Total'],['pin','Por PIN'],['tipo','Por tipo']].map(function(x){return '<button class="'+(EST.enqModo===x[0]?'on':'')+'" onclick="EST.enqModo=\''+x[0]+'\';EST.mais.enq=false;render()">'+x[1]+'</button>'}).join('')+'</div>'
+  +(EST.enqModo==='pin'?estSel(pinsI.sort(),EST.enqVal,'EST.enqVal=this.value;render()'):EST.enqModo==='tipo'?estSel(tipos.map(function(t){return [t,tc(t)]}),EST.enqVal,'EST.enqVal=this.value;render()'):'');
+ Rc+=o_(estCard('📋','Enquadramentos mais frequentes',estBarras(le,0,'enq'),fe),3);
+ // localidades
+ var cl={},nm={};R.infr.forEach(function(x){if(EST.locPin&&D.fichas[x[0]][2]!==EST.locPin)return;var kk=estNorm(x[3]);if(!kk)return;cl[kk]=(cl[kk]||0)+1;nm[kk]=nm[kk]||{};nm[kk][x[3]]=(nm[kk][x[3]]||0)+1});
+ var ll=Object.keys(cl).map(function(kk){var n=Object.keys(nm[kk]).sort(function(a,b){return nm[kk][b]-nm[kk][a]})[0];return [esc(n),cl[kk],n]}).sort(function(a,b){return b[1]-a[1]});
+ Rc+=o_(estCard('📍','Localidades com mais infrações',estBarras(ll,0,'loc'),estSel(pinsI.slice().sort(),EST.locPin,'EST.locPin=this.value;EST.mais.loc=false;render()','Todos os PINs')),4);
+ // medidas a–f
+ var mx=Math.max(1,R.med.a,R.med.b,R.med.c,R.med.d,R.med.e,R.med.f);
+ Rc+=o_(estCard('🛡️','Medidas administrativas',D.medidas.map(function(m,i){var l='abcdef'.charAt(i);return '<div class="br'+(R.med[l]?'':' g')+'"><span class="bl" title="'+esc(m)+'">'+esc(m)+'</span><span class="bt"><span class="bf" style="display:block;width:'+(R.med[l]?Math.max(3,Math.round(R.med[l]*100/mx)):0)+'%"></span></span><b'+(R.med[l]?'':' class="cz"')+'>'+R.med[l]+'</b></div>'}).join('')+'<div class="hint" style="margin-top:6px">Cada papeleta com a medida conta uma vez.</div>'),6);
+ // desempenho por PIN
+ Lc+=o_(estPorPin(P,R),5);
+ Lc+=o_(estMeios(R),7);
+ // meios
+
+ // sem IN
+ Lc+=o_(estSemIN(R),8);
+ // reincidentes
+ Lc+=o_(estReinc(R),9);
+ h+='<div class="ecol">'+Lc+'</div><div class="ecol">'+Rc+'</div>';
+ // consultas
+ h+=o_(estConsEmb(),20);
+ if(D.consultaMilitar&&D.equipe)h+=o_(estConsMil(P),21);
+ h+='</div>'+(so?'':'<button class="btn back" onclick="history.back()">Voltar</button>')+'</main>';return h};
+
+function estEvolucao(P,R){var D=EST.dados,dias=(dtIso(P.ate)-dtIso(P.de))/864e5+1,sem=(EST.per==='mes')||(EST.per==='livre'&&dias<=62),bk=[];
+ if(sem){var d=dtIso(P.de);while(isoD(d)<=P.ate){var i=isoD(d),e=new Date(d);e.setDate(e.getDate()+6);var f=isoD(e)>P.ate?P.ate:isoD(e);bk.push({de:i,ate:f,rot:(i===f?brc(f):brc(i).slice(0,2)+'–'+brc(f)),t:br(i).slice(0,5)+' a '+br(f).slice(0,5)});d.setDate(d.getDate()+7)}}
+ else{var a=dtIso(P.de);a.setDate(1);while(isoD(a)<=P.ate){var y=a.getFullYear(),m=a.getMonth()+1,i2=y+'-'+pad(m)+'-01',f2=fimMes(y,m);bk.push({de:i2<P.de?P.de:i2,ate:f2>P.ate?P.ate:f2,rot:MESES_C[m-1]+(bk.length&&m!==1?'':'/'+String(y).slice(2)),t:MESES_L[m-1]+' de '+y+(f2>P.ate?' (até '+br(P.ate).slice(0,5)+')':'')});a.setMonth(a.getMonth()+1)}}
+ bk.forEach(function(b){b.ac=0;b.inf=0});
+ R.fi.forEach(function(i){var f=D.fichas[i];for(var k=0;k<bk.length;k++)if(f[0]>=bk[k].de&&f[0]<=bk[k].ate){if(f[1]==='A')bk[k].ac++;bk[k].inf+=D.porFicha[i].infr.length;break}});
+ EST.evo=bk;var mx=Math.max(1,Math.max.apply(null,bk.map(function(b){return Math.max(b.ac,b.inf)}))),estreito=(window.innerWidth||800)<600,W=estreito?360:640,H=210,L=30,B=180,T=14,gw=(W-L-6)/bk.length,bw=Math.min(28,gw*0.34);
+ var nice=function(v){var p=Math.pow(10,Math.floor(Math.log10(v))),n=v/p;return (n<=1?1:n<=2?2:n<=5?5:10)*p},top=nice(mx),s='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Evolução de Ações e infrações" class="evg">';
+ for(var g=0;g<=4;g++){var yy=B-(B-T)*g/4;s+='<line x1="'+L+'" x2="'+(W-4)+'" y1="'+yy+'" y2="'+yy+'" stroke="#e3e8f0"/><text x="'+(L-6)+'" y="'+(yy+4)+'" font-size="11" text-anchor="end" fill="#5a6a85">'+estFmt(top*g/4)+'</text>'}
+ bk.forEach(function(b,i){var x=L+gw*i+gw/2,h1=(B-T)*b.ac/top,h2=(B-T)*b.inf/top,on=EST.foco===i;
+  s+='<g onmouseenter="estFoco('+i+')" onclick="estFoco('+i+')"><rect x="'+(L+gw*i)+'" y="'+T+'" width="'+gw+'" height="'+(B-T+24)+'" fill="'+(on?'#eef2f8':'transparent')+'"/>'
+   +'<rect x="'+(x-bw-1)+'" y="'+(B-h1)+'" width="'+bw+'" height="'+Math.max(h1,b.ac?2:0)+'" rx="4" fill="#143a6b"/><rect x="'+(x+1)+'" y="'+(B-h2)+'" width="'+bw+'" height="'+Math.max(h2,b.inf?2:0)+'" rx="4" fill="#f05a28"/>'
+   +((estreito&&bk.length>7&&i%2)?'':'<text x="'+x+'" y="'+(B+16)+'" font-size="11.5" text-anchor="middle" fill="#33496b">'+b.rot+'</text>')+'</g>'});
+ s+='</svg>';
+ return estCard('📈','Evolução no período','<div class="leg"><span><i style="background:#143a6b"></i>Ações de IN</span><span><i style="background:#f05a28"></i>Infrações (papeletas)</span><span>'+(sem?'por semana':'por mês')+'</span></div>'+s+'<div class="evc" id="evc">'+estFocoTxt()+'</div>')}
+function estFocoTxt(){var b=EST.evo&&EST.foco!=null?EST.evo[EST.foco]:null;return b?'<b>'+b.t+':</b> '+b.ac+' Aç'+(b.ac!==1?'ões':'ão')+' de IN · '+b.inf+' infraç'+(b.inf!==1?'ões':'ão'):'Toque numa coluna para ver os números.'}
+function estFoco(i){EST.foco=i;var e=$('evc');if(e)e.innerHTML=estFocoTxt();document.querySelectorAll('.evg g').forEach(function(g,k){var r=g.querySelector('rect');if(r)r.setAttribute('fill',k===i?'#eef2f8':'transparent')})}
+
+function estDiasPin(de,ate){var D=EST.dados,s={};D.fichas.forEach(function(f){if(f[0]<de||f[0]>ate)return;(s[f[2]]=s[f[2]]||{})[f[0]]=1});var o={};Object.keys(s).forEach(function(p){o[p]=Object.keys(s[p]).length});return o}
+function estPins(extra){var D=EST.dados,l=D.pins.slice();Object.keys(extra||{}).forEach(function(p){if(l.indexOf(p)<0)l.push(p)});return l}
+function estPresenca(P){var D=EST.dados,h=dtIso(D.hoje),q=Math.floor(h.getMonth()/3),qde=h.getFullYear()+'-'+pad(q*3+1)+'-01',qate=fimMes(h.getFullYear(),q*3+3);
+ var dq=estDiasPin(qde,D.hoje),dp=estDiasPin(P.de,P.ate),pins=estPins(Object.assign({},dq,dp)),semMin=0;
+ var rows=pins.map(function(p){var n=dq[p]||0,m=D.minimos[p],tem=m!=null&&m>0,ok=tem&&n>=m;if(!tem)semMin++;
+  return '<tr><td><b>'+esc(p)+'</b></td><td style="text-align:left;min-width:150px"><div style="display:flex;gap:8px;align-items:center"><div class="pb" style="flex:1"><i class="'+(!tem?'pn':ok?'pg':'pr')+'" style="width:'+(tem?Math.min(100,Math.round(n*100/m)):(n?100:0))+'%"></i></div><span style="min-width:46px;font-weight:700;color:'+(!tem?'#5a6a85':ok?'#2b6a26':'#a1251b')+'">'+n+(tem?' / '+m:'')+'</span></div></td><td class="dsk">'+(tem?(ok?'<span class="ep g">✓ atingido</span>':'<span class="ep r">faltam '+(m-n)+'</span>'):'<span class="ep n">sem mínimo</span>')+'</td><td><b>'+(dp[p]||0)+'</b></td></tr>'}).join('');
+ return estCard('🗺️','Presença nos PINs','<div class="ets"><table class="et"><tr><th>PIN</th><th style="text-align:left">'+(q+1)+'º trim. · dias × mínimo</th><th class="dsk"></th><th><span class="dsk">Dias no período</span><span class="mob">No período</span></th></tr>'+rows+'</table></div>'
+  +'<div class="hint" style="margin-top:8px">Dia no PIN = dia com pelo menos uma equipe no PIN, com ou sem Inspeção Naval. O trimestre é sempre o corrente ('+br(qde).slice(0,5)+' a '+br(qate).slice(0,5)+'); a última coluna segue o período escolhido.'+(semMin?' PIN sem mínimo: preencha a aba "Mínimo de idas por PIN".':'')+'</div>')}
+
+function estPorPin(P,R){var D=EST.dados,t={},dp=estDiasPin(P.de,P.ate);
+ R.fi.forEach(function(i){var f=D.fichas[i],o=t[f[2]]=t[f[2]]||{ac:0,ab:0,inf:0};if(f[1]==='A'){o.ac++;o.ab+=f[3]}o.inf+=D.porFicha[i].infr.length});
+ var pins=Object.keys(t).sort(function(a,b){return t[b].inf-t[a].inf||a.localeCompare(b)});
+ if(!pins.length)return estCard('🎯','Desempenho por PIN','<div class="hint">Nada no período.</div>');
+ var low=pins.some(function(p){return t[p].ab&&t[p].ab<20});
+ return estCard('🎯','Desempenho por PIN','<div class="ets"><table class="et"><tr><th>PIN</th><th>Ações</th><th>Dias</th><th><span class="dsk">Abordagens</span><span class="mob">Abord.</span></th><th><span class="dsk">Infrações</span><span class="mob">Infr.</span></th><th><span class="dsk">Por 100 abord.</span><span class="mob">/100</span></th></tr>'+pins.map(function(p){var o=t[p];return '<tr><td><b>'+esc(p)+'</b></td><td>'+o.ac+'</td><td>'+(dp[p]||0)+'</td><td>'+estFmt(o.ab)+'</td><td>'+o.inf+'</td><td>'+estTaxa(o.inf,o.ab)+'</td></tr>'}).join('')+'</table></div>'+(low?'<div class="hint" style="margin-top:6px">* menos de 20 abordagens: taxa pouco confiável.</div>':''))}
+
+function estMeios(R){var D=EST.dados,t={};
+ R.fi.forEach(function(i){var pf=D.porFicha[i],vis={};pf.meios.forEach(function(m){var o=t[m[2]]=t[m[2]]||{cat:m[1],s:0,h:0,km:0,odr:0,gas:0};o.s++;o.h+=m[3];o.km+=m[4];vis[m[2]]=1});
+  pf.abast.forEach(function(a){var o=t[a[1]]=t[a[1]]||{cat:'E',s:0,h:0,km:0,odr:0,gas:0};if(/odr|diesel/i.test(a[2]))o.odr+=a[3];else o.gas+=a[3]})});
+ var ms=Object.keys(t).sort(function(a,b){return (t[a].cat===t[b].cat?0:t[a].cat==='E'?-1:1)||t[b].s-t[a].s||a.localeCompare(b)});
+ if(!ms.length)return estCard('🛥️','Emprego dos meios','<div class="hint">Nenhum meio empregado no período.</div>','','',1);
+ var z=function(v,d,u){return v?estFmt(v,d)+(u||''):'<span class="cz">—</span>'};
+ return estCard('🛥️','Emprego dos meios','<div class="ets"><table class="et"><tr><th>Meio</th><th>Saídas</th><th><span class="dsk">Horas de motor</span><span class="mob">Horas</span></th><th>Km</th><th><span class="dsk">ODR (L)</span><span class="mob">ODR</span></th><th><span class="dsk">Gasolina (L)</span><span class="mob">Gas.</span></th></tr>'+ms.map(function(m){var o=t[m];return '<tr><td><b>'+esc(m)+'</b> <span class="t2 dsk">'+(o.cat==='V'?'viatura':'embarcação')+'</span></td><td>'+o.s+'</td><td>'+(o.cat==='V'?'<span class="cz">—</span>':z(o.h,1))+'</td><td>'+(o.cat==='V'?z(o.km):'<span class="cz">—</span>')+'</td><td>'+z(o.odr)+'</td><td>'+z(o.gas)+'</td></tr>'}).join('')+'</table></div>')}
+
+function estSemIN(R){var D=EST.dados,mot={},pp={},n=0;R.fi.forEach(function(i){var f=D.fichas[i];if(f[1]!=='S')return;n++;mot[f[6]]=(mot[f[6]]||0)+1;var o=pp[f[2]]=pp[f[2]]||{};o[f[6]]=(o[f[6]]||0)+1});
+ if(!n)return estCard('🌧️','Dias sem Inspeção Naval','<div class="hint">Nenhum registro sem IN no período.</div>');
+ var ms=D.motivosSemIN,ab={'Deslocamento para o PIN':'Desloc.','Regresso para a CPBA':'Regresso','Condições meteoceanográficas':'Meteo','Meio indisponível':'Meio indisp.','Fainas diversas':'Fainas'};
+ var lm=ms.map(function(m){return [esc(m),mot[m]||0]}).filter(function(x){return x[1]}).sort(function(a,b){return b[1]-a[1]});
+ var pins=Object.keys(pp).sort();
+ return estCard('🌧️','Dias sem Inspeção Naval',estBarras(lm,0,'mot',9,'g')+'<div class="ets" style="margin-top:10px"><table class="et"><tr><th>PIN</th>'+ms.map(function(m){return '<th title="'+esc(m)+'">'+(ab[m]||esc(m))+'</th>'}).join('')+'<th>Total</th></tr>'+pins.map(function(p){var o=pp[p],t=0;return '<tr><td><b>'+esc(p)+'</b></td>'+ms.map(function(m){t+=o[m]||0;return '<td>'+(o[m]?o[m]:'<span class="cz">0</span>')+'</td>'}).join('')+'<td><b>'+t+'</b></td></tr>'}).join('')+'</table></div>')}
+
+function estEmbIdx(lista){var D=EST.dados,e={};lista.forEach(function(x){if(x[7]||!x[6])return;var k=chaveInsc(x[6]);if(!k)return;var o=e[k]=e[k]||{insc:x[6],tipo:x[2],dias:{},pap:0,ls:[]};o.dias[D.fichas[x[0]][0]]=1;o.pap++;o.ls.push(x)});return e}
+function estReinc(R){var e=estEmbIdx(R.infr),l=Object.keys(e).map(function(k){var o=e[k];return [k,Object.keys(o.dias).length,o]}).filter(function(x){return x[1]>=2}).sort(function(a,b){return b[1]-a[1]||b[2].pap-a[2].pap});
+ if(!l.length)return estCard('🔁','Embarcações reincidentes','<div class="hint">Nenhuma embarcação autuada em dois dias ou mais no período.</div>');
+ var ab=EST.mais.rei,v=ab?l:l.slice(0,5);
+ return estCard('🔁','Embarcações reincidentes','<div class="ets"><table class="et"><tr><th>Inscrição</th><th>Tipo</th><th><span class="dsk">Dias autuada</span><span class="mob">Dias</span></th><th><span class="dsk">Papeletas</span><span class="mob">Pap.</span></th></tr>'+v.map(function(x){return '<tr><td class="nw"><button class="lnkb" onclick="EST.qEmb=\''+esc(x[2].insc).replace(/'/g,'')+'\';render();setTimeout(function(){var c=$(\'consemb\');if(c)c.scrollIntoView({behavior:\'smooth\',block:\'start\'})},50)">'+esc(x[2].insc)+'</button></td><td>'+esc(tc(x[2].tipo))+'</td><td><b>'+x[1]+'</b></td><td>'+x[2].pap+'</td></tr>'}).join('')+'</table></div>'
+  +(l.length>5?'<button class="mais" onclick="EST.mais.rei=!EST.mais.rei;render()">'+(ab?'Mostrar menos ▴':'Ver todas ('+l.length+') ▾')+'</button>':'')+'<div class="hint" style="margin-top:6px">Autuada em dois dias ou mais no período. Toque na inscrição para ver o histórico.</div>')}
+
+function estConsEmb(){var D=EST.dados,q=chaveInsc(EST.qEmb),corpo='';
+ if(q.length>=3){var e=estEmbIdx(D.infr)[q];
+  if(!e)corpo='<div class="hint" style="margin-top:10px">Nenhuma papeleta para esta inscrição nos últimos 12 meses.</div>';
+  else{var nd=Object.keys(e.dias).length;
+   corpo='<div style="margin:10px 0 6px"><span class="chip2 a">'+esc(e.insc)+'</span><span class="chip2">'+esc(tc(e.tipo))+'</span><span class="chip2'+(nd>=2?' r':'')+'">'+e.pap+' papeleta'+(e.pap>1?'s':'')+' em '+nd+' dia'+(nd>1?'s':'')+(nd>=2?' · reincidente':'')+'</span></div>'
+    +'<div class="ets"><table class="et"><tr><th>Data</th><th style="text-align:left">PIN · localidade</th><th style="text-align:left">Papeleta</th><th style="text-align:left">Enquadramentos · medidas</th></tr>'
+    +e.ls.slice().sort(function(a,b){return D.fichas[b[0]][0].localeCompare(D.fichas[a[0]][0])}).map(function(x){var f=D.fichas[x[0]];return '<tr><td>'+br(f[0])+'</td><td style="text-align:left;white-space:normal">'+esc(f[2])+' · '+esc(x[3])+'</td><td style="text-align:left">'+(x[1]==='A'?'Auto':'Notificação')+'</td><td style="text-align:left;white-space:normal">'+x[4].map(function(c){return esc(c==='OUTROS'?'Outros':c.replace('RLESTA ',''))}).join('; ')+(x[5]?' · medida '+x[5].split('').join(') ')+')':'')+'</td></tr>'}).join('')+'</table></div>'}}
+ else if(EST.qEmb)corpo='<div class="hint" style="margin-top:8px">Digite ao menos 3 caracteres.</div>';
+ return '<section class="ec w2" id="consemb"><div class="eh"><h3><i aria-hidden="true">🔎</i>Consulta por embarcação</h3></div><div class="row"><input class="in" style="flex:1" placeholder="Nº de inscrição" autocapitalize="characters" value="'+esc(EST.qEmb)+'" onkeydown="if(event.key===\'Enter\'){EST.qEmb=this.value;render()}"><button class="btn pri sm" onclick="EST.qEmb=this.previousElementSibling.value;render()">Consultar</button></div><div class="hint" style="margin-top:4px">Últimos 12 meses, todas as papeletas aprovadas desta embarcação.</div>'+corpo+'</section>'}
+
+function estConsMil(P){var D=EST.dados,q=estNorm(EST.qMil),qd=String(EST.qMil||'').replace(/\D/g,''),nomes={},corpo='';
+ D.equipe.forEach(function(x){nomes[x[1]]=x[2]});
+ if(q.length>=3||qd.length>=5){var hit=Object.keys(nomes).filter(function(n){return (qd.length>=5&&String(nomes[n]).replace(/\D/g,'')===qd)||(q.length>=3&&estNorm(n).indexOf(q)>=0)});
+  if(!hit.length)corpo='<div class="hint" style="margin-top:10px">Nenhum militar encontrado nas fichas aprovadas dos últimos 12 meses.</div>';
+  else if(hit.length>1&&!(qd.length>=5))corpo='<div class="hint" style="margin:10px 0 6px">Mais de um militar encontrado. Escolha:</div>'+hit.sort().map(function(n){return '<button class="chip2" style="border:0;cursor:pointer" onclick="EST.qMil=\''+esc(n).replace(/'/g,'')+'\';EST.milExato=1;render()">'+esc(n)+'</button>'}).join('');
+  if(hit.length===1||(hit.length>1&&EST.milExato&&hit.indexOf(String(EST.qMil).toUpperCase())>=0)){var nome=hit.length===1?hit[0]:String(EST.qMil).toUpperCase(),dias={},porPin={},ls=[];
+   D.equipe.forEach(function(x){if(x[1]!==nome)return;var f=D.fichas[x[0]];if(f[0]<P.de||f[0]>P.ate)return;dias[f[0]]=1;(porPin[f[2]]=porPin[f[2]]||{})[f[0]]=1;ls.push(f)});
+   var nd=Object.keys(dias).length;
+   corpo='<div style="margin:10px 0 6px"><span class="chip2 a">'+esc(nome)+(nomes[nome]?' · NIP '+esc(nomes[nome]):'')+'</span><span class="chip2">'+nd+' dia'+(nd!==1?'s':'')+' em missão</span>'+Object.keys(porPin).sort().map(function(p){return '<span class="chip2">'+esc(p)+' · '+Object.keys(porPin[p]).length+'</span>'}).join('')+'</div>'
+    +(ls.length?'<div class="ets"><table class="et"><tr><th>Data</th><th style="text-align:left">PIN</th><th style="text-align:left">Registro</th></tr>'+ls.sort(function(a,b){return b[0].localeCompare(a[0])}).map(function(f){return '<tr><td>'+br(f[0])+'</td><td style="text-align:left">'+esc(f[2])+'</td><td style="text-align:left;white-space:normal">'+(f[1]==='A'?'Ação de IN':'Sem IN · '+esc(f[6]))+'</td></tr>'}).join('')+'</table></div>':'<div class="hint">Nenhuma missão no período escolhido ('+P.txt+').</div>')}}
+ else if(EST.qMil)corpo='<div class="hint" style="margin-top:8px">Digite ao menos 3 letras do nome ou o NIP.</div>';
+ return '<section class="ec w2"><div class="eh"><h3><i aria-hidden="true">👤</i>Consulta por militar</h3><span class="ep n">acesso restrito</span></div><div class="row"><input class="in" style="flex:1" list="dlmil" placeholder="Nome de guerra ou NIP" value="'+esc(EST.qMil)+'" onkeydown="if(event.key===\'Enter\'){EST.qMil=this.value;EST.milExato=0;render()}"><button class="btn pri sm" onclick="EST.qMil=this.previousElementSibling.value;EST.milExato=0;render()">Consultar</button></div><datalist id="dlmil">'+Object.keys(nomes).sort().map(function(n){return '<option value="'+esc(n)+'">'}).join('')+'</datalist><div class="hint" style="margin-top:4px">Dias em missão e dias em cada PIN, no período escolhido acima.</div>'+corpo+'</section>'}
+
+/* acesso: botões e rotas */
+(function(){
+ var _m=TELAS.main;TELAS.main=function(){var h=_m();if(!(SESS&&SESS.usuario.estat))return h;
+  var bt='<button class="btn" style="border:2px solid #143a6b;color:#143a6b;min-height:54px;font-weight:800" onclick="ir(\'est\')">📊 ESTATÍSTICAS</button>';
+  return h.indexOf('LANÇAR FICHA (ACESSO TOTAL)</button>')>=0?h.replace('LANÇAR FICHA (ACESSO TOTAL)</button>','LANÇAR FICHA (ACESSO TOTAL)</button>'+bt):h.replace('NÃO HOUVE INSPEÇÃO NAVAL NO DIA DE HOJE</span></button>','NÃO HOUVE INSPEÇÃO NAVAL NO DIA DE HOJE</span></button>'+bt)};
+ var lk='<button class="lnk" onclick="ir(\'est\')" style="margin-right:6px">Estatísticas</button>';
+ var _c=TELAS.cor;TELAS.cor=function(){var h=_c();return SESS&&SESS.usuario.estat?h.replace('<button class="lnk" onclick="COR.fichas=null;carregarCor()">',lk+'<button class="lnk" onclick="COR.fichas=null;carregarCor()">'):h};
+ var _f=TELAS.conf;TELAS.conf=function(){var h=_f();return SESS&&SESS.usuario.estat?h.replace('<button class="lnk" onclick="carregarConf(true)">',lk+'<button class="lnk" onclick="carregarConf(true)">'):h};
+ var _r=render;render=function(){
+  if(SESS&&ALVO_EST&&SESS.usuario.estat&&S.logado){ALVO_EST=false;if(VIEW!=='est'){try{history.replaceState({v:'main'},'','#main');history.pushState({v:'est'},'','#est')}catch(e){}VIEW='est'}}
+  _r();var ap=document.querySelector('.app');if(ap)ap.classList.toggle('tela',VIEW==='est')};
+})();
+
+
 // Link para os manuais (pasta manual/ do mesmo repositório), no pé das telas principais.
 function linkManual(arq,txt){return '<p style="text-align:center;margin:18px 0 6px"><a href="manual/'+arq+'" target="_blank" rel="noopener" style="color:#143a6b;font-weight:600;text-decoration:underline">'+txt+'</a></p>'}
 function comManual(h,arq,txt){var i=h.lastIndexOf('</main>');return i<0?h+linkManual(arq,txt):h.slice(0,i)+linkManual(arq,txt)+h.slice(i)}
@@ -807,6 +1100,7 @@ function comManual(h,arq,txt){var i=h.lastIndexOf('</main>');return i<0?h+linkMa
  var _e=TELAS.entrada;TELAS.entrada=function(){return comManual(_e(),'index.html','Manuais de uso do sistema')};
  var _m=TELAS.main;TELAS.main=function(){var t=SESS&&SESS.usuario&&SESS.usuario.total;return comManual(_m(),t?'index.html':'inspetor.html',t?'Manuais de uso do sistema':'Manual do inspetor')};
  var _c=TELAS.conf;TELAS.conf=function(){return comManual(_c(),'conferente.html','Manual do conferente')};
+ var _s=TELAS.est;if(_s)TELAS.est=function(){return comManual(_s(),'estatisticas.html','Manual do painel de estatísticas')};
  var _k=TELAS.cor;TELAS.cor=function(){return comManual(_k(),'corretor.html','Manual do corretor')};
 })();
 
