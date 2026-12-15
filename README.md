@@ -30,9 +30,11 @@ Este repositório não guarda nenhum dado das fichas, nomes, NIPs, códigos ou e
 | `config.js` | Endereço do motor. **É o único arquivo que se edita aqui.** Nas atualizações, não substitua |
 | `sw.js` | Guarda a página no celular para que ela abra mesmo sem sinal |
 | `manifest.json` e `icone-*.png` | Permitem instalar a página como ícone na tela do celular |
+| `manual/` | Manuais do inspetor, do conferente e do corretor (com figuras de nomes fictícios). Abertos pelo link no pé das telas do sistema ou em `…/inspecao-naval/manual/` |
 
 ## Administração
 
+- **Manuais de uso:** [inspetor](manual/inspetor.html) · [conferente](manual/conferente.html) · [corretor](manual/corretor.html). Endereço para divulgar: https://cpba-01.github.io/inspecao-naval/manual/
 - **Cadastros** (militares, códigos de acesso, conferentes, destinatários, meios, localidades): abas da planilha "Inspeção Naval – CPBA" e menu **Inspeção Naval**, na conta cpsalv01.
 - **Correção de fichas:** pela própria página, com perfil *Corretor* (Chefe do Departamento de Segurança do Tráfego Aquaviário e substituto eventual). Toda correção exige motivo e guarda a versão anterior na aba *Histórico de correções*. Ninguém além do administrador precisa de acesso à planilha.
 - **Guias de instalação, uso do GitHub e atualização:** na pasta "Inspeção Naval" do Drive da conta cpsalv01.
