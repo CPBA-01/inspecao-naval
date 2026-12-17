@@ -858,6 +858,101 @@ salvarInf=function(){var a=A(),d=S.draft.d,e=[],ch=chaveInsc(d.insc);
  var ed=S.draft.idx>=0;S.draft=null;BUSCA='';save();history.back();setTimeout(function(){toast(ed?'Infração alterada.':'Infração salva.')},50)};
 
 
+/* ---------- HORAS: campo próprio 24 h e coerência saída · motor · chegada ---------- */
+function horaValida(v){return /^([01]\d|2[0-3]):[0-5]\d$/.test(String(v||''))}
+// máscara: só números, dois-pontos automático, borda vermelha quando inválida
+function mascHora(el){var d=el.value.replace(/\D/g,'').slice(0,4),v=d.length>2?d.slice(0,2)+':'+d.slice(2):d;
+ if(d.length===3&&+d.charAt(0)>2)v='0'+d.charAt(0)+':'+d.slice(1); // "730" -> 07:30
+ if(el.value!==v)el.value=v;var ruim=(v.length===5&&!horaValida(v))||(v.length>=2&&+v.slice(0,2)>23);el.classList.toggle('hinv',ruim)}
+// bloqueia a gravação de hora inválida (o "change" é interceptado antes do campo)
+document.addEventListener('change',function(e){var el=e.target;if(!el||!el.getAttribute||!el.getAttribute('data-hora'))return;var v=el.value;
+ if(v&&!horaValida(v)){e.stopImmediatePropagation();e.stopPropagation();el.classList.add('hinv');toast(v.length<5?'Hora incompleta: use 4 números (ex.: 0730).':'Hora inválida: use de 00:00 a 23:59.');setTimeout(function(){el.focus()},30)}},true);
+(function(){var st=document.createElement('style');st.textContent='.in.hinv{border-color:#d93b30!important;background:#fff5f4}.hora-erro{color:#a1251b;font-size:14px;font-weight:600;margin-top:6px}';document.head.appendChild(st)})();
+// linha do tempo da Ação: minutos desde 00:00 do dia da saída (depois da meia-noite soma 24 h, só com "chegada no dia seguinte")
+function tLin(a,h){var m=+h.slice(0,2)*60+ +h.slice(3);if(a.chegSeg&&a.saida&&m<(+a.saida.slice(0,2)*60+ +a.saida.slice(3)))m+=1440;return m}
+function problemasMotor(a){var out=[],s=horaValida(a.saida)?tLin(a,a.saida):null,ch=horaValida(a.chegada)&&(a.chegada>a.saida||a.chegSeg)?tLin(a,a.chegada):null;
+ (a.meios||[]).forEach(function(m){var d=(a.md||{})[m];if(!d||!d.ciclos)return;d.ciclos.forEach(function(c,k){var n=(k+1)+'º ciclo de '+m+': ',p=horaValida(c.p)?tLin(a,c.p):null,co=horaValida(c.c)?tLin(a,c.c):null;
+  if(p!==null&&s!==null&&p<s)out.push({m:m,k:k,t:n+'partida antes da saída da equipe ('+a.saida+').'});
+  if(p!==null&&co!==null&&co<=p)out.push({m:m,k:k,t:n+'corte '+(co===p?'igual à':'antes da')+' partida'+(c.c<c.p&&!a.chegSeg?' (se passou da meia-noite, marque "chegada no dia seguinte" nas Informações gerais)':'')+'.'});
+  if(co!==null&&ch!==null&&co>ch)out.push({m:m,k:k,t:n+'corte depois da chegada da equipe ('+a.chegada+').'})})});
+ return out}
+(function(){
+ // campos de hora: texto com teclado numérico em vez do campo nativo (que mostra AM/PM conforme o aparelho)
+ var H=' inputmode="numeric" autocomplete="off" maxlength="5" placeholder="hh:mm" data-hora="1" oninput="mascHora(this)"';
+ var trocaH=function(h){return h.split('type="time"').join('type="text"'+H)};
+ ['info','meios'].forEach(function(t){var f=TELAS[t];TELAS[t]=function(){return trocaH(f())}});
+ var _sh=sheet;sheet=function(h){return _sh(trocaH(h))};
+ // saída/chegada
+ var _info=TELAS.info;TELAS.info=function(){var a=A(),h=_info();
+  if(horaValida(a.saida)&&horaValida(a.chegada)&&a.chegada<=a.saida){
+   var msg=a.chegada===a.saida?'<div class="hora-erro">A chegada não pode ser igual à saída.</div>':(a.chegSeg?'<div class="hint" style="color:#1d4f8f;font-weight:600">Ação que passou da meia-noite: chegada no dia seguinte.</div>':'<div class="hora-erro">A chegada deve ser depois da saída. Só se a Ação passou da meia-noite (ex.: busca e salvamento noturna), marque abaixo.</div>');
+   h=h.replace('<div class="hint">A hora de saída vem em branco.',msg+'<div class="hint">A hora de saída vem em branco.')}
+  return h};
+ // ciclos do motor: avisos logo abaixo dos campos
+ var _cic=ciclosHTML;ciclosHTML=function(m,d){var h=_cic(m,d),p=problemasMotor(A()).filter(function(x){return x.m===m});
+  return p.length?h.replace(/<\/div>$/,p.map(function(x){return '<div class="hora-erro">'+esc(x.t)+'</div>'}).join('')+'</div>'):h};
+ // pendências no envio
+ var _pend=pendencias;pendencias=function(a){var p=_pend(a);if(a.tipo==='Sem IN'||!a.meios)return p;
+  if(horaValida(a.saida)&&a.chegada===a.saida)p.push({t:'A chegada não pode ser igual à saída',s:'Ir para Informações gerais',v:'info'});
+  var pm=problemasMotor(a);if(pm.length)p.push({t:'Horários do motor fora do período da Ação: '+pm.map(function(x){return x.t}).join(' '),s:'Ir para Meios',v:'meios'});return p};
+ // abastecimento
+ var _reg=regAb;regAb=function(){var v=($('abh')||{}).value;if(!horaValida(v)){var e=$('abh');if(e)e.classList.add('hinv');toast('Hora do abastecimento inválida: use de 00:00 a 23:59.');return}return _reg()};
+})();
+
+
+/* ---------- EQUIPE: busca por nome ou NIP e militar não cadastrado ---------- */
+var POSTOS_MB=['MN','CB','3ºSG','2ºSG','1ºSG','SO','2T','1T','CT','CC','CF','CMG'],NCAD={};
+function soDig(v){return String(v||'').replace(/\D/g,'')}
+function nomeGuerra(n){var p=String(n).split(' ');return p.length>1?p.slice(1).join(' '):n}
+TELAS.equipe=function(){var a=A(),q=String(EQBUSCA||'').trim(),dg=soDig(q),porNip=dg.length>=3&&/^[\d\s.\-\/]+$/.test(q),sujo=porNip&&/[^\d]/.test(q);
+ var lista=MILITARES.filter(function(m){if(!q)return true;if(porNip)return soDig(NIPS[m]).indexOf(dg)>=0;return m.toLowerCase().indexOf(q.toLowerCase())>=0});
+ var h=ctxAcao(a)+'<main><div class="ttl">Adicionar militar</div><div class="hint" style="margin:-4px 2px 0">Você já está incluído. Marque quantos militares forem necessários.</div>'
+ +'<input class="in" id="eqbusca" placeholder="Buscar por nome de guerra ou NIP" value="'+esc(EQBUSCA)+'" oninput="EQBUSCA=this.value;var p=this.selectionStart;render();var e=$(\'eqbusca\');e.focus();e.setSelectionRange(p,p)">'
+ +(sujo?'<div class="aviso-nip" style="background:#fff5e6;border:1px solid #f3d29b;color:#7a4b07;border-radius:10px;padding:8px 10px;font-size:14px;margin-top:6px">Para buscar pelo NIP, digite <b>só os números</b>, sem pontos, traços ou espaços.</div>':'')
+ +'<div class="card" style="padding:0 14px">'+lista.map(function(m){var ja=a.equipe.indexOf(m)>=0,on=ja||EQSEL.indexOf(m)>=0;
+   return '<div class="ln" style="'+(ja?'opacity:.55':'')+'">'+ck(on,'<b>'+esc(m)+'</b>'+(porNip&&NIPS[m]?' <span class="t2">NIP '+esc(NIPS[m])+'</span>':'')+(ja?'<span class="t2" style="float:right">'+(m===EU?'você':'na equipe')+'</span>':''),ja?'':'togEq(\''+m+'\')',false,ja)+'</div>'}).join('')
+ +(lista.length?'':'<div class="hint" style="padding:14px 0">Ninguém encontrado'+(porNip?' com esse NIP':'')+'. Se o militar não está cadastrado, use "Militar não cadastrado".</div>')+'</div>'
+ +'<button class="btn" onclick="outroMil()">+ Militar não cadastrado</button>'
+ +'<button class="btn pri big" '+(EQSEL.length?'':'disabled')+' onclick="incEq()">'+(EQSEL.length?'INCLUIR '+EQSEL.length+' SELECIONADO'+(EQSEL.length>1?'S':''):'SELECIONE OS MILITARES')+'</button>'
+ +'<button class="btn back" onclick="history.back()">Voltar sem incluir</button></main>';return h};
+function outroMil(){NCAD={posto:'',quadro:'',forca:'',nome:'',nip:''};outroMilSheet()}
+function outroMilSheet(erro){var n=NCAD,mb=POSTOS_MB.indexOf(n.posto)>=0;
+ sheet('<h3>Militar não cadastrado</h3><div class="hint">Use só se o militar não aparece na busca.</div>'
+  +'<label>Posto / graduação</label><div class="g3" id="ncposto">'+POSTOS_MB.concat(['Outra Força','Civil']).map(function(p){return '<button class="opt'+(n.posto===p?' on':'')+'" style="min-height:42px;font-size:14px" onclick="ncLer();NCAD.posto=\''+p+'\';outroMilSheet()">'+p+'</button>'}).join('')+'</div>'
+  +(mb?'<label style="margin-top:8px">Quadro / corpo <span class="t2">(opcional)</span></label><input class="in" id="ncq" maxlength="8" autocapitalize="characters" placeholder="Ex.: AA, IM, T, RM2" value="'+esc(n.quadro)+'"><div class="hint">Fica entre parênteses: '+esc(n.posto)+'(AA).</div>':'')
+  +(n.posto==='Outra Força'?'<label style="margin-top:8px">Posto e Força</label><input class="in" id="ncf" maxlength="20" autocapitalize="characters" placeholder="Ex.: SD PMBA, CB EB, 1T FAB" value="'+esc(n.forca)+'">':'')
+  +'<label style="margin-top:8px">Nome de guerra</label><input class="in" id="ncn" maxlength="30" autocapitalize="characters" placeholder="Ex.: FERREIRA" value="'+esc(n.nome)+'">'
+  +(mb?'<label style="margin-top:8px">NIP <span class="t2">(opcional, só números)</span></label><input class="in" id="ncnip" inputmode="numeric" maxlength="8" placeholder="Ex.: 12345678" value="'+esc(n.nip)+'" oninput="this.value=this.value.replace(/\\D/g,\'\')">':'')
+  +(erro?'<div class="hora-erro">'+erro+'</div>':'')
+  +'<div class="g2"><button class="btn" onclick="fecharSheet()">Cancelar</button><button class="btn pri" onclick="ncLer();ncConferir()">Continuar</button></div>');
+ setTimeout(function(){var e=$(n.posto?'ncn':'');if(e&&!n.nome)e.focus()},60)}
+function ncLer(){var g=function(id){var e=$(id);return e?e.value.trim():null},v;
+ if((v=g('ncq'))!==null)NCAD.quadro=v.toUpperCase().replace(/[^A-Z0-9\-]/g,'');if((v=g('ncf'))!==null)NCAD.forca=v.toUpperCase();
+ if((v=g('ncn'))!==null)NCAD.nome=v.toUpperCase().replace(/\s+/g,' ');if((v=g('ncnip'))!==null)NCAD.nip=soDig(v)}
+function ncNome(){var n=NCAD;if(n.posto==='Civil')return 'CIVIL '+n.nome;if(n.posto==='Outra Força')return n.forca+' '+n.nome;return n.posto+(n.quadro?'('+n.quadro+')':'')+' '+n.nome}
+function ncConferir(){var n=NCAD;
+ if(!n.posto)return outroMilSheet('Escolha o posto ou a graduação.');
+ if(n.posto==='Outra Força'&&!n.forca)return outroMilSheet('Informe o posto e a Força (ex.: SD PMBA).');
+ if(!/[A-ZÀ-Ú]{2,}/.test(n.nome))return outroMilSheet('Informe o nome de guerra.');
+ if(n.nip&&n.nip.length!==8)return outroMilSheet('O NIP tem 8 números. Confira ou deixe em branco.');
+ var nome=limpaNome(ncNome()),a=A();
+ if(a.equipe.indexOf(nome)>=0)return outroMilSheet(esc(nome)+' já está na equipe.');
+ // parecido com alguém do cadastro?
+ var igual=MILITARES.filter(function(m){return nomeGuerra(m).toUpperCase()===n.nome||(n.nip&&soDig(NIPS[m])===n.nip)});
+ if(igual.length)return sheet('<h3>Já existe no cadastro</h3><div style="font-size:15.5px">'+igual.map(function(m){return '<b>'+esc(m)+'</b>'+(NIPS[m]?' · NIP '+esc(NIPS[m]):'')}).join('<br>')+'</div><div class="hint">Se for a mesma pessoa, use o cadastro (assim ele aparece certo nas estatísticas).</div>'
+  +igual.map(function(m){return '<button class="btn pri" onclick="ncUsarCad(\''+m+'\')">Usar '+esc(m)+'</button>'}).join('')+'<button class="btn" onclick="ncConfirmar(1)">Não, é outro militar</button>');
+ ncConfirmar(1)}
+function ncConfirmar(){var nome=limpaNome(ncNome());
+ sheet('<h3>Incluir militar não cadastrado?</h3><div class="card"><div class="t1">'+esc(nome)+'</div><div class="t2">'+(NCAD.nip?'NIP '+esc(NCAD.nip):'Sem NIP')+' · não está cadastrado no sistema</div></div><div class="hint">Confira a grafia: o nome entra na ficha exatamente assim.</div><div class="g2"><button class="btn" onclick="outroMilSheet()">Corrigir</button><button class="btn pri" onclick="ncIncluir()">Confirmar e incluir</button></div>')}
+function ncIncluir(){var nome=limpaNome(ncNome()),a=A();if(a.equipe.indexOf(nome)<0)a.equipe.push(nome);a.naoCad=a.naoCad||{};a.naoCad[nome]=1;if(NCAD.nip){a.nips=a.nips||{};a.nips[nome]=NCAD.nip}
+ save();fecharSheet();history.back();setTimeout(function(){toast(nome+' incluído (não cadastrado).')},50)}
+function ncUsarCad(m){var a=A();if(a.equipe.indexOf(m)<0)a.equipe.push(m);save();fecharSheet();history.back();setTimeout(function(){toast(m+' incluído na equipe.')},50)}
+(function(){
+ var _pay=payloadAcao;payloadAcao=function(a){var r=_pay(a);if(a.nips)r.equipe.forEach(function(x){if(!x.nip&&a.nips[x.nome])x.nip=a.nips[x.nome]});return r};
+ var _info=TELAS.info;TELAS.info=function(){var a=A(),h=_info();if(a&&a.naoCad)Object.keys(a.naoCad).forEach(function(n){h=h.split('<b>'+esc(n)+'</b>').join('<b>'+esc(n)+'</b><span class="t2" style="display:block">não cadastrado'+(a.nips&&a.nips[n]?' · NIP '+esc(a.nips[n]):'')+'</span>')});return h};
+})();
+
+
 /* ---------- FICHA DE TREINO (adestramento: percorre tudo, não envia nada) ---------- */
 function novaTreino(){novaAcao();var a=A();a.treino=true;delete a.idEnvio;save();render();toast('Ficha de treino: nada será enviado.')}
 (function(){
