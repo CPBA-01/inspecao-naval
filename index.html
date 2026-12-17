@@ -622,7 +622,7 @@ TELAS.conf=function(){
   return '<div class="fi'+(f.situacao==='Aguardando'?' agu':'')+'"><div class="row" style="align-items:flex-start"><div style="flex:1;min-width:0"><button class="lnk" style="padding:0;text-decoration:underline;text-underline-offset:3px" onclick="abrirFichaConf(\''+f.codigo+'\')">'+esc(f.codigo)+'</button>'
    +'<div class="t2">'+(f.tipo==='Sem IN'?'Não houve IN · ':'Ação de IN · ')+esc(f.pin)+'</div><div class="t2">'+esc(f.responsavel)+(f.horario?' · '+esc(f.horario):'')+(f.motivo?' · '+esc(f.motivo):'')+'</div>'
    +(f.situacao==='Recusada'?'<div class="t2" style="color:#b42318">Motivo: '+esc(f.motivoRecusa)+'</div>':'')+'</div>'+est+'</div>'
-   +(f.situacao==='Aguardando'?'<div class="row" style="gap:8px"><button class="btn sm" style="flex:1" onclick="abrirFichaConf(\''+f.codigo+'\')">Ver ficha</button><button class="btn sm pri" style="flex:1" onclick="decidir(\''+f.codigo+'\',\'Aprovada\')">Aprovar</button><button class="btn sm" style="flex:1;color:#b3261e;border-color:#f0c4bf" onclick="recusarConf(\''+f.codigo+'\')">Recusar</button></div>':'')+'</div>'}).join('')+'</div>';
+   +(f.situacao==='Aguardando'?'<div class="row" style="gap:8px"><button class="btn sm pri" style="flex:2" onclick="abrirFichaConf(\''+f.codigo+'\')">Conferir a ficha</button><button class="btn sm" style="flex:1;color:#b3261e;border-color:#f0c4bf" onclick="recusarConf(\''+f.codigo+'\')">Recusar</button></div>':'')+'</div>'}).join('')+'</div>';
  h+='<div class="hint" style="margin:0 4px">Só fichas aprovadas entram no arquivo do dia, no compilado e nas estatísticas.</div>';
  if(d.fichas.length){
   var c=d.compilado,txt,btn='';
@@ -645,7 +645,7 @@ TELAS.conffic=function(){var f=CONF.ficha;
  var h='<div class="ctx"><div style="flex:1;min-width:0"><div class="k">Conferente · ficha</div><b>'+(f?esc(f.codigo):'Carregando…')+'</b></div></div><main><button class="lnk" style="align-self:flex-start" onclick="history.back()">‹ Voltar à lista</button>';
  if(CONF.erroFicha)return h+'<div class="erro">'+esc(CONF.erroFicha)+'</div></main>';
  if(!f)return h+'<div class="carreg">Carregando a ficha…</div></main>';
- var sit=f.situacao==='Aprovada'?'<span class="pill ok">Aprovada · '+esc(f.decididoEm)+'</span>':f.situacao==='Recusada'?'<span class="pill rec">Recusada</span>':'<span class="pill warn">Aguardando aprovação</span>';
+ var sit=f.situacao==='Aprovada'?'<span class="pill ok">Aprovada · '+esc(f.decididoEm)+'</span>':f.situacao==='Recusada'?'<span class="pill rec">Recusada</span>':f.situacao==='Cancelada'?'<span class="pill" style="background:#eef1f5;color:#5a6a85">Cancelada</span>':'<span class="pill warn">Aguardando aprovação</span>';
  h+='<div class="card"><div class="row" style="flex-wrap:wrap"><b style="flex:1">'+(f.tipo==='Sem IN'?'Não houve Inspeção Naval':'Ação de Inspeção Naval')+'</b>'+sit+'</div><div class="t2" style="margin-top:4px">Enviada por '+esc(f.responsavel)+' em '+esc(f.enviadoEm)+'. O conferente não altera: aprova ou recusa.</div>'+(f.situacao==='Recusada'?'<div class="erro" style="margin-top:8px">Motivo da recusa: '+esc(f.motivoRecusa)+'</div>':'')+'</div>';
  var kv=function(p){return '<div class="kv">'+p.map(function(x){return '<span>'+x[0]+'</span><div>'+x[1]+'</div>'}).join('')+'</div>'};
  if(f.tipo==='Sem IN'){
@@ -658,7 +658,7 @@ TELAS.conffic=function(){var f=CONF.ficha;
   h+='<div class="lbl">INFRAÇÕES ('+f.infr.length+')</div>'+(f.infr.length?f.infr.map(function(x,i){return '<div class="card"><div class="row" style="flex-wrap:wrap;margin-bottom:6px"><span class="nn" style="width:24px;height:24px;border-radius:50%;background:#143a6b;color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center">'+(i+1)+'</span><b>'+esc(x.pap)+'</b>'+(x.alc?'<span class="pill rec">Alcoolemia positiva</span>':'')+'<span class="t2" style="margin-left:auto">'+esc(x.loc)+'</span></div>'
    +kv([['Embarcação','<b>'+esc(tc(x.tipo))+'</b><br>'+identEmb(x)+(x.confDup?'<br><span class="t2">repetição de medida confirmada pelo inspetor</span>':'')],['Enquadramento'+(x.enq.length>1?'s':''),x.enq.map(function(q){return q===OUT?'Outros: '+esc(x.outro):esc(enqCurto(q))}).join('<br>')],['Medidas',x.med.length?x.med.map(esc).join('<br>'):'<span class="t2">nenhuma</span>']])+'</div>'}).join(''):'<div class="hint" style="margin:0 4px">Nenhuma infração registrada.</div>');
  }
- if(f.situacao==='Aguardando')h+='<div class="g2" style="position:sticky;bottom:0;background:rgba(242,244,248,.96);padding:10px 0"><button class="btn" style="color:#b3261e;border-color:#f0c4bf" onclick="recusarConf(\''+f.codigo+'\')">Recusar</button><button class="btn pri" onclick="decidir(\''+f.codigo+'\',\'Aprovada\')">Aprovar</button></div>';
+ if(f.situacao==='Aguardando')h+='<div class="g2" style="position:sticky;bottom:0;background:rgba(242,244,248,.96);padding:10px 0"><button class="btn" style="color:#b3261e;border-color:#f0c4bf" onclick="recusarConf(\''+f.codigo+'\')">Recusar</button><button class="btn pri" onclick="aprovarConf(\''+f.codigo+'\')">Aprovar</button></div>';
  return h+'</main>'};
 function decidir(cod,dec,motivo){sheet('<h3>'+(dec==='Aprovada'?'Aprovando…':'Recusando…')+'</h3><div class="hint">'+esc(cod)+'</div>');
  chamar('confDecidir',{codigo:cod,decisao:dec,motivo:motivo||''}).then(function(r){fecharSheet();toast(r.aviso||(cod+(dec==='Aprovada'?' aprovada.':' recusada.')));
@@ -673,6 +673,8 @@ function baixarArquivo(data,fmt){sheet('<h3>Gerando '+(fmt==='pdf'?'o PDF':'o CS
   var url=URL.createObjectURL(new Blob([u8],{type:r.tipo}));
   sheet('<h3>'+esc(r.nome)+'</h3><div class="hint">Arquivo pronto.</div><a class="btn acc" href="'+url+'" '+(fmt==='pdf'?'target="_blank" rel="noopener"':'download="'+esc(r.nome)+'"')+' onclick="setTimeout(fecharSheet,300)">'+(fmt==='pdf'?'Abrir PDF':'Baixar CSV')+'</a><button class="btn" onclick="fecharSheet()">Fechar</button>')},
   function(e){sheet('<h3>Não foi possível</h3><div style="font-size:15.5px">'+esc(msgErro(e))+'</div><button class="btn pri" onclick="fecharSheet()">Fechar</button>')})}
+
+function aprovarConf(c){sheet('<h3>Aprovar a ficha '+esc(c)+'?</h3><div style="font-size:15.5px">Depois de aprovada, ela entra nas estatísticas e no arquivo do dia. <b>O conferente não desfaz a aprovação</b>: só o corretor pode corrigir ou devolver.</div><div class="g2"><button class="btn" onclick="fecharSheet()">Voltar à ficha</button><button class="btn pri" onclick="fecharSheet();decidir(\''+c+'\',\'Aprovada\')">Confirmar aprovação</button></div>')}
 
 
 /* ---------- corretor: correção de fichas pela página ---------- */
@@ -703,7 +705,8 @@ TELAS.corfic=function(){var f=COR.ficha;
  var bakF=CONF.ficha,bakE=CONF.erroFicha;CONF.ficha=f;CONF.erroFicha=COR.erroFicha;var h=TELAS.conffic();CONF.ficha=bakF;CONF.erroFicha=bakE;
  h=h.replace('Conferente · ficha','Correção · ficha').replace(/<div class="g2" style="position:sticky[\s\S]*?<\/div>(<\/main>)$/,'$1').replace('O conferente não altera: aprova ou recusa.','');
  if(!f)return h;
- var ex=(f.corrigidaEm?'<div class="card" style="border-color:#b9cbe4;background:#f4f8fd"><div class="t1" style="color:#143a6b">Corrigida por '+esc(f.corrigidaPor)+' em '+esc(f.corrigidaEm)+'</div><div class="t2">Motivo: '+esc(f.motivoCorrecao)+'</div></div>':'')
+ var ex=(f.situacao==='Recusada'&&f.motivoRecusa?'<div class="card" style="border-color:#f0c4bf;background:#fff6f5"><div class="t1" style="color:#b42318">Recusada pelo conferente</div><div class="t2">Motivo: '+esc(f.motivoRecusa)+'</div></div>':'')
+  +(f.corrigidaEm?'<div class="card" style="border-color:#b9cbe4;background:#f4f8fd"><div class="t1" style="color:#143a6b">'+(f.situacao==='Cancelada'?'Cancelada':'Corrigida')+' por '+esc(f.corrigidaPor)+' em '+esc(f.corrigidaEm)+'</div><div class="t2">Motivo: '+esc(f.motivoCorrecao)+'</div></div>':'')
   +'<div class="lbl">AÇÕES DO CORRETOR</div><div class="card col" style="gap:10px">'
   +(f.situacao!=='Cancelada'?'<button class="btn acc" onclick="iniciarCorrecao()">Corrigir esta ficha</button>':'')
   +(f.situacao!=='Cancelada'?'<button class="btn" style="color:#b3261e;border-color:#f0c4bf" onclick="mudarSit(\'corCancelar\')">Cancelar ficha (ex.: duplicada)</button>':'')
@@ -1197,6 +1200,102 @@ function comTreino(h){var i=h.lastIndexOf('</main>');return i<0?h+cardTreino():h
 // trava dupla: nada da ficha de treino sai do aparelho, por nenhum caminho
 (function(){var _pay=payloadAcao;payloadAcao=function(a){if(a&&a.treino)throw {mensagem:'Ficha de treino: nada é enviado.'};return _pay(a)};
  var _ch=chamar;chamar=function(acao){if((acao==='enviar'||acao==='corrigir')&&S.cur&&A()&&A().treino)return Promise.reject({mensagem:'Ficha de treino: nada é enviado.'});return _ch.apply(this,arguments)}})();
+
+
+/* ---------- ENTRADA COM NIP + CÓDIGO, CONFLITOS DE ENVIO E AVISO AÇÃO × SEM IN ---------- */
+function nipSalvo(){try{return localStorage.getItem('inspecao-naval-nip')||''}catch(e){return ''}}
+(function(){
+ var _e=TELAS.entrada;TELAS.entrada=function(){var h=_e();
+  h=h.replace('Digite o seu código de acesso individual.','Digite o seu NIP e o seu código de acesso individual.');
+  return h.replace('<div class="card col"><div><label for="cod">Código de acesso</label>','<div class="card col"><div><label for="nipl">NIP <span class="t2">(só os números)</span></label><input class="in" id="nipl" inputmode="numeric" maxlength="10" autocomplete="username" value="'+esc(nipSalvo())+'" oninput="this.value=this.value.replace(/\\D/g,\'\')" style="font-size:20px;letter-spacing:2px;text-align:center" onkeydown="if(event.key===\'Enter\')$(\'cod\').focus()"></div><div><label for="cod">Código de acesso</label>')};
+})();
+function entrar(){var n=(($('nipl')||{}).value||'').replace(/\D/g,''),c=$('cod').value.trim(),b=document.querySelector('main .btn.acc');
+ if(n.length<5){$('cerr').innerHTML='<div class="erro">Digite o seu NIP (só os números).</div>';return}
+ if(c.length<4){$('cerr').innerHTML='<div class="erro">Digite o código completo.</div>';return}
+ try{localStorage.setItem('inspecao-naval-nip',n)}catch(e){}
+ b.disabled=true;b.textContent='ENTRANDO…';$('cerr').innerHTML='';
+ chamar('entrar',{nip:n,codigo:c,dispositivo:dispositivo()}).then(function(r){guardarSessao(r);if(r.usuario.lanca===false){CONF.dias=null;CONF.erro='';COR.fichas=null;ir(r.usuario.aprova?'conf':'cor')}else{ir('main');atualizarDoMotor()}}).catch(function(e){b.disabled=false;b.textContent='ENTRAR';$('cerr').innerHTML='<div class="erro">'+esc(msgErro(e))+'</div>'})}
+var MESMO_OK=false;
+function reenviarAtual(){fecharSheet();if(S.semin&&(VIEW==='semin'||!S.cur))envSemIN();else enviar()}
+(function(){
+ // confirmação de Ação e Sem IN no mesmo PIN/dia vai junto da ficha
+ var _ch=chamar;chamar=function(acao,d){if(acao==='enviar'&&MESMO_OK&&d&&d.ficha){d.ficha.confirmarMesmoDia=true;MESMO_OK=false}return _ch.apply(this,arguments)};
+ var _f=falhaEnvio;falhaEnvio=function(e){
+  if(e&&e.erro==='MESMO_DIA')return sheet('<h3>Confira o registro do dia</h3><div style="font-size:15.5px">'+esc(e.mensagem)+'</div><div class="card">'+(e.fichas||[]).map(function(x){return '<div class="t2" style="padding:3px 0">• '+esc(x.codigo)+' · '+(x.tipo==='Sem IN'?'não houve IN':'Ação de IN')+(x.responsavel?' · '+esc(x.responsavel):'')+'</div>'}).join('')+'</div><div style="font-size:15px">Isso pode acontecer (por exemplo, duas equipes no mesmo PIN). Se o outro registro foi engano, peça a correção. Deseja enviar mesmo assim?</div><div class="g2"><button class="btn" onclick="fecharSheet()">Não enviar</button><button class="btn acc" onclick="MESMO_OK=true;reenviarAtual()">Confirmar e enviar</button></div><div class="hint">Os dados continuam salvos neste aparelho.</div>');
+  if(e&&e.erro==='CONFLITO')return sheet('<h3>Esta ficha já tinha chegado</h3><div style="font-size:15.5px">'+esc(e.mensagem)+'</div><div class="card"><div class="t1">'+esc(e.codigo)+'</div><div class="t2">Para incluir o que foi alterado depois, peça ao Chefe do Departamento de Segurança do Tráfego Aquaviário (corretor) que corrija esta ficha.</div></div><div class="g2"><button class="btn" onclick="fecharSheet()">Manter no aparelho</button><button class="btn acc" onclick="tirarAcaoAtual(\''+esc(e.codigo)+'\')">Tirar do aparelho</button></div>');
+  if(e&&e.rede)return sheet('<h3>Sem conexão</h3><div style="font-size:15.5px">Não foi possível confirmar o envio. Os dados continuam salvos neste aparelho.</div><div class="hint">Se a ficha chegou ao sistema antes de a conexão cair, o próximo envio avisa e não duplica.</div><div class="g2"><button class="btn" onclick="fecharSheet()">Fechar</button><button class="btn acc" onclick="reenviarAtual()">Tentar de novo</button></div>');
+  return _f(e)};
+})();
+function tirarAcaoAtual(cod){var a=A();if(a){S.acoes=S.acoes.filter(function(x){return x.id!==a.id});S.cur=null;if(cod&&!S.envios.some(function(x){return x.codigo===cod}))S.envios.unshift({codigo:cod,data:a.data,pin:a.pin,tipo:'Ação',abordagens:totAb(a),infracoes:a.infr.length,situacao:'Aguardando',motivoRecusa:''});save()}fecharSheet();VIEW='main';try{history.replaceState({v:'main'},'','#main')}catch(e){}render()}
+
+
+/* ---------- REFAZER A PARTIR DE UMA FICHA RECUSADA ---------- */
+function refazerRecusada(cod){toast('Buscando a ficha recusada…');
+ chamar('minhaFicha',{codigo:cod}).then(function(r){var f=r.ficha;
+  if(f.tipo==='Sem IN'){sheet('<h3>Registro sem IN recusado</h3><div style="font-size:15.5px">Motivo da recusa: <b>'+esc(f.motivoRecusa||'')+'</b></div><div class="hint">Para refazer, use "Não houve Inspeção Naval" de novo (vale para o dia de hoje). Se for de outro dia, fale com o Chefe do Departamento.</div><button class="btn pri" onclick="fecharSheet()">Entendi</button>');return}
+  (f.equipe||[]).forEach(function(n,i){var k=limpaNome(n);if(!NIPS[k])NIPS[k]=(f.equipeNips||[])[i]||''});
+  var ab={};(f.abord||[]).forEach(function(x){ab[x.tipo]=x.n});
+  var md={};f.meios.forEach(function(m){var n=limpaNome(m.nome);md[n]=m.categoria==='Viatura'?{ks:String(m.ks),kc:String(m.kc)}:{ciclos:m.ciclos.map(function(c){return {p:c.p,c:c.c}})}});
+  var nips={};(f.equipe||[]).forEach(function(n,i){var k=limpaNome(n);if((f.equipeNips||[])[i]&&MILITARES.indexOf(k)<0)nips[k]=f.equipeNips[i]});
+  var a={id:uid(),idEnvio:uid()+uid(),refazDe:f.codigo,motivoRecusa:f.motivoRecusa||'',criada:agoraHM(),data:f.data,pin:f.pin,
+   locs:String(f.localidades||'').split(';').map(function(x){return limpaNome(x)}).filter(String),equipe:f.equipe.map(limpaNome),nips:nips,
+   saida:f.saida,chegada:f.chegada,chegSeg:!!f.chegSeg,meios:f.meios.map(function(m){return limpaNome(m.nome)}),md:md,
+   abast:f.abast.map(function(x){return {id:uid(),meio:limpaNome(x.meio),comb:x.comb,litros:x.litros,hora:x.hora}}),abord:ab,testes:f.testes,
+   infr:f.infr.map(function(x){return {pap:x.pap,tipo:x.tipo,loc:limpaNome(x.loc),enq:x.enq,outro:x.outro||'',alc:!!x.alc,med:x.med.map(function(t){return MEDIDAS.indexOf(t)}).filter(function(i){return i>=0}),insc:x.insc||'',naoInsc:!!x.naoInsc,desc:x.desc||''}}),
+   motivoZero:f.abordagens?'':f.motivo,obsZero:f.abordagens?'':(f.obs||'')};
+  if(a.equipe.indexOf(EU)<0)a.equipe.unshift(EU);
+  S.acoes.push(a);S.cur=a.id;save();ir('acao');
+  setTimeout(function(){sheet('<h3>Refazer a ficha '+esc(f.codigo)+'</h3><div class="card"><div class="t2">Motivo da recusa</div><div class="t1" style="color:#b42318">'+esc(a.motivoRecusa||'—')+'</div></div><div style="font-size:15.5px">A ficha foi copiada para este aparelho com todos os dados. Corrija o que o conferente apontou e envie: ela entra como <b>ficha nova</b>, e a recusada continua no registro.</div><button class="btn pri" onclick="fecharSheet()">Começar a corrigir</button>')},120)
+ }).catch(function(e){sheet('<h3>Não foi possível buscar a ficha</h3><div style="font-size:15.5px">'+esc(msgErro(e))+'</div><button class="btn pri" onclick="fecharSheet()">Fechar</button>')})}
+(function(){
+ // botão nos envios recusados
+ var _m=TELAS.main;TELAS.main=function(){var h=_m();if(!(SESS&&SESS.usuario&&SESS.usuario.lanca))return h;
+  S.envios.slice(0,6).forEach(function(e){if(e.situacao!=='Recusada'||e.tipo==='Sem IN')return;var ja=S.acoes.some(function(a){return a.refazDe===e.codigo});
+   var alvo='<div class="t2" style="color:#b42318">Motivo: '+esc(e.motivoRecusa)+'</div>';var i=h.indexOf(esc(e.codigo)+'</div>');if(i<0)return;var j=h.indexOf(alvo,i);if(j<0)return;
+   var bt='<button class="lnk" style="font-size:14.5px;margin-top:4px;display:block" onclick="'+(ja?'abrirAcao(\''+S.acoes.filter(function(a){return a.refazDe===e.codigo})[0].id+'\')':'refazerRecusada(\''+esc(e.codigo)+'\')')+'">'+(ja?'Continuar a ficha refeita ›':'Refazer a partir desta ficha ›')+'</button>';
+   h=h.slice(0,j+alvo.length)+bt+h.slice(j+alvo.length)});
+  return h.replace('Ficha recusada? O Chefe do Departamento de Segurança do Tráfego Aquaviário verifica e corrige. Se pedirem, refaça o lançamento.','Ficha recusada? Toque em "Refazer a partir desta ficha": os dados voltam para o aparelho, você corrige e envia de novo.')};
+ // data fixa na ficha refeita; aviso quando a data da Ação ficou para trás
+ var _info=TELAS.info;TELAS.info=function(){var h=_info(),a=A();if(!a)return h;
+  if(a.refazDe)return h.replace(/<select class="in" onchange="setA\('data',this.value\)">[\s\S]*?<\/select><div class="hint"[^>]*>[^<]*<\/div>/,'<div class="in" style="display:flex;align-items:center;background:#f3f5f9">'+br(a.data)+'</div><div class="hint" style="margin-top:4px">Data da ficha recusada '+esc(a.refazDe)+' (não muda).</div>');
+  if(!a.papel&&!a.correcao&&!a.treino&&a.data!==hoje()&&a.data!==hoje(1))return h.replace(/<select class="in" onchange="setA\('data',this.value\)">/,'<div class="hora-erro" style="margin-bottom:6px">Esta Ação foi iniciada em '+br(a.data)+'. Escolha a data correta (hoje ou ontem).</div><select class="in" onchange="setA(\'data\',this.value)"><option value="" selected disabled>Escolha a data</option>');
+  return h};
+ var _pend=pendencias;pendencias=function(a){var p=_pend(a);if(a&&!a.papel&&!a.correcao&&!a.refazDe&&!a.treino&&a.data!==hoje()&&a.data!==hoje(1))p.unshift({t:'A data da Ação ('+br(a.data)+') ficou para trás: escolha hoje ou ontem',s:'Ir para Informações gerais',v:'info'});return p};
+ var _ctx=ctxAcao;ctxAcao=function(a){var h=_ctx(a);return a&&a.refazDe?h.replace('Ação de Inspeção Naval','Ficha refeita · '+esc(a.refazDe)):h};
+ var _pay=payloadAcao;payloadAcao=function(a){var r=_pay(a);if(a&&a.refazDe)r.refazDe=a.refazDe;return r};
+})();
+
+
+/* ---------- AJUSTES DE USO (auditoria) ---------- */
+// infração em preenchimento: perguntar antes de descartar (botão e gesto "voltar")
+var INF_ORIG=null,INF_SAIR=false;
+function infSuja(){var d=S.draft&&S.draft.d;if(!d)return false;if(S.draft.idx>=0)return JSON.stringify(d)!==INF_ORIG;
+ return !!(d.pap||d.tipo||d.loc||(d.enq&&d.enq.length)||d.insc||d.desc||d.naoInsc||d.alc||(d.med&&d.med.length)||(d.outro&&d.outro.trim()))}
+function confirmaDescarteInf(acao){sheet('<h3>Descartar esta infração?</h3><div style="font-size:15.5px">O que foi preenchido nesta infração ainda não foi salvo e será perdido.</div><div class="g2"><button class="btn" onclick="fecharSheet()">Continuar preenchendo</button><button class="btn red" onclick="fecharSheet();'+acao+'">Descartar</button></div>')}
+(function(){
+ var _sair=sairInf;sairInf=function(){if(infSuja())return confirmaDescarteInf('INF_SAIR=true;S.draft=null;save();history.back()');INF_SAIR=true;_sair()};
+ var _cad=TELAS.cadinf;TELAS.cadinf=function(){if(S.draft&&INF_ORIG===null)INF_ORIG=JSON.stringify(S.draft.d);return _cad()};
+ // gesto/botão "voltar" do aparelho: se a infração tem dados, volta para ela e pergunta
+ var ULT=null,_r=render;render=function(){
+  if(ULT==='cadinf'&&VIEW!=='cadinf'&&!INF_SAIR&&infSuja()){VIEW='cadinf';try{history.pushState({v:'cadinf'},'','#cadinf')}catch(x){}_r();ULT='cadinf';confirmaDescarteInf('INF_SAIR=true;S.draft=null;save();history.back()');return}
+  INF_SAIR=false;if(VIEW!=='cadinf')INF_ORIG=null;ULT=VIEW;_r()};
+})();
+// busca de enquadramento: também pelo resumo e por palavras do dia a dia
+var SINONIMOS={colete:['dotacao'],coletes:['dotacao'],boia:['dotacao'],extintor:['dotacao'],salvatagem:['dotacao'],sinalizador:['dotacao'],equipamento:['dotacao'],
+ carteira:['habilita'],arrais:['habilita'],cha:['habilita'],habilitacao:['habilita'],motorista:['habilita'],
+ bebida:['embriag'],alcool:['embriag'],bebado:['embriag'],embriagado:['embriag'],bafometro:['embriag'],
+ documento:['document','inscri','certificad'],doc:['document','inscri'],tie:['inscri'],inscricao:['inscri'],
+ lotacao:['lotacao','passageiros'],superlotacao:['lotacao'],passageiro:['passageiros'],
+ luz:['luzes'],luzes:['luzes'],farol:['luzes'],velocidade:['velocidade'],rapido:['velocidade'],tripulacao:['tripula'],rol:['rol de']};
+resBusca=function(){var el=$('bres');if(!el)return;var q=norm(BUSCA.trim()),d=S.draft.d;if(q.length<2){el.innerHTML='';return}
+ var termos=[q].concat(SINONIMOS[q]||[]);Object.keys(SINONIMOS).forEach(function(k){if(k.indexOf(q)===0&&q.length>=3)termos=termos.concat(SINONIMOS[k])});
+ var r=DADOS.enq.filter(function(e){if(d.enq.indexOf(e[0])>=0)return false;var t=norm(e[0]+' '+e[1]+' '+(e[2]||''));return termos.some(function(x){return t.indexOf(norm(x))>=0})}).slice(0,10);
+ el.innerHTML=r.length?r.map(function(e){return '<button class="tag add" onclick="togEnq(\''+e[0]+'\')"><span>+ <b style="opacity:1">'+esc(e[0])+'</b> · '+esc(e[1])+'</span></button>'}).join(''):'<div class="hint">Nada encontrado. Tente outra palavra (ex.: dotação, habilitação, documento) ou use "OUTROS" com a transcrição do dispositivo.</div>'};
+// militar não cadastrado: manter quem já estava marcado na lista
+(function(){var _i=ncIncluir;ncIncluir=function(){var a=A();EQSEL.forEach(function(m){if(a.equipe.indexOf(m)<0)a.equipe.push(m)});EQSEL=[];return _i()};
+ var _u=ncUsarCad;ncUsarCad=function(m){var a=A();EQSEL.forEach(function(x){if(a.equipe.indexOf(x)<0)a.equipe.push(x)});EQSEL=[];return _u(m)}})();
+// ficha de treino aberta não pode travar a correção de outro registro (zera a Ação corrente nas telas de gestão)
+(function(){['conf','cor','est'].forEach(function(t){var f=TELAS[t];if(f)TELAS[t]=function(){var u=SESS&&SESS.usuario;if(u&&!u.lanca&&S.cur){var a=A();if(a&&a.treino){S.cur=null;save()}}return f()}})})();
 
 
 // Link para os manuais (pasta manual/ do mesmo repositório), no pé das telas principais.

@@ -38,6 +38,7 @@ Este repositório não guarda nenhum dado das fichas, nomes, NIPs, códigos ou e
 - **Manuais de uso:** [inspetor](manual/inspetor.html) · [conferente](manual/conferente.html) · [corretor](manual/corretor.html) · [painel de estatísticas](manual/estatisticas.html). Endereço para divulgar: https://cpba-01.github.io/inspecao-naval/manual/
 - **Perfis do painel** (aba Usuários): acesso total e corretores veem tudo; **Estatísticas = Sim** dá acesso só de consulta ao painel; **Consulta por militar = Sim** libera a consulta de dias em missão (dado pessoal). O painel conta só fichas aprovadas em modo de operação, dos últimos 12 meses.
 - **Ficha de treino:** botão na tela de abertura do inspetor; percorre todas as telas e não envia nada. O modo TREINAMENTO da planilha não é mais usado.
+- **Entrada:** NIP + código de acesso (6 números). Bloqueio de 15 min após 5 erros no mesmo NIP e de 24 h após 10 erros no dia. Os códigos são gerados pelo menu da planilha.
 - **Cadastros** (militares, códigos de acesso, conferentes, destinatários, meios, localidades): abas da planilha "Inspeção Naval – CPBA" e menu **Inspeção Naval**, na conta cpsalv01.
 - **Correção de fichas:** pela própria página, com perfil *Corretor* (Chefe do Departamento de Segurança do Tráfego Aquaviário e substituto eventual). Toda correção exige motivo e guarda a versão anterior na aba *Histórico de correções*. Ninguém além do administrador precisa de acesso à planilha.
 - **Guias de instalação, uso do GitHub e atualização:** na pasta "Inspeção Naval" do Drive da conta cpsalv01.
