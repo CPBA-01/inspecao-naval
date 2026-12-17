@@ -275,7 +275,7 @@ function render(){
  else if(VIEW==='entrada')VIEW='main';
  if(['acao','info','meios','abord','infr','cadinf','equipe','resumo'].indexOf(VIEW)>=0&&!A())VIEW='main';
  if(VIEW==='cadinf'&&!S.draft)VIEW='infr';
- if(SESS&&SESS.usuario.lanca===false){var u=SESS.usuario,ok=[];if(u.aprova)ok=ok.concat(['conf','conffic']);if(u.corrige)ok=ok.concat(['cor','corfic','corsem','acao','info','meios','abord','infr','cadinf','equipe','resumo']);if(u.estat)ok.push('est');if(ok.indexOf(VIEW)<0)VIEW=u.aprova?'conf':u.corrige?'cor':'est'}
+ if(SESS&&SESS.usuario.lanca===false){var u=SESS.usuario,ok=[];if(u.aprova)ok=ok.concat(['conf','conffic']);if(u.corrige)ok=ok.concat(['cor','corfic','corsem','acao','info','meios','abord','infr','cadinf','equipe','resumo']);if(u.estat)ok.push('est');if(S.cur&&A()&&A().treino)ok=ok.concat(['acao','info','meios','abord','infr','cadinf','equipe','resumo']);if(ok.indexOf(VIEW)<0)VIEW=u.aprova?'conf':u.corrige?'cor':'est'}
  cab();
  document.querySelector('.app').classList.toggle('largo',VIEW==='conf'||VIEW==='conffic'||VIEW==='cor'||VIEW==='corfic');
  var f=TELAS[VIEW]||TELAS.main;$('v').innerHTML=f();
@@ -953,20 +953,6 @@ function ncUsarCad(m){var a=A();if(a.equipe.indexOf(m)<0)a.equipe.push(m);save()
 })();
 
 
-/* ---------- FICHA DE TREINO (adestramento: percorre tudo, não envia nada) ---------- */
-function novaTreino(){novaAcao();var a=A();a.treino=true;delete a.idEnvio;save();render();toast('Ficha de treino: nada será enviado.')}
-(function(){
- var _m=TELAS.main;TELAS.main=function(){var h=_m();if(!(SESS&&SESS.usuario.lanca))return h;
-  S.acoes.forEach(function(a){if(a.treino)h=h.split('abrirAcao(\''+a.id+'\')">Abrir</button>').join('abrirAcao(\''+a.id+'\')">Abrir treino</button>')});
-  var bt='<div class="card" style="border:1.5px dashed #8a97ab;background:#fafbfd"><div class="t1">🎓 Ficha de treino</div><div class="t2" style="margin:2px 0 10px">Para aprender ou adestrar: percorre todas as telas e conferências, mas <b>nada é enviado nem gravado</b>.</div><button class="btn" onclick="novaTreino()">PRATICAR COM UMA FICHA DE TREINO</button></div>';
-  var i=h.indexOf('<p style="text-align:center;margin:18px 0 6px"><a href="manual/');if(i<0)i=h.lastIndexOf('</main>');return i<0?h+bt:h.slice(0,i)+bt+h.slice(i)};
- var _ctx=ctxAcao;ctxAcao=function(a){var h=_ctx(a);return a&&a.treino?h.replace('Ação de Inspeção Naval','🎓 Ficha de treino · nada é enviado'):h};
- var _env=enviar;enviar=function(){var a=A();if(!a||!a.treino)return _env();fecharSheet();
-  S.acoes=S.acoes.filter(function(x){return x.id!==a.id});S.cur=null;save();
-  sheet('<h3>🎓 Treino concluído</h3><div class="card"><div class="t1">'+esc(a.pin||'')+' · '+br(a.data)+'</div><div class="t2">'+totAb(a)+' abordage'+(totAb(a)!==1?'ns':'m')+' · '+a.infr.length+' infraç'+(a.infr.length!==1?'ões':'ão')+'</div></div><div style="font-size:15.5px">Numa ficha real, este seria o momento do envio ao conferente. <b>Nada foi enviado nem gravado.</b></div><button class="btn pri big" onclick="fecharSheet();VIEW=\'main\';history.replaceState({v:\'main\'},\'\',\'#main\');render();window.scrollTo(0,0)">VOLTAR À TELA DE ABERTURA</button>')};
-})();
-
-
 /* ---------- ESTATÍSTICAS (painel) ---------- */
 var ALVO_EST=/^#est/.test(location.hash||'');
 var EST={dados:null,carregando:false,erro:'',per:'mes',sel:{},enqModo:'total',enqVal:'',locPin:'',mais:{},qEmb:'',qMil:'',foco:null};
@@ -1186,6 +1172,31 @@ function estConsMil(P){var D=EST.dados,q=estNorm(EST.qMil),qd=String(EST.qMil||'
   if(SESS&&ALVO_EST&&SESS.usuario.estat&&S.logado){ALVO_EST=false;if(VIEW!=='est'){try{history.replaceState({v:'main'},'','#main');history.pushState({v:'est'},'','#est')}catch(e){}VIEW='est'}}
   _r();var ap=document.querySelector('.app');if(ap)ap.classList.toggle('tela',VIEW==='est')};
 })();
+
+
+/* ---------- FICHA DE TREINO (todos os perfis: percorre tudo, não envia nada) ---------- */
+function treinoAberto(){return S.acoes.filter(function(a){return a.treino})[0]}
+function novaTreino(){var t=treinoAberto();if(t){S.cur=t.id;save();ir('acao');return}novaAcao();var a=A();a.treino=true;delete a.idEnvio;save();VIEW='acao';try{history.replaceState({v:'acao'},'','#acao')}catch(e){}render();toast('Ficha de treino: nada será enviado.')}
+function cardTreino(){var t=treinoAberto();
+ return '<div class="card" style="border:1.5px dashed #8a97ab;background:#fafbfd;margin-top:14px"><div class="t1">🎓 Ficha de treino</div><div class="t2" style="margin:2px 0 10px">Para aprender ou adestrar: percorre todas as telas e conferências de uma ficha real, mas <b>nada é enviado nem gravado</b>.</div><button class="btn" onclick="novaTreino()">'+(t?'CONTINUAR A FICHA DE TREINO':'PRATICAR COM UMA FICHA DE TREINO')+'</button>'
+  +(t?'<button class="lnk r" style="margin-top:8px" onclick="descTreino()">Descartar a ficha de treino</button>':'')+'</div>'}
+function descTreino(){S.acoes=S.acoes.filter(function(a){return !a.treino});if(S.cur&&!A())S.cur=null;save();render();toast('Ficha de treino descartada.')}
+function comTreino(h){var i=h.lastIndexOf('</main>');return i<0?h+cardTreino():h.slice(0,i)+cardTreino()+h.slice(i)}
+(function(){
+ // inspetor e acesso total: no fim da tela de abertura; as Ações de treino não aparecem na lista de "iniciadas"
+ var _m=TELAS.main;TELAS.main=function(){var h=_m();if(!(SESS&&SESS.usuario))return h;
+  S.acoes.forEach(function(a){if(a.treino)h=h.split('abrirAcao(\''+a.id+'\')">Abrir</button>').join('abrirAcao(\''+a.id+'\')">Abrir treino</button>')});
+  return comTreino(h)};
+ // conferente, corretor e consulta: no fim da tela de cada um
+ ['conf','cor','est'].forEach(function(t){var f=TELAS[t];if(f)TELAS[t]=function(){var h=f();var u=SESS&&SESS.usuario;return u&&!u.lanca?comTreino(h):h}});
+ var _ctx=ctxAcao;ctxAcao=function(a){var h=_ctx(a);return a&&a.treino?h.replace('Ação de Inspeção Naval','🎓 Ficha de treino · nada é enviado'):h};
+ var _env=enviar;enviar=function(){var a=A();if(!a||!a.treino)return _env();fecharSheet();
+  S.acoes=S.acoes.filter(function(x){return x.id!==a.id});S.cur=null;save();
+  sheet('<h3>🎓 Treino concluído</h3><div class="card"><div class="t1">'+esc(a.pin||'')+' · '+br(a.data)+'</div><div class="t2">'+totAb(a)+' abordage'+(totAb(a)!==1?'ns':'m')+' · '+a.infr.length+' infraç'+(a.infr.length!==1?'ões':'ão')+'</div></div><div style="font-size:15.5px">Numa ficha real, este seria o momento do envio ao conferente. <b>Nada foi enviado nem gravado.</b></div><button class="btn pri big" onclick="fecharSheet();VIEW=\'main\';history.replaceState({v:\'main\'},\'\',\'#main\');render();window.scrollTo(0,0)">VOLTAR À TELA DE ABERTURA</button>')};
+})();
+// trava dupla: nada da ficha de treino sai do aparelho, por nenhum caminho
+(function(){var _pay=payloadAcao;payloadAcao=function(a){if(a&&a.treino)throw {mensagem:'Ficha de treino: nada é enviado.'};return _pay(a)};
+ var _ch=chamar;chamar=function(acao){if((acao==='enviar'||acao==='corrigir')&&S.cur&&A()&&A().treino)return Promise.reject({mensagem:'Ficha de treino: nada é enviado.'});return _ch.apply(this,arguments)}})();
 
 
 // Link para os manuais (pasta manual/ do mesmo repositório), no pé das telas principais.
