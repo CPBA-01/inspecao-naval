@@ -309,7 +309,7 @@ TELAS.main=function(){S.cur=null;
   +'<div class="row" style="margin-top:10px"><button class="btn pri" style="flex:1" onclick="abrirAcao(\''+a.id+'\')">Abrir</button><button class="btn sm" style="color:#b3261e;min-height:54px" onclick="descartar(\''+a.id+'\')">Descartar</button></div></div>';
  });
  if(S.envios.length){h+='<div class="lbl">MEUS ÚLTIMOS ENVIOS</div><div class="card">';
-  S.envios.slice(0,6).forEach(function(e){var cls=e.situacao==='Aprovada'?'ok':e.situacao==='Recusada'?'rec':'';h+='<div class="it"><div class="tx"><div class="t1">'+esc(e.codigo)+'</div><div class="t2">'+brc(e.data)+' · '+esc(e.pin)+' · '+(e.tipo==='Sem IN'?'sem IN':e.abordagens+' abordage'+(e.abordagens!==1?'ns':'m')+(e.infracoes?' · '+e.infracoes+' infraç'+(e.infracoes>1?'ões':'ão'):''))+'</div>'+(e.situacao==='Recusada'?'<div class="t2" style="color:#b42318">Motivo: '+esc(e.motivoRecusa)+'</div>':'')+'</div><span class="pill '+cls+'">'+esc(e.situacao)+'</span></div>'});
+  S.envios.slice(0,6).forEach(function(e){var cls=e.situacao==='Aprovada'?'ok':e.situacao==='Recusada'?'rec':'';h+='<div class="it"><div class="tx"><div class="t1">'+esc(e.codigo)+'</div><div class="t2">'+brc(e.data)+' · '+esc(e.pin)+' · '+(e.tipo==='Sem IN'?'sem IN':e.abordagens+' abordage'+(e.abordagens!==1?'ns':'m')+((e.autos||e.notificacoes)?' · '+papeletasTxt(e.autos||0,e.notificacoes||0):(e.infracoes?' · '+e.infracoes+' papeleta'+(e.infracoes>1?'s':''):'')))+'</div>'+(e.situacao==='Recusada'?'<div class="t2" style="color:#b42318">Motivo: '+esc(e.motivoRecusa)+'</div>':'')+'</div><span class="pill '+cls+'">'+esc(e.situacao)+'</span></div>'});
   h+='</div><div class="hint" style="margin:0 4px">Ficha recusada? O Chefe do Departamento de Segurança do Tráfego Aquaviário verifica e corrige. Se pedirem, refaça o lançamento.</div>'}
  h+='</main>';
  return h};
@@ -563,7 +563,7 @@ function falhaEnvio(e){var l=(e&&e.lista)||[];sheet('<h3>'+(e&&e.rede?'Sem conex
 function enviar(){var a=A();if(!a.idEnvio){a.idEnvio=uid()+uid();save()}fecharSheet();telaEnviando();
  chamar('enviar',{idEnvio:a.idEnvio,ficha:payloadAcao(a)}).then(function(r){
   S.acoes=S.acoes.filter(function(x){return x.id!==a.id});S.cur=null;
-  S.envios.unshift({codigo:r.codigo,data:a.data,pin:a.pin,tipo:'Ação',abordagens:totAb(a),infracoes:a.infr.length,situacao:'Aguardando',motivoRecusa:''});save();
+  S.envios.unshift({codigo:r.codigo,data:a.data,pin:a.pin,tipo:'Ação',abordagens:totAb(a),infracoes:a.infr.length,autos:a.infr.filter(function(x){return x.pap==='Auto de Infração'}).length,notificacoes:a.infr.filter(function(x){return x.pap==='Notificação'}).length,situacao:'Aguardando',motivoRecusa:''});save();
   sheet('<h3>Ficha enviada</h3><div class="card"><div class="t1">'+esc(r.codigo)+'</div><div class="t2">'+esc(a.pin)+' · '+br(a.data)+'</div></div><div style="font-size:15.5px">A ficha foi para o conferente. Os dados desta Ação saíram do celular.</div><button class="btn pri big" onclick="fecharSheet();VIEW=\'main\';history.replaceState({v:\'main\'},\'\',\'#main\');render();window.scrollTo(0,0)">VOLTAR À TELA DE ABERTURA</button>')
  },falhaEnvio)}
 
@@ -651,12 +651,14 @@ TELAS.conffic=function(){var f=CONF.ficha;
  if(f.tipo==='Sem IN'){
   h+='<div class="card">'+kv([['Data',br(f.data)],['PIN',esc(f.pin)],['Motivo',esc(f.motivo)],['Observação',esc(f.obs||'—')],['Equipe ('+f.equipe.length+')',f.equipe.map(esc).join('<br>')]])+'</div>';
  } else {
-  h+='<div class="lbl">INFORMAÇÕES GERAIS</div><div class="card">'+kv([['Data',br(f.data)],['PIN',esc(f.pin)],['Localidades',esc(f.localidades)],['Saída / chegada',esc(f.saida)+' / '+esc(f.chegada)+(f.chegSeg?' (dia seguinte)':'')+' · '+dec1(f.horasAcao)+' h'],['Equipe ('+f.equipe.length+')',f.equipe.map(esc).join('<br>')]])+'</div>';
-  h+='<div class="lbl">MEIOS</div><div class="card">'+f.meios.map(function(m){return '<div class="it"><div class="tx"><div class="t1">'+esc(m.nome)+'</div><div class="t2">'+(m.categoria==='Viatura'?'odômetro '+esc(m.ks)+' → '+esc(m.kc)+' = <b>'+dec1(m.km)+' km</b>':'<b>'+dec1(m.horas)+' h</b> de funcionamento do motor ('+m.ciclos.length+' ciclo'+(m.ciclos.length>1?'s':'')+': '+m.ciclos.map(function(c){return c.p+'–'+c.c}).join(', ')+')')+'</div></div></div>'}).join('')
+  h+='<div class="lbl">INFORMAÇÕES GERAIS</div><div class="card">'+kv([['Data',br(f.data)],['PIN',esc(f.pin)],['Localidades',esc(f.localidades)],['Saída / chegada',esc(f.saida)+' / '+esc(f.chegada)+(f.chegSeg?' (dia seguinte)':'')+' · duração '+(durAcao(f)?fmtHM(durAcao(f)):dec1(f.horasAcao)+' h')],['Equipe ('+f.equipe.length+')',f.equipe.map(esc).join('<br>')]])+'</div>';
+  h+='<div class="lbl">MEIOS</div><div class="card">'+f.meios.map(function(m){return '<div class="it"><div class="tx"><div class="t1">'+esc(m.nome)+'</div><div class="t2">'+(m.categoria==='Viatura'?'odômetro '+esc(m.ks)+' → '+esc(m.kc)+' = <b>'+dec1(m.km)+' km</b>':'<b>'+fmtHM(m.ciclos&&m.ciclos.length?m.ciclos.reduce(function(t,c){return t+(minCiclo(c)||0)},0):Math.round(m.horas*60))+'</b> de funcionamento do motor ('+m.ciclos.length+' ciclo'+(m.ciclos.length>1?'s':'')+': '+m.ciclos.map(function(c){return c.p+'–'+c.c}).join(', ')+')')+'</div></div></div>'}).join('')
    +(f.abast.length?'<div class="t2" style="margin-top:8px">Abastecimentos: '+f.abast.length+' registro'+(f.abast.length>1?'s':'')+' · total '+dec1(f.litros)+' L ('+f.abast.map(function(a){return a.hora+' '+esc(a.meio)+' '+dec1(a.litros)+' L '+esc(a.comb)}).join('; ')+')</div>':'<div class="t2" style="margin-top:8px">Sem abastecimento.</div>')+'</div>';
-  h+='<div class="lbl">ABORDAGENS ('+f.abordagens+')</div><div class="card">'+(f.abord.length?kv(f.abord.map(function(a){return [esc(tc(a.tipo)),'<b>'+a.n+'</b>']})):'<div class="t2">Nenhuma. Motivo: '+esc(f.motivo)+(f.obs?' ('+esc(f.obs)+')':'')+'</div>')+'<div class="t2" style="margin-top:6px">Testes de alcoolemia: '+f.testes+' · positivos: '+f.positivos+'</div></div>';
-  h+='<div class="lbl">INFRAÇÕES ('+f.infr.length+')</div>'+(f.infr.length?f.infr.map(function(x,i){return '<div class="card"><div class="row" style="flex-wrap:wrap;margin-bottom:6px"><span class="nn" style="width:24px;height:24px;border-radius:50%;background:#143a6b;color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center">'+(i+1)+'</span><b>'+esc(x.pap)+'</b>'+(x.alc?'<span class="pill rec">Alcoolemia positiva</span>':'')+'<span class="t2" style="margin-left:auto">'+esc(x.loc)+'</span></div>'
+  var abm={};f.abord.forEach(function(a){abm[a.tipo]=a.n});
+  h+='<div class="lbl">ABORDAGENS ('+f.abordagens+')</div><div class="card">'+(f.abord.length?kv(abordLinhas(abm).map(function(a){return [(a[2]?'<span style="padding-left:12px">':'')+esc(a[0])+(a[2]?'</span>':''),a[2]?a[1]:'<b>'+a[1]+'</b>']})):'<div class="t2">Nenhuma. Motivo: '+esc(f.motivo)+(f.obs?' ('+esc(f.obs)+')':'')+'</div>')+'<div class="t2" style="margin-top:6px">Testes de alcoolemia: '+f.testes+' · positivos: '+f.positivos+'</div></div>';
+  h+='<div class="lbl">PAPELETAS ('+f.infr.length+')</div>'+(f.infr.length?f.infr.map(function(x,i){return '<div class="card"><div class="row" style="flex-wrap:wrap;margin-bottom:6px"><span class="nn" style="width:24px;height:24px;border-radius:50%;background:#143a6b;color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center">'+(i+1)+'</span><b>'+esc(x.pap)+'</b>'+(x.alc?'<span class="pill rec">Alcoolemia positiva</span>':'')+'<span class="t2" style="margin-left:auto">'+esc(x.loc)+'</span></div>'
    +kv([['Embarcação','<b>'+esc(tc(x.tipo))+'</b><br>'+identEmb(x)+(x.confDup?'<br><span class="t2">repetição de medida confirmada pelo inspetor</span>':'')],['Enquadramento'+(x.enq.length>1?'s':''),x.enq.map(function(q){return q===OUT?'Outros: '+esc(x.outro):esc(enqCurto(q))}).join('<br>')],['Medidas',x.med.length?x.med.map(esc).join('<br>'):'<span class="t2">nenhuma</span>']])+'</div>'}).join(''):'<div class="hint" style="margin:0 4px">Nenhuma infração registrada.</div>');
+  h+='<div class="lbl">RESUMO DA FICHA</div><div class="card">'+resumoHTML({abord:abm,motivo:f.abordagens?'':f.motivo,obs:f.obs,testes:f.testes,positivos:f.positivos,infr:f.infr})+'</div>';
  }
  if(f.situacao==='Aguardando')h+='<div class="g2" style="position:sticky;bottom:0;background:rgba(242,244,248,.96);padding:10px 0"><button class="btn" style="color:#b3261e;border-color:#f0c4bf" onclick="recusarConf(\''+f.codigo+'\')">Recusar</button><button class="btn pri" onclick="aprovarConf(\''+f.codigo+'\')">Aprovar</button></div>';
  return h+'</main>'};
@@ -1064,21 +1066,21 @@ TELAS.est=function(){var u=SESS.usuario,so=!(u.lanca||u.aprova||u.corrige);
   +(R.aguard?'<div class="aviso" style="margin-top:10px"><span>⏳</span><span><b>'+R.aguard+' ficha'+(R.aguard>1?'s':'')+'</b> deste período aguarda'+(R.aguard>1?'m':'')+' aprovação e ainda não '+(R.aguard>1?'estão contadas':'está contada')+'.</span></div>':'')+'</section>';
  h+='<div class="eg">'+per;
  // números principais
- var inf=R.N+R.A,k=function(ic,l,v,s,d){return '<div class="kc'+(d?' dest':'')+'"><span class="ic" aria-hidden="true">'+ic+'</span><div style="min-width:0"><div class="kl">'+l+'</div><div class="kv">'+v+'</div>'+(s?'<div class="ks">'+s+'</div>':'')+'</div></div>'};
+ var inf=estAutuadas(R.infr),k=function(ic,l,v,s,d){return '<div class="kc'+(d?' dest':'')+'"><span class="ic" aria-hidden="true">'+ic+'</span><div style="min-width:0"><div class="kl">'+l+'</div><div class="kv">'+v+'</div>'+(s?'<div class="ks">'+s+'</div>':'')+'</div></div>'};
  h+=estCard('📊','Números principais','<div class="kp">'+k('⚓','Ações de IN',estFmt(R.acoes))+k('🚤','Abordagens',estFmt(R.abord))+k('📄','Notificações',estFmt(R.N))+k('⚖️','Autos de Infração',estFmt(R.A))
   +k('✋','Retiradas de tráfego',estFmt(R.med.c),'',1)+k('🔒','Apreensões de embarcação',estFmt(R.med.b),'',1)+k('🧪','Testes de alcoolemia',estFmt(R.testes),estFmt(R.pos)+' positivo'+(R.pos!==1?'s':''))
-  +k('％','Infrações por 100 abordagens',R.abord?estTaxa(inf,R.abord):'—',R.abord&&R.abord<20?'* poucas abordagens':'')+k('⛽','Abastecimento ODR',estFmt(R.odr)+' L')+k('⛽','Abastecimento gasolina',estFmt(R.gas)+' L')+'</div>','',1);
+  +k('％','Embarcações autuadas por 100 abordagens',R.abord?estTaxa(inf,R.abord):'—',R.abord&&R.abord<20?'* poucas abordagens':'')+k('⛽','Abastecimento ODR',estFmt(R.odr)+' L')+k('⛽','Abastecimento gasolina',estFmt(R.gas)+' L')+'</div>','',1);
  var o_=function(x,n){return x.replace('<section class="ec','<section style="order:'+n+'" class="ec')},Lc='',Rc='';
  Rc+=o_(estEvolucao(P,R),1);
  Lc+=o_(estPresenca(P,R),2);
  // enquadramentos
  var tipos=[],pinsI=[];R.infr.forEach(function(x){var p=D.fichas[x[0]][2];if(tipos.indexOf(x[2])<0)tipos.push(x[2]);if(pinsI.indexOf(p)<0)pinsI.push(p)});
- if(EST.enqModo==='pin'&&pinsI.indexOf(EST.enqVal)<0)EST.enqVal=pinsI[0]||'';if(EST.enqModo==='tipo'&&tipos.indexOf(EST.enqVal)<0)EST.enqVal=tipos[0]||'';
- var ce={};R.infr.forEach(function(x){if(EST.enqModo==='pin'&&D.fichas[x[0]][2]!==EST.enqVal)return;if(EST.enqModo==='tipo'&&x[2]!==EST.enqVal)return;x[4].forEach(function(q){var c=q==='OUTROS'?'OUTROS':q;ce[c]=(ce[c]||0)+1})});
+ if(EST.enqModo==='pin'&&pinsI.indexOf(EST.enqVal)<0)EST.enqVal=pinsI[0]||'';if(tipos.some(ehER))tipos.push(ER_TOT);if(EST.enqModo==='tipo'&&tipos.indexOf(EST.enqVal)<0)EST.enqVal=tipos[0]||'';
+ var ce={};R.infr.forEach(function(x){if(EST.enqModo==='pin'&&D.fichas[x[0]][2]!==EST.enqVal)return;if(EST.enqModo==='tipo'&&!(x[2]===EST.enqVal||(EST.enqVal===ER_TOT&&ehER(x[2]))))return;x[4].forEach(function(q){var c=q==='OUTROS'?'OUTROS':q;ce[c]=(ce[c]||0)+1})});
  var le=Object.keys(ce).map(function(c){return [c==='OUTROS'?'Outros (transcritos)':esc(enqCurto(c)),ce[c],c==='OUTROS'?'Outros':enqCurto(c)]}).sort(function(a,b){return b[1]-a[1]});
  var fe='<div class="seg">'+[['total','Total'],['pin','Por PIN'],['tipo','Por tipo']].map(function(x){return '<button class="'+(EST.enqModo===x[0]?'on':'')+'" onclick="EST.enqModo=\''+x[0]+'\';EST.mais.enq=false;render()">'+x[1]+'</button>'}).join('')+'</div>'
-  +(EST.enqModo==='pin'?estSel(pinsI.sort(),EST.enqVal,'EST.enqVal=this.value;render()'):EST.enqModo==='tipo'?estSel(tipos.map(function(t){return [t,tc(t)]}),EST.enqVal,'EST.enqVal=this.value;render()'):'');
- Rc+=o_(estCard('📋','Enquadramentos mais frequentes',estBarras(le,0,'enq'),fe),3);
+  +(EST.enqModo==='pin'?estSel(pinsI.sort(),EST.enqVal,'EST.enqVal=this.value;render()'):EST.enqModo==='tipo'?estSel(tipos.map(function(t){return [t,t===ER_TOT?'Esporte e recreio (total)':tc(t)]}),EST.enqVal,'EST.enqVal=this.value;render()'):'');
+ Rc+=o_(estCard('📋','Infrações mais comuns',estBarras(le,0,'enq'),fe),3);
  // localidades
  var cl={},nm={};R.infr.forEach(function(x){if(EST.locPin&&D.fichas[x[0]][2]!==EST.locPin)return;var kk=estNorm(x[3]);if(!kk)return;cl[kk]=(cl[kk]||0)+1;nm[kk]=nm[kk]||{};nm[kk][x[3]]=(nm[kk][x[3]]||0)+1});
  var ll=Object.keys(cl).map(function(kk){var n=Object.keys(nm[kk]).sort(function(a,b){return nm[kk][b]-nm[kk][a]})[0];return [esc(n),cl[kk],n]}).sort(function(a,b){return b[1]-a[1]});
@@ -1107,15 +1109,15 @@ function estEvolucao(P,R){var D=EST.dados,dias=(dtIso(P.ate)-dtIso(P.de))/864e5+
  bk.forEach(function(b){b.ac=0;b.inf=0});
  R.fi.forEach(function(i){var f=D.fichas[i];for(var k=0;k<bk.length;k++)if(f[0]>=bk[k].de&&f[0]<=bk[k].ate){if(f[1]==='A')bk[k].ac++;bk[k].inf+=D.porFicha[i].infr.length;break}});
  EST.evo=bk;var mx=Math.max(1,Math.max.apply(null,bk.map(function(b){return Math.max(b.ac,b.inf)}))),estreito=(window.innerWidth||800)<600,W=estreito?360:640,H=210,L=30,B=180,T=14,gw=(W-L-6)/bk.length,bw=Math.min(28,gw*0.34);
- var nice=function(v){var p=Math.pow(10,Math.floor(Math.log10(v))),n=v/p;return (n<=1?1:n<=2?2:n<=5?5:10)*p},top=nice(mx),s='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Evolução de Ações e infrações" class="evg">';
+ var nice=function(v){var p=Math.pow(10,Math.floor(Math.log10(v))),n=v/p;return (n<=1?1:n<=2?2:n<=5?5:10)*p},top=nice(mx),s='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Evolução de Ações, autos e notificações" class="evg">';
  for(var g=0;g<=4;g++){var yy=B-(B-T)*g/4;s+='<line x1="'+L+'" x2="'+(W-4)+'" y1="'+yy+'" y2="'+yy+'" stroke="#e3e8f0"/><text x="'+(L-6)+'" y="'+(yy+4)+'" font-size="11" text-anchor="end" fill="#5a6a85">'+estFmt(top*g/4)+'</text>'}
  bk.forEach(function(b,i){var x=L+gw*i+gw/2,h1=(B-T)*b.ac/top,h2=(B-T)*b.inf/top,on=EST.foco===i;
   s+='<g onmouseenter="estFoco('+i+')" onclick="estFoco('+i+')"><rect x="'+(L+gw*i)+'" y="'+T+'" width="'+gw+'" height="'+(B-T+24)+'" fill="'+(on?'#eef2f8':'transparent')+'"/>'
    +'<rect x="'+(x-bw-1)+'" y="'+(B-h1)+'" width="'+bw+'" height="'+Math.max(h1,b.ac?2:0)+'" rx="4" fill="#143a6b"/><rect x="'+(x+1)+'" y="'+(B-h2)+'" width="'+bw+'" height="'+Math.max(h2,b.inf?2:0)+'" rx="4" fill="#f05a28"/>'
    +((estreito&&bk.length>7&&i%2)?'':'<text x="'+x+'" y="'+(B+16)+'" font-size="11.5" text-anchor="middle" fill="#33496b">'+b.rot+'</text>')+'</g>'});
  s+='</svg>';
- return estCard('📈','Evolução no período','<div class="leg"><span><i style="background:#143a6b"></i>Ações de IN</span><span><i style="background:#f05a28"></i>Infrações (papeletas)</span><span>'+(sem?'por semana':'por mês')+'</span></div>'+s+'<div class="evc" id="evc">'+estFocoTxt()+'</div>')}
-function estFocoTxt(){var b=EST.evo&&EST.foco!=null?EST.evo[EST.foco]:null;return b?'<b>'+b.t+':</b> '+b.ac+' Aç'+(b.ac!==1?'ões':'ão')+' de IN · '+b.inf+' infraç'+(b.inf!==1?'ões':'ão'):'Toque numa coluna para ver os números.'}
+ return estCard('📈','Evolução no período','<div class="leg"><span><i style="background:#143a6b"></i>Ações de IN</span><span><i style="background:#f05a28"></i>Autos e notificações</span><span>'+(sem?'por semana':'por mês')+'</span></div>'+s+'<div class="evc" id="evc">'+estFocoTxt()+'</div>')}
+function estFocoTxt(){var b=EST.evo&&EST.foco!=null?EST.evo[EST.foco]:null;return b?'<b>'+b.t+':</b> '+b.ac+' Aç'+(b.ac!==1?'ões':'ão')+' de IN · '+b.inf+' auto'+(b.inf!==1?'s':'')+' e notificaç'+(b.inf!==1?'ões':'ão'):'Toque numa coluna para ver os números.'}
 function estFoco(i){EST.foco=i;var e=$('evc');if(e)e.innerHTML=estFocoTxt();document.querySelectorAll('.evg g').forEach(function(g,k){var r=g.querySelector('rect');if(r)r.setAttribute('fill',k===i?'#eef2f8':'transparent')})}
 
 function estDiasPin(de,ate){var D=EST.dados,s={};D.fichas.forEach(function(f){if(f[0]<de||f[0]>ate)return;(s[f[2]]=s[f[2]]||{})[f[0]]=1});var o={};Object.keys(s).forEach(function(p){o[p]=Object.keys(s[p]).length});return o}
@@ -1128,11 +1130,11 @@ function estPresenca(P){var D=EST.dados,h=dtIso(D.hoje),q=Math.floor(h.getMonth(
   +'<div class="hint" style="margin-top:8px">Dia no PIN = dia com pelo menos uma equipe no PIN, com ou sem Inspeção Naval. O trimestre é sempre o corrente ('+br(qde).slice(0,5)+' a '+br(qate).slice(0,5)+'); a última coluna segue o período escolhido.'+(semMin?' PIN sem mínimo: preencha a aba "Mínimo de idas por PIN".':'')+'</div>')}
 
 function estPorPin(P,R){var D=EST.dados,t={},dp=estDiasPin(P.de,P.ate);
- R.fi.forEach(function(i){var f=D.fichas[i],o=t[f[2]]=t[f[2]]||{ac:0,ab:0,inf:0};if(f[1]==='A'){o.ac++;o.ab+=f[3]}o.inf+=D.porFicha[i].infr.length});
+ R.fi.forEach(function(i){var f=D.fichas[i],o=t[f[2]]=t[f[2]]||{ac:0,ab:0,inf:0};if(f[1]==='A'){o.ac++;o.ab+=f[3]}o.inf+=estAutuadas(D.porFicha[i].infr)});
  var pins=Object.keys(t).sort(function(a,b){return t[b].inf-t[a].inf||a.localeCompare(b)});
  if(!pins.length)return estCard('🎯','Desempenho por PIN','<div class="hint">Nada no período.</div>');
  var low=pins.some(function(p){return t[p].ab&&t[p].ab<20});
- return estCard('🎯','Desempenho por PIN','<div class="ets"><table class="et"><tr><th>PIN</th><th>Ações</th><th>Dias</th><th><span class="dsk">Abordagens</span><span class="mob">Abord.</span></th><th><span class="dsk">Infrações</span><span class="mob">Infr.</span></th><th><span class="dsk">Por 100 abord.</span><span class="mob">/100</span></th></tr>'+pins.map(function(p){var o=t[p];return '<tr><td><b>'+esc(p)+'</b></td><td>'+o.ac+'</td><td>'+(dp[p]||0)+'</td><td>'+estFmt(o.ab)+'</td><td>'+o.inf+'</td><td>'+estTaxa(o.inf,o.ab)+'</td></tr>'}).join('')+'</table></div>'+(low?'<div class="hint" style="margin-top:6px">* menos de 20 abordagens: taxa pouco confiável.</div>':''))}
+ return estCard('🎯','Desempenho por PIN','<div class="ets"><table class="et"><tr><th>PIN</th><th>Ações</th><th>Dias</th><th><span class="dsk">Abordagens</span><span class="mob">Abord.</span></th><th><span class="dsk">Embarcações autuadas</span><span class="mob">Aut.</span></th><th><span class="dsk">Autuadas por 100 abord.</span><span class="mob">/100</span></th></tr>'+pins.map(function(p){var o=t[p];return '<tr><td><b>'+esc(p)+'</b></td><td>'+o.ac+'</td><td>'+(dp[p]||0)+'</td><td>'+estFmt(o.ab)+'</td><td>'+o.inf+'</td><td>'+estTaxa(o.inf,o.ab)+'</td></tr>'}).join('')+'</table></div>'+(low?'<div class="hint" style="margin-top:6px">* menos de 20 abordagens: taxa pouco confiável.</div>':''))}
 
 function estMeios(R){var D=EST.dados,t={};
  R.fi.forEach(function(i){var pf=D.porFicha[i],vis={};pf.meios.forEach(function(m){var o=t[m[2]]=t[m[2]]||{cat:m[1],s:0,h:0,km:0,odr:0,gas:0};o.s++;o.h+=m[3];o.km+=m[4];vis[m[2]]=1});
@@ -1191,6 +1193,9 @@ function estConsMil(P){var D=EST.dados,q=estNorm(EST.qMil),qd=String(EST.qMil||'
   if(SESS&&ALVO_EST&&SESS.usuario.estat&&S.logado){ALVO_EST=false;if(VIEW!=='est'){try{history.replaceState({v:'main'},'','#main');history.pushState({v:'est'},'','#est')}catch(e){}VIEW='est'}}
   _r();var ap=document.querySelector('.app');if(ap)ap.classList.toggle('tela',VIEW==='est')};
 })();
+
+// embarcações autuadas (com Auto, Notificação ou ambos): uma por inscrição em cada ficha; não inscrita conta cada registro
+function estAutuadas(lista){var vis={},n=0;lista.forEach(function(x){var k=(!x[7]&&x[6])?x[0]+'|'+chaveInsc(x[6]):null;if(k){if(vis[k])return;vis[k]=1}n++});return n}
 
 
 /* ---------- FICHA DE TREINO (todos os perfis: percorre tudo, não envia nada) ---------- */
@@ -1313,6 +1318,246 @@ resBusca=function(){var el=$('bres');if(!el)return;var q=norm(BUSCA.trim()),d=S.
  var _u=ncUsarCad;ncUsarCad=function(m){var a=A();EQSEL.forEach(function(x){if(a.equipe.indexOf(x)<0)a.equipe.push(x)});EQSEL=[];return _u(m)}})();
 // ficha de treino aberta não pode travar a correção de outro registro (zera a Ação corrente nas telas de gestão)
 (function(){['conf','cor','est'].forEach(function(t){var f=TELAS[t];if(f)TELAS[t]=function(){var u=SESS&&SESS.usuario;if(u&&!u.lanca&&S.cur){var a=A();if(a&&a.treino){S.cur=null;save()}}return f()}})})();
+
+
+/* ---------- AJUSTES DA REUNIÃO COM OS USUÁRIOS (17/12) ---------- */
+// Esporte e recreio = Motoaquáticas + Esporte e recreio (exceto motoaquáticas)
+var ER='Esporte e recreio (exceto motoaquáticas)',MOTO='Motoaquática',ER_TOT='__ER_TOTAL__';
+function ehER(t){return t===ER||t===MOTO}
+delete TIPOS_CURTO[ER];
+// duração em horas e minutos
+function fmtHM(min){min=Math.round(min||0);var h=Math.floor(min/60),m=min%60;return h?(h+' h'+(m?' '+m+' min':'')):m+' min'}
+function minHH(h){return +h.slice(0,2)*60+ +h.slice(3)}
+function durAcao(a){if(!horaValida(a.saida)||!horaValida(a.chegada))return null;var d=minHH(a.chegada)-minHH(a.saida);if(d<0||(d===0&&a.chegSeg))d+=1440;return d||null}
+var HMASC=' inputmode="numeric" autocomplete="off" maxlength="5" placeholder="hh:mm" data-hora="1" oninput="mascHora(this)"';
+function attrJs(v){return esc(String(v)).replace(/'/g,"\\'")}
+
+/* ---------- resumo da ficha (mesma ordem em todas as telas) ---------- */
+// linhas de abordagem: [rótulo, número, sublinha]
+function abordLinhas(ab){var r=[],er=false;ab=ab||{};
+ TIPOS.forEach(function(t){
+  if(ehER(t)){if(er)return;er=true;var e=+ab[ER]||0,m=+ab[MOTO]||0;if(e+m){r.push(['Esporte e recreio (total)',e+m,0]);r.push([ER,e,1]);r.push(['Motoaquáticas',m,1])}return}
+  if(+ab[t])r.push([tc(t),+ab[t],0])});
+ Object.keys(ab).forEach(function(t){if(TIPOS.indexOf(t)<0&&+ab[t])r.push([tc(t),+ab[t],0])});
+ return r}
+// enquadramentos: [código, ocorrências, transcrições de OUTROS]
+function enqContagem(infr){var c={},o={},ordem={};(DADOS.enq||[]).forEach(function(e,i){ordem[e[0]]=i});
+ infr.forEach(function(x){(x.enq||[]).forEach(function(q){c[q]=(c[q]||0)+1;if(q===OUT&&x.outro&&String(x.outro).trim()){o[q]=o[q]||[];o[q].push(String(x.outro).trim())}})});
+ return Object.keys(c).map(function(q){return [q,c[q],o[q]||[]]}).sort(function(a,b){return b[1]-a[1]||(a[0]===OUT)-(b[0]===OUT)||((ordem[a[0]]==null?999:ordem[a[0]])-(ordem[b[0]]==null?999:ordem[b[0]]))||a[0].localeCompare(b[0])})}
+function medIdx(m){return typeof m==='number'?m:MEDIDAS.indexOf(m)}
+// o = {abord:{tipo:n}, motivo, obs, testes, positivos, infr:[{pap, enq, outro, med}]}
+function resumoHTML(o){var L=function(t,n,sub,forte){return '<div class="rz'+(sub?' sub':'')+'"><span>'+t+'</span><b'+(forte?' class="f"':'')+'>'+n+'</b></div>'},
+ ab=abordLinhas(o.abord),tot=0;Object.keys(o.abord||{}).forEach(function(t){tot+=+o.abord[t]||0});
+ var h='<div class="rzt">Abordagens</div>'+L('Total de abordagens',tot,0,1);
+ if(ab.length)h+=ab.map(function(x){return L(esc(x[0]),x[1],x[2])}).join('');
+ else h+='<div class="rzn">Nenhuma abordagem.'+(o.motivo?' Motivo: '+esc(o.motivo)+(o.obs?' ('+esc(o.obs)+')':''):'')+'</div>';
+ h+='<div class="rzt">Alcoolemia</div>'+L('Testes aplicados',o.testes||0)+L('Positivos',o.positivos||0);
+ var ce=enqContagem(o.infr||[]);
+ h+='<div class="rzt">Infrações</div>'+(ce.length?ce.map(function(x){return L(x[0]===OUT?'Outros'+(x[2].length?': '+x[2].map(esc).join('; '):''):esc(enqCurto(x[0])),x[1]+' ocorrência'+(x[1]>1?'s':''))}).join(''):'<div class="rzn">Nenhuma.</div>');
+ var na=(o.infr||[]).filter(function(x){return x.pap==='Auto de Infração'}).length,nn=(o.infr||[]).filter(function(x){return x.pap==='Notificação'}).length;
+ h+='<div class="rzt">Papeletas</div>'+L('Autos de Infração <span class="rzh">(um por embarcação autuada)</span>',na,0,1)+L('Notificações <span class="rzh">(uma por embarcação notificada)</span>',nn,0,1);
+ var med=MEDIDAS.map(function(m,i){return [m,(o.infr||[]).filter(function(x){return (x.med||[]).map(medIdx).indexOf(i)>=0}).length]}),tm=0;med.forEach(function(m){tm+=m[1]});
+ h+='<div class="rzt">Medidas administrativas</div>'+med.map(function(m){return L(esc(m[0]),m[1])}).join('')+L('Total de medidas aplicadas',tm,0,1);
+ return '<div class="rzw">'+h+'</div>'}
+function resumoDeAcao(a){return {abord:a.abord,motivo:totAb(a)?'':a.motivoZero,obs:a.obsZero,testes:a.testes,positivos:positivos(a),infr:a.infr}}
+function papeletasTxt(na,nn){return na+' auto'+(na!==1?'s':'')+' · '+nn+' notificaç'+(nn!==1?'ões':'ão')}
+function papeletasDe(a){return papeletasTxt(a.infr.filter(function(x){return x.pap==='Auto de Infração'}).length,a.infr.filter(function(x){return x.pap==='Notificação'}).length)}
+(function(){var st=document.createElement('style');st.textContent=
+ '.rzw{display:flex;flex-direction:column}.rzt{font:700 14px "Barlow Condensed",sans-serif;color:#143a6b;text-transform:uppercase;letter-spacing:.4px;margin:12px 0 2px}.rzw .rzt:first-child{margin-top:0}'
+ +'.rz{display:flex;gap:10px;justify-content:space-between;align-items:baseline;padding:5px 0;border-bottom:1px solid #eef1f5;font-size:14.5px}.rz b{font-weight:700;white-space:nowrap}.rz b.f{font-size:16px;color:#0c1a2e}.rz.sub{padding-left:16px;color:#4a5568;font-size:14px}.rzh{font-weight:400;color:#6a7586;font-size:12.5px}.rzn{color:#6a7586;font-size:14px;padding:4px 0}'
+ +'.ctx .hsx{display:flex;flex-direction:column;gap:3px;align-items:flex-end}.ctx .hs.v{color:#12613f;background:#e3f4ea}'
+ +'.hcard{display:flex;flex-direction:column;gap:10px}.hok{display:flex;align-items:center;gap:8px;background:#e3f4ea;color:#12613f;border-radius:12px;padding:9px 12px;font-weight:700;font-size:15px}.hpend{background:#fff6e5;color:#8a5a00;border-radius:12px;padding:8px 12px;font-size:14px;font-weight:600}'
+ +'.cic{background:#f6f8fb;border:1px solid #e1e6ee;border-radius:12px;padding:10px;margin-bottom:8px;display:flex;flex-direction:column;gap:8px}'
+ +'.ov.full{align-items:stretch}.ov.full .sheet{max-height:100vh;height:100%;border-radius:0;padding:0;gap:0;max-width:640px}'
+ +'.enqtop{position:sticky;top:0;background:#eef1f5;padding:14px 14px 8px;z-index:2;display:flex;flex-direction:column;gap:8px;border-bottom:1px solid #dde3eb}'
+ +'.enqlst{padding:6px 14px 10px;display:flex;flex-direction:column}.enqbot{position:sticky;bottom:0;background:#eef1f5;padding:10px 14px calc(12px + env(safe-area-inset-bottom));display:flex;gap:8px;border-top:1px solid #dde3eb}'
+ +'.eqi{display:flex;gap:10px;align-items:flex-start;text-align:left;background:#fff;border:1px solid #e1e6ee;border-radius:12px;padding:10px 12px;margin-bottom:6px;font-size:14.5px;line-height:1.3;width:100%}.eqi .bx{flex:0 0 22px;height:22px;border:2px solid #9aa6b8;border-radius:6px;margin-top:1px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800}'
+ +'.eqi.on{border-color:#143a6b;background:#eef3fb}.eqi.on .bx{background:#143a6b;border-color:#143a6b}.eqi.on .bx:after{content:"✓"}.eqi.lk{opacity:.85}.eqi.lk .bx{background:#6a7586;border-color:#6a7586}.eqi.lk .bx:after{content:"🔒";font-size:11px}'
+ +'.ergrp{border:1px solid #d6dde7;border-radius:14px;padding:4px 10px;margin:6px 0;background:#fafbfd}.ergrp .erh{display:flex;justify-content:space-between;align-items:center;padding:6px 0 2px;font-weight:700;color:#143a6b}.ergrp .cnt:last-child{border-bottom:0}';
+ document.head.appendChild(st)})();
+
+/* ---------- Esporte e recreio nas telas de lançamento ---------- */
+(function(){
+ // Abordagens: os dois tipos juntos, com o total de Esporte e recreio
+ var _ab=TELAS.abord;TELAS.abord=function(){var h=_ab(),a=A();if(!a)return h;
+  var cnt=function(t,i,rot){var n=a.abord[t]||0,mn=a.infr.filter(function(x){return x.tipo===t}).length;return '<div class="cnt"><span class="nm">'+rot+(mn?'<span class="t2" style="display:block;font-weight:500">'+mn+' com infração</span>':'')+'</span><button class="st" onclick="incAb('+i+',-1)">−</button><input class="'+(n?'':'z')+'" type="number" inputmode="numeric" value="'+n+'" onfocus="this.select()" onchange="setAb('+i+',this.value)"><button class="st m" onclick="incAb('+i+',1)">+</button></div>'};
+  var corpo='',er=false;TIPOS.forEach(function(t,i){
+   if(ehER(t)){if(er)return;er=true;var ie=TIPOS.indexOf(ER),im=TIPOS.indexOf(MOTO),te=(a.abord[ER]||0)+(a.abord[MOTO]||0);
+    corpo+='<div class="ergrp"><div class="erh"><span>Esporte e recreio (total)</span><span class="num" style="font-size:24px">'+te+'</span></div>'+(ie>=0?cnt(ER,ie,ER):'')+(im>=0?cnt(MOTO,im,'Motoaquáticas'):'')+'</div>';return}
+   corpo+=cnt(t,i,tc(t))});
+  var i0=h.indexOf('<div class="cnt">'),i1=h.indexOf('<div class="row" style="justify-content:space-between;padding-top:10px"><span class="t1">Total');
+  return i0>0&&i1>i0?h.slice(0,i0)+corpo+h.slice(i1):h};
+ // Cadastrar infração: Esporte e recreio em linha própria, com o nome completo
+ var _cad=TELAS.cadinf;TELAS.cadinf=function(){var h=_cad(),d=S.draft&&S.draft.d;if(!d)return h;
+  var b=function(t,rot){return '<button class="opt'+(d.tipo===t?' on':'')+'" onclick="S.draft.d.tipo=\''+attrJs(t)+'\';save();render()">'+rot+'</button>'};
+  var outros=TIPOS.filter(function(t){return !ehER(t)});
+  var bl='<div id="f-tipo"><span class="lb">Tipo de embarcação</span><div class="g3">'+outros.map(function(t){return b(t,tc(t))}).join('')+'</div>'
+   +'<div class="t2" style="margin:10px 0 6px;font-weight:700">Esporte e recreio</div><div class="g2">'+b(ER,'Esporte e recreio (exceto motoaquáticas)')+b(MOTO,'Motoaquática')+'</div></div>';
+  return h.replace(/<div id="f-tipo">[\s\S]*?<\/div><\/div>(?=<div id="f-)/,bl)};
+})();
+
+/* ---------- horários com CONFIRMAR (Informações gerais) ---------- */
+function infoHorasHTML(a){var d=durAcao(a);
+ var h='<div class="card col hcard" data-grp="hor" data-fn="confHor()"><div class="g2"><div><label>Hora de saída</label><input class="in" id="hsai" type="text"'+HMASC+' data-orig="'+esc(a.saida||'')+'" value="'+esc(a.saida||'')+'"></div>'
+  +'<div><label>Hora de chegada</label><input class="in" id="hche" type="text"'+HMASC+' data-orig="'+esc(a.chegada||'')+'" value="'+esc(a.chegada||'')+'"></div></div>'
+  +'<button class="btn pri" onclick="confHor()">Confirmar horários</button><div id="herr"></div>';
+ if(a.saida&&a.chegada&&d)h+='<div class="hok">✓ Duração da Ação: '+fmtHM(d)+(a.chegSeg?' <span style="font-weight:600">(chegada no dia seguinte)</span>':'')+'</div>';
+ else if(a.saida)h+='<div class="hok">✓ Saída confirmada às '+esc(a.saida)+'</div><div class="hint">Ao retornar, digite a chegada e toque em Confirmar horários.</div>';
+ else h+='<div class="hint">Digite a saída (ex.: 0730) e toque em Confirmar horários. A chegada pode ser lançada depois.</div>';
+ return h+'</div>'}
+function confHor(semRender){var a=A(),s=($('hsai')||{}).value||'',c=($('hche')||{}).value||'',er=$('herr');
+ var falha=function(t){if(er)er.innerHTML='<div class="hora-erro">'+t+'</div>';return false};
+ if(!s)return falha('Digite a hora de saída.');
+ if(!horaValida(s))return falha('Hora de saída inválida: use de 00:00 a 23:59 (ex.: 0730).');
+ if(c&&!horaValida(c))return falha('Hora de chegada inválida: use de 00:00 a 23:59.');
+ if(c&&c===s)return falha('A chegada não pode ser igual à saída.');
+ var grava=function(seg){a.saida=s;a.chegada=c;a.chegSeg=!!(c&&seg);save();if(!semRender){render();toast('Horários confirmados.')}return true};
+ if(c&&c<s){sheet('<h3>A chegada foi no dia seguinte?</h3><div style="font-size:15.5px">A chegada (<b>'+c+'</b>) é anterior à saída (<b>'+s+'</b>). Isso só acontece se a Ação passou da meia-noite (ex.: busca e salvamento noturna).</div><div class="g2"><button class="btn" onclick="SAIR_PEND=null;fecharSheet()">Não, corrigir</button><button class="btn acc" onclick="fecharSheet();HOR_SEG=true;var r=confHorSeg();if(r&&SAIR_PEND)SAIR_PEND()">Sim, passou da meia-noite</button></div>');return null}
+ return grava(false)}
+var HOR_SEG=false;
+function confHorSeg(){var a=A(),s=$('hsai').value,c=$('hche').value;a.saida=s;a.chegada=c;a.chegSeg=true;HOR_SEG=false;save();if(SAIR_PEND)return true;render();toast('Horários confirmados.');return true}
+(function(){
+ var _info=TELAS.info;TELAS.info=function(){var h=_info(),a=A();if(!a)return h;
+  return h.replace(/<div class="card col"><div class="g2"><div><label>Hora de saída<\/label>[\s\S]*?(?=<button class="btn back" onclick="ir\('acao'\)">)/,infoHorasHTML(a))};
+ // cabeçalho: saída e chegada (só as confirmadas), em verde
+ var _ctx=ctxAcao;ctxAcao=function(a){var h=_ctx(a);if(!a)return h;
+  var p=(a.saida?'<span class="hs v">saída '+esc(a.saida)+'</span>':'')+(a.chegada?'<span class="hs v">chegada '+esc(a.chegada)+(a.chegSeg?' (+1)':'')+'</span>':'');
+  return h.replace(/<span class="hs">saída [^<]*<\/span>/,'').replace('<span class="sv">',(p?'<span class="hsx">'+p+'</span>':'')+'<span class="sv">')};
+})();
+
+/* ---------- ciclos do motor e odômetro com CONFIRMAR (Meios) ---------- */
+ciclosHTML=function(m,d){var cs=d.ciclos||[],em=attrJs(m),pm=problemasMotor(A()).filter(function(x){return x.m===m});
+ var h='<div style="margin-top:10px"><span class="lb">Funcionamento do motor</span>';
+ if(!cs.length)h+='<div class="hint" style="margin-bottom:8px">Registre cada partida e cada corte do motor. Pode haver vários ciclos no dia.</div>';
+ cs.forEach(function(c,k){var x=minCiclo(c),g='cic-'+k+'-'+esc(m);
+  h+='<div class="cic" data-grp="'+g+'" data-fn="confCiclo(\''+em+'\','+k+',1)"><div class="row"><b style="flex:1;font-size:14.5px">'+(k+1)+'º ciclo</b>'
+   +(x!==null?'<span class="pill">'+fmtHM(x)+'</span>':c.p?'<span class="pill" style="background:#fff3dc;color:#8a5a00">motor ligado</span>':'<span class="pill" style="background:#eef1f5;color:#6a7586">não confirmado</span>')
+   +'<button class="lnk r" style="font-size:20px;padding:0 4px 0 10px" onclick="remCiclo(\''+em+'\','+k+')" aria-label="Remover ciclo">×</button></div>'
+   +'<div class="g2"><div><label style="font-size:13px">Partida</label><input class="in" id="cp-'+k+'-'+esc(m)+'" type="text"'+HMASC+' data-orig="'+esc(c.p||'')+'" value="'+esc(c.p||'')+'"></div><div><label style="font-size:13px">Corte</label><input class="in" id="cc-'+k+'-'+esc(m)+'" type="text"'+HMASC+' data-orig="'+esc(c.c||'')+'" value="'+esc(c.c||'')+'"></div></div>'
+   +'<button class="btn sm pri" onclick="confCiclo(\''+em+'\','+k+')">Confirmar '+(k+1)+'º ciclo</button><div id="cerr-'+k+'-'+esc(m)+'"></div>'
+   +(c.p&&c.c&&c.c<c.p?'<div class="hint">Corte depois da meia-noite: contado como dia seguinte.</div>':'')
+   +pm.filter(function(p){return p.k===k}).map(function(p){return '<div class="hora-erro">'+esc(p.t)+'</div>'}).join('')+'</div>'});
+ var ult=cs[cs.length-1];
+ if(!cs.length||(ult&&ult.p&&ult.c))h+='<button class="btn sm" style="width:100%" onclick="novoCiclo(\''+em+'\')">+ '+(cs.length?'Novo ciclo (nova partida)':'Registrar partida do motor')+'</button>';
+ if(cs.length)h+='<div class="row" style="justify-content:space-between;margin-top:8px"><span class="t2">Total de motor no dia ('+cs.length+' ciclo'+(cs.length>1?'s':'')+')</span><span class="num" style="font-size:24px">'+fmtHM(totMin(d))+'</span></div>';
+ return h+'</div>'};
+novoCiclo=function(m){var d=mdOf(m),cs=d.ciclos;if(cs.length&&!(cs[cs.length-1].p&&cs[cs.length-1].c)){toast('Confirme antes a partida e o corte do '+cs.length+'º ciclo.');return}cs.push({p:'',c:''});save();render();
+ setTimeout(function(){var e=document.getElementById('cp-'+(cs.length-1)+'-'+esc(m));if(e)e.focus()},60)};
+function confCiclo(m,k,semRender){var d=mdOf(m),c=d.ciclos[k];if(!c)return true;
+ var p=(document.getElementById('cp-'+k+'-'+esc(m))||{}).value||'',co=(document.getElementById('cc-'+k+'-'+esc(m))||{}).value||'',er=document.getElementById('cerr-'+k+'-'+esc(m));
+ var falha=function(t){if(er)er.innerHTML='<div class="hora-erro">'+t+'</div>';return false};
+ if(!p)return falha('Digite a hora da partida.');
+ if(!horaValida(p))return falha('Partida inválida: use de 00:00 a 23:59.');
+ if(co&&!horaValida(co))return falha('Corte inválido: use de 00:00 a 23:59.');
+ if(co&&co===p)return falha('O corte não pode ser igual à partida.');
+ var prev=d.ciclos[k-1];if(prev&&prev.c&&p<prev.c&&!(prev.c<prev.p)&&!(co&&co<p))return falha('A partida é anterior ao corte do '+k+'º ciclo ('+prev.c+'). Confira.');
+ // horários fora do período da Ação (saída/chegada confirmadas)
+ var a=A(),teste={p:p,c:co},orig={p:c.p,c:c.c};c.p=p;c.c=co;var pr=problemasMotor(a).filter(function(x){return x.m===m&&x.k===k&&!/corte (igual à|antes da) partida/.test(x.t)});c.p=orig.p;c.c=orig.c;
+ if(pr.length)return falha(esc(pr[0].t.replace(/^\d+º ciclo de [^:]*: /,''))+(/meia-noite/.test(pr[0].t)?'':' Confira o horário (ou as Informações gerais).'));
+ var grava=function(){c.p=teste.p;c.c=teste.c;save();if(!semRender){render();toast((k+1)+'º ciclo confirmado.')}return true};
+ if(co&&co<p){sheet('<h3>O corte foi depois da meia-noite?</h3><div style="font-size:15.5px">O corte (<b>'+co+'</b>) é anterior à partida (<b>'+p+'</b>). Isso só acontece se o motor ficou ligado depois da meia-noite.</div><div class="g2"><button class="btn" onclick="SAIR_PEND=null;fecharSheet()">Não, corrigir</button><button class="btn acc" onclick="fecharSheet();CIC_OK(\''+attrJs(m)+'\','+k+',\''+teste.p+'\',\''+teste.c+'\')">Sim, passou da meia-noite</button></div>');return null}
+ return grava()}
+function CIC_OK(m,k,p,co){var c=mdOf(m).ciclos[k];c.p=p;c.c=co;save();if(SAIR_PEND){SAIR_PEND();return}render();toast((k+1)+'º ciclo confirmado.')}
+function odoHTML(m,d){var em=attrJs(m),km=kmRod(d),g='odo-'+esc(m);
+ return '<div class="cic" style="margin-top:8px" data-grp="'+g+'" data-fn="confOdo(\''+em+'\',1)"><div class="g2"><div><label style="font-size:13px">Odômetro inicial (km)</label><input class="in" id="ks-'+esc(m)+'" type="number" inputmode="numeric" data-orig="'+esc(d.ks||'')+'" value="'+esc(d.ks||'')+'"></div><div><label style="font-size:13px">Odômetro final (km)</label><input class="in" id="kc-'+esc(m)+'" type="number" inputmode="numeric" data-orig="'+esc(d.kc||'')+'" value="'+esc(d.kc||'')+'"></div></div>'
+  +'<button class="btn sm pri" onclick="confOdo(\''+em+'\')">Confirmar odômetro</button><div id="oerr-'+esc(m)+'"></div>'
+  +(km!==null?'<div class="hok">✓ Percorrido: '+km+' km</div>':d.ks?'<div class="hok">✓ Odômetro inicial confirmado: '+esc(d.ks)+' km</div>':'')+'</div>'}
+function confOdo(m,semRender){var a=A();if(!a.md)a.md={};var d=a.md[m]=a.md[m]||{};
+ var ks=String((document.getElementById('ks-'+esc(m))||{}).value||'').replace(',','.').trim(),kc=String((document.getElementById('kc-'+esc(m))||{}).value||'').replace(',','.').trim(),er=document.getElementById('oerr-'+esc(m));
+ var falha=function(t){if(er)er.innerHTML='<div class="hora-erro">'+t+'</div>';return false};
+ if(!ks)return falha('Digite o odômetro inicial.');
+ if(!(parseFloat(ks)>=0)||(kc&&!(parseFloat(kc)>=0)))return falha('Use só números (km).');
+ if(kc&&parseFloat(kc)<parseFloat(ks))return falha('O odômetro final é menor que o inicial. Confira.');
+ d.ks=ks;d.kc=kc;save();if(!semRender){render();toast(kmRod(d)>1500?kmRod(d)+' km parece alto demais. Confira.':'Odômetro confirmado.')}return true}
+(function(){
+ var _m=TELAS.meios;TELAS.meios=function(){var h=_m(),a=A();if(!a)return h;
+  return h.replace(/<div class="g2" style="margin-top:8px"><div><label>Odômetro na partida \(km\)<\/label><input [^>]*onchange="setMd\('((?:[^'\\]|\\.)*)','ks',this\.value\)"><\/div><div><label>Odômetro na chegada \(km\)<\/label><input [^>]*><\/div><\/div>(?:<div class="t2" style="margin-top:6px">Distância percorrida: <b[^>]*>[^<]*<\/b><\/div>)?/g,function(x,nm){
+   var m=a.meios.filter(function(z){return esc(z)===nm})[0];if(!m)return x;return odoHTML(m,(a.md||{})[m]||{})})};
+ // pendência: ciclo aberto sem partida confirmada
+ var _p=pendencias;pendencias=function(a){var p=_p(a);if(a.tipo==='Sem IN'||!a.meios)return p;
+  var sem=[];a.meios.forEach(function(m){var d=(a.md||{})[m]||{};(d.ciclos||[]).forEach(function(c,k){if(!c.p)sem.push((k+1)+'º ciclo de '+m)})});
+  if(sem.length)p.push({t:'Partida não confirmada: '+sem.join(', '),s:'Ir para Meios',v:'meios'});return p};
+ // ciclo vazio não vai para o motor
+ var _pay=payloadAcao;payloadAcao=function(a){var r=_pay(a);(r.meios||[]).forEach(function(m){if(m.ciclos)m.ciclos=m.ciclos.filter(function(c){return c.p})});return r};
+})();
+
+/* ---------- campos não confirmados: perguntar antes de sair da tela ---------- */
+var SAIR_PEND=null,SAIR_OK=false;
+function gruposSujos(){var r=[];[].forEach.call(document.querySelectorAll('#v [data-grp]'),function(g){var sujo=[].some.call(g.querySelectorAll('input[data-orig]'),function(i){return String(i.value).trim()!==String(i.getAttribute('data-orig')).trim()});if(sujo)r.push(g)});return r}
+(function(){
+ var ULT=null,_r=render;render=function(){
+  if(!SAIR_OK&&ULT&&ULT!==VIEW&&(ULT==='info'||ULT==='meios')&&document.getElementById('v')){var g=gruposSujos();
+   if(g.length){var volta=ULT,alvo=VIEW;VIEW=volta;try{history.pushState({v:volta},'','#'+volta)}catch(x){}
+    var fns=g.map(function(x){return x.getAttribute('data-fn')});
+    // mantém o que foi digitado (a tela não é redesenhada)
+    var sair=function(){SAIR_PEND=null;SAIR_OK=true;fecharSheet();history.back()};
+    window.__sairSemConf=sair;
+    window.__confESair=function(){SAIR_PEND=sair;var ok=true;for(var i=0;i<fns.length;i++){var r=Function('return '+fns[i])();if(r===null){return}if(!r){ok=false}}SAIR_PEND=null;if(ok)sair();else{fecharSheet();toast('Corrija o campo marcado em vermelho.')}};
+    sheet('<h3>'+(volta==='info'?'Horários':'Valores')+' não confirmados</h3><div style="font-size:15.5px">Você digitou '+(volta==='info'?'horários':'horários ou odômetro')+' e não tocou em Confirmar.</div><div class="g2"><button class="btn" onclick="__sairSemConf()">Descartar</button><button class="btn acc" onclick="fecharSheet();__confESair()">Confirmar e sair</button></div>');
+    ULT=volta;return}}
+  SAIR_OK=false;ULT=VIEW;_r()};
+})();
+
+/* ---------- enquadramentos: lista completa em tela cheia ---------- */
+var ART16='RLESTA Art. 16, I',ENQSEL=null,ENQQ='';
+function abrirEnq(){var d=S.draft.d;ENQSEL=d.enq.slice();ENQQ='';
+ $('ov').innerHTML='<div class="ov full"><div class="sheet"><div class="enqtop"><div class="row"><h3 style="flex:1;margin:0">Escolher enquadramentos</h3><span class="pill" id="enqn"></span></div><input class="in" id="enqq" placeholder="Filtrar por artigo ou palavra (ex.: colete, habilitação)" oninput="ENQQ=this.value;enqLista()" autocomplete="off"></div><div class="enqlst" id="enql"></div><div class="enqbot"><button class="btn" style="flex:1" onclick="ENQSEL=null;fecharSheet()">Cancelar</button><button class="btn acc" style="flex:2" onclick="enqConcluir()" id="enqok">Concluir</button></div></div></div>';
+ enqLista()}
+function enqTravado(q){var d=S.draft.d;return (q===ALC&&d.alc)||(q===ART16&&d.naoInsc&&!d.isento16)}
+function enqLista(){var el=$('enql');if(!el)return;var q=norm(ENQQ.trim()),termos=[q].concat(SINONIMOS[q]||[]);
+ Object.keys(SINONIMOS).forEach(function(k){if(q.length>=3&&k.indexOf(q)===0)termos=termos.concat(SINONIMOS[k])});
+ var l=DADOS.enq.filter(function(e){if(!q)return true;var t=norm(e[0]+' '+e[1]+' '+(e[2]||''));return termos.some(function(x){return t.indexOf(norm(x))>=0})});
+ el.innerHTML=l.length?l.map(function(e){var on=ENQSEL.indexOf(e[0])>=0,lk=enqTravado(e[0]);
+  return '<button class="eqi'+(on?' on':'')+(lk?' lk':'')+'" onclick="enqTog(\''+attrJs(e[0])+'\')"><span class="bx"></span><span style="flex:1"><b>'+esc(e[0].replace('RLESTA ',''))+'</b> · '+esc(e[1])+(lk?'<span class="t2" style="display:block;color:#12613f;font-weight:600">Automático: '+(e[0]===ALC?'alcoolemia positiva':'embarcação não inscrita')+'</span>':'')+'</span></button>'}).join('')
+  :'<div class="hint" style="padding:12px 0">Nada encontrado. Use "OUTROS" (no fim da lista, sem filtro) e transcreva o dispositivo.</div>';
+ var n=$('enqn');if(n)n.textContent=ENQSEL.length+' marcado'+(ENQSEL.length!==1?'s':'');var b=$('enqok');if(b)b.textContent='Concluir ('+ENQSEL.length+')'}
+function enqTog(q){if(enqTravado(q)){toast(q===ALC?'Incluído pela alcoolemia positiva. Para tirar, desmarque a alcoolemia.':'Incluído porque a embarcação não é inscrita. Para tirar, toque no Art. 16, I na ficha da infração.');return}
+ var i=ENQSEL.indexOf(q);if(i>=0)ENQSEL.splice(i,1);else ENQSEL.push(q);var y=$('enql')?$('enql').parentNode.scrollTop:0;enqLista();if($('enql'))$('enql').parentNode.scrollTop=y}
+function enqConcluir(){var d=S.draft.d;d.enq=ENQSEL.slice();ENQSEL=null;BUSCA='';save();fecharSheet();render()}
+function aplicar16(d){if(d.naoInsc&&!d.isento16){if(d.enq.indexOf(ART16)<0)d.enq.push(ART16)}}
+(function(){
+ // a tela da infração: sem "mais usados"; botão para a lista completa
+ var _cad=TELAS.cadinf;TELAS.cadinf=function(){var d=S.draft&&S.draft.d;if(d)aplicar16(d);var h=_cad();if(!d)return h;
+  h=h.replace(/<div class="t2">Mais usados<\/div>[\s\S]*?<div id="bres" style="display:flex;flex-direction:column;gap:6px"><\/div>/,
+   '<button class="btn pri" onclick="abrirEnq()">'+(d.enq.length?'Alterar enquadramentos (lista completa)':'Escolher enquadramentos (lista completa)')+'</button>'
+   +(d.naoInsc&&d.isento16?'<div class="hint">Art. 16, I retirado: embarcação dispensada de inscrição. <button class="lnk" style="font-size:14px" onclick="S.draft.d.isento16=false;save();render()">Incluir de novo</button></div>':''));
+  // o Art. 16, I automático: tocar pergunta antes de retirar
+  if(d.naoInsc&&!d.isento16)h=h.replace(/<button class="tag on" onclick="togEnq\('RLESTA Art\. 16, I'\)">([^<]*) <b>×<\/b><\/button>/,'<button class="tag on" onclick="tirar16()">$1 <b>×</b></button>');
+  return h};
+ var _tog=togNaoInsc;togNaoInsc=function(){var d=S.draft.d;var era=d.naoInsc;_tog();if(!era&&d.naoInsc){d.isento16=false;aplicar16(d);save();render();toast('Art. 16, I incluído: embarcação não inscrita.')}
+  else if(era&&!d.naoInsc){if(!d.isento16)d.enq=d.enq.filter(function(e){return e!==ART16});d.isento16=false;save();render()}};
+})();
+function tirar16(){sheet('<h3>Embarcação dispensada de inscrição?</h3><div style="font-size:15.5px">O <b>Art. 16, I</b> (deixar de inscrever a embarcação) entra sozinho quando a embarcação não é inscrita. Retire só se esta embarcação for <b>dispensada de inscrição</b>.</div><div class="g2"><button class="btn" onclick="fecharSheet()">Manter</button><button class="btn red" onclick="var d=S.draft.d;d.isento16=true;d.enq=d.enq.filter(function(e){return e!==ART16});save();fecharSheet();render()">Retirar</button></div>')}
+
+/* ---------- uma papeleta de cada tipo por embarcação na Ação ---------- */
+(function(){var _sal=salvarInf;salvarInf=function(){var a=A(),d=S.draft&&S.draft.d;
+ if(d&&!d.naoInsc&&chaveInsc(d.insc)&&d.pap&&d.tipo&&d.loc&&d.enq.length&&!(d.enq.indexOf(OUT)>=0&&!String(d.outro||'').trim())){
+  var ja=mesmaInsc(a,d).filter(function(o){return o.x.pap===d.pap&&o.x.tipo===d.tipo})[0];
+  if(ja){var nome=d.pap==='Auto de Infração'?'Auto de Infração':'Notificação',fem=d.pap!=='Auto de Infração';
+   sheet('<h3>'+(fem?'Esta embarcação já tem Notificação':'Esta embarcação já tem Auto de Infração')+'</h3><div style="font-size:15.5px">A inscrição <b>'+esc(String(d.insc).trim().toUpperCase())+'</b> já tem '+(fem?'uma ':'um ')+nome+' nesta Ação (nº '+(ja.i+1)+'). Cada embarcação recebe '+(fem?'uma só Notificação':'um só Auto de Infração')+': os enquadramentos e as medidas desta tela vão para '+(fem?'a':'o')+' que já existe.</div><div class="g2"><button class="btn" onclick="fecharSheet()">Voltar e corrigir</button><button class="btn acc" onclick="juntarPapeleta('+ja.i+')">Juntar '+(fem?'à Notificação':'ao Auto')+' nº '+(ja.i+1)+'</button></div>');return}}
+ return _sal()}})();
+function juntarPapeleta(i){var a=A(),d=S.draft.d,x=a.infr[i];
+ var enq=x.enq.slice();d.enq.forEach(function(q){if(enq.indexOf(q)<0)enq.push(q)});
+ var med=x.med.slice();d.med.forEach(function(m){if(med.indexOf(m)<0)med.push(m)});
+ if(med.indexOf(1)>=0&&med.indexOf(2)>=0){fecharSheet();sheet('<h3>Medidas incompatíveis</h3><div style="font-size:15.5px">Juntas, as duas papeletas teriam <b>b) apreensão</b> e <b>c) retirada do tráfego</b>, que não podem ser aplicadas juntas. Ajuste as medidas antes de juntar.</div><button class="btn pri" onclick="fecharSheet()">Entendi</button>');return}
+ x.enq=enq;x.med=med.sort();x.alc=!!(x.alc||d.alc);
+ if(d.enq.indexOf(OUT)>=0&&String(d.outro||'').trim())x.outro=[String(x.outro||'').trim(),String(d.outro).trim()].filter(String).join('; ');
+ var ed=S.draft.idx;if(ed>=0&&ed!==i)a.infr.splice(ed,1);
+ S.draft=null;BUSCA='';save();fecharSheet();history.back();setTimeout(function(){toast('Enquadramentos juntados à papeleta existente.')},50)}
+
+/* ---------- resumo aprimorado ---------- */
+(function(){
+ // tela Resumo da Ação
+ var _res=TELAS.resumo;TELAS.resumo=function(){var h=_res(),a=A();if(!a)return h;
+  return h.replace(/<div class="lbl">MEDIDAS ADMINISTRATIVAS \(LESTA\)<\/div><div class="card">[\s\S]*?<\/div><\/div>/,'<div class="lbl">RESUMO DA FICHA</div><div class="card">'+resumoHTML(resumoDeAcao(a))+'</div>')};
+ // ficha completa (Confirmar envio e correção)
+ var _f=fichaHTML;fichaHTML=function(a){var h=_f(a),d=durAcao(a);
+  h=h.replace(/<h4>Abordagens \([\s\S]*?(?=<h4>Infrações \()/,'').replace(/<h4>Infrações \((\d+)\)<\/h4>/,'<h4>Papeletas ($1)</h4>');
+  if(d)h=h.replace(/(<span>Saída \/ chegada<\/span>[^<]*)/,'$1 · duração '+fmtHM(d));
+  return h.replace('<div style="text-align:center;color:#8a95a6;margin-top:10px">— fim da ficha —</div>','<h4>Resumo</h4>'+resumoHTML(resumoDeAcao(a))+'<div style="text-align:center;color:#8a95a6;margin-top:10px">— fim da ficha —</div>')};
+ var _ce=confirmarEnvio;confirmarEnvio=function(){_ce();var a=A(),o=$('ov');if(!a||!o)return;
+  o.innerHTML=o.innerHTML.replace(/ · \d+ infraç(?:ões|ão) · /,' · '+papeletasDe(a)+' · ')};
+})();
 
 
 // Link para os manuais (pasta manual/ do mesmo repositório), no pé das telas principais.
