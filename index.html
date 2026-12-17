@@ -954,6 +954,22 @@ function ncUsarCad(m){var a=A();if(a.equipe.indexOf(m)<0)a.equipe.push(m);save()
  var _pay=payloadAcao;payloadAcao=function(a){var r=_pay(a);if(a.nips)r.equipe.forEach(function(x){if(!x.nip&&a.nips[x.nome])x.nip=a.nips[x.nome]});return r};
  var _info=TELAS.info;TELAS.info=function(){var a=A(),h=_info();if(a&&a.naoCad)Object.keys(a.naoCad).forEach(function(n){h=h.split('<b>'+esc(n)+'</b>').join('<b>'+esc(n)+'</b><span class="t2" style="display:block">não cadastrado'+(a.nips&&a.nips[n]?' · NIP '+esc(a.nips[n]):'')+'</span>')});return h};
 })();
+/* ---------- o responsável pode se retirar da equipe (entra por padrão, mas pode não estar na Ação) ---------- */
+function eqLista(){return VIEW==='semin'&&S.semin?S.semin.equipe:(A()?A().equipe:[])}
+function remEu(){var r=RESPA();sheet('<h3>Retirar você da equipe?</h3><div style="font-size:15.5px"><b>'+esc(r)+'</b> continua como <b>responsável pelo envio</b> da ficha, mas não conta como presente nesta Ação (dias de missão, presença no PIN, homem-hora).</div><div class="hint">Use quando quem preenche a ficha não participou da Ação.</div><div class="g2"><button class="btn" onclick="fecharSheet()">Manter na equipe</button><button class="btn red" onclick="var l=eqLista(),i=l.indexOf(RESPA());if(i>=0)l.splice(i,1);save();fecharSheet();render()">Retirar</button></div>')}
+function incluirEu(){var l=eqLista(),r=RESPA();if(l.indexOf(r)<0)l.unshift(r);save();render()}
+function reEsc(t){return t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}
+(function(){
+ var ajusta=function(h,lista,anc){var r=RESPA(),er=esc(r);
+  // botão × também na linha do responsável
+  h=h.replace(new RegExp('(<b>'+reEsc(er)+'</b><span class="t2" style="display:block">[^<]*</span></span>)(</div>)'),'$1<button class="lnk r" style="font-size:20px;padding:6px 10px" onclick="remEu()" aria-label="Retirar-me da equipe">×</button>$2');
+  if(lista&&lista.indexOf(r)<0){var i=h.indexOf(anc);if(i>=0)h=h.slice(0,i)+'<div class="hint" style="margin-top:6px;color:#8a5a00">'+er+' (responsável pelo envio) não está na equipe desta Ação. <button class="lnk" style="font-size:14px" onclick="incluirEu()">Incluir de novo</button></div>'+h.slice(i)}
+  return h};
+ var _i=TELAS.info;TELAS.info=function(){var a=A(),h=_i();return a?ajusta(h,a.equipe,'<button class="btn" style="margin-top:8px" onclick="EQSEL=[];'):h};
+ var _s=TELAS.semin;TELAS.semin=function(){var h=_s();return S.semin?ajusta(h,S.semin.equipe,'<button class="btn" style="margin-top:8px" onclick="eqSemIN()">'):h};
+ var _p=pendencias;pendencias=function(a){var p=_p(a);if(a&&!a.equipe.length)p.unshift({t:'Inclua ao menos um militar na equipe',s:'Ir para Informações gerais',v:'info'});return p};
+ var _t=tentarSemIN;tentarSemIN=function(){if(S.semin&&!S.semin.equipe.length){sheet('<h3>Antes de enviar, falta:</h3><button class="pend" onclick="fecharSheet()"><span style="flex:1"><span class="t1" style="display:block;color:#8a2a0b">Ao menos um militar na equipe</span></span></button><button class="btn" onclick="fecharSheet()">Fechar</button>');return}return _t()};
+})();
 
 
 /* ---------- ESTATÍSTICAS (painel) ---------- */
@@ -1244,17 +1260,18 @@ function refazerRecusada(cod){toast('Buscando a ficha recusada…');
    infr:f.infr.map(function(x){return {pap:x.pap,tipo:x.tipo,loc:limpaNome(x.loc),enq:x.enq,outro:x.outro||'',alc:!!x.alc,med:x.med.map(function(t){return MEDIDAS.indexOf(t)}).filter(function(i){return i>=0}),insc:x.insc||'',naoInsc:!!x.naoInsc,desc:x.desc||''}}),
    motivoZero:f.abordagens?'':f.motivo,obsZero:f.abordagens?'':(f.obs||'')};
   if(a.equipe.indexOf(EU)<0)a.equipe.unshift(EU);
-  S.acoes.push(a);S.cur=a.id;save();ir('acao');
+  S.acoes.push(a);S.cur=a.id;S.refeitas=S.refeitas||{};S.refeitas[f.codigo]=a.id;save();ir('acao');
   setTimeout(function(){sheet('<h3>Refazer a ficha '+esc(f.codigo)+'</h3><div class="card"><div class="t2">Motivo da recusa</div><div class="t1" style="color:#b42318">'+esc(a.motivoRecusa||'—')+'</div></div><div style="font-size:15.5px">A ficha foi copiada para este aparelho com todos os dados. Corrija o que o conferente apontou e envie: ela entra como <b>ficha nova</b>, e a recusada continua no registro.</div><button class="btn pri" onclick="fecharSheet()">Começar a corrigir</button>')},120)
  }).catch(function(e){sheet('<h3>Não foi possível buscar a ficha</h3><div style="font-size:15.5px">'+esc(msgErro(e))+'</div><button class="btn pri" onclick="fecharSheet()">Fechar</button>')})}
 (function(){
- // botão nos envios recusados
- var _m=TELAS.main;TELAS.main=function(){var h=_m();if(!(SESS&&SESS.usuario&&SESS.usuario.lanca))return h;
-  S.envios.slice(0,6).forEach(function(e){if(e.situacao!=='Recusada'||e.tipo==='Sem IN')return;var ja=S.acoes.some(function(a){return a.refazDe===e.codigo});
-   var alvo='<div class="t2" style="color:#b42318">Motivo: '+esc(e.motivoRecusa)+'</div>';var i=h.indexOf(esc(e.codigo)+'</div>');if(i<0)return;var j=h.indexOf(alvo,i);if(j<0)return;
-   var bt='<button class="lnk" style="font-size:14.5px;margin-top:4px;display:block" onclick="'+(ja?'abrirAcao(\''+S.acoes.filter(function(a){return a.refazDe===e.codigo})[0].id+'\')':'refazerRecusada(\''+esc(e.codigo)+'\')')+'">'+(ja?'Continuar a ficha refeita ›':'Refazer a partir desta ficha ›')+'</button>';
-   h=h.slice(0,j+alvo.length)+bt+h.slice(j+alvo.length)});
-  return h.replace('Ficha recusada? O Chefe do Departamento de Segurança do Tráfego Aquaviário verifica e corrige. Se pedirem, refaça o lançamento.','Ficha recusada? Toque em "Refazer a partir desta ficha": os dados voltam para o aparelho, você corrige e envia de novo.')};
+ // bloco "Fichas recusadas" no alto dos envios (todas as recusadas recentes ainda não refeitas)
+ var _m=TELAS.main;TELAS.main=function(){var h=_m();if(!(SESS&&SESS.usuario&&SESS.usuario.lanca))return h;S.refeitas=S.refeitas||{};
+  var rec=S.envios.filter(function(e){if(e.situacao!=='Recusada'||e.tipo==='Sem IN')return false;var id=S.refeitas[e.codigo];return !id||S.acoes.some(function(a){return a.id===id})});
+  if(rec.length){var bl='<div class="lbl" style="color:#b42318">FICHAS RECUSADAS · '+rec.length+'</div><div class="card" style="border-color:#f0c4bf">'+rec.map(function(e){var id=S.refeitas[e.codigo];
+    return '<div class="it"><div class="tx"><div class="t1">'+esc(e.codigo)+'</div><div class="t2">'+brc(e.data)+' · '+esc(e.pin)+'</div><div class="t2" style="color:#b42318">Motivo: '+esc(e.motivoRecusa)+'</div>'
+     +'<button class="btn sm" style="margin-top:8px" onclick="'+(id?'abrirAcao(\''+id+'\')':'refazerRecusada(\''+esc(e.codigo)+'\')')+'">'+(id?'CONTINUAR A FICHA REFEITA':'REFAZER A PARTIR DESTA FICHA')+'</button></div></div>'}).join('')+'</div>';
+   var k=h.indexOf('<div class="lbl">MEUS ÚLTIMOS ENVIOS</div>');h=k<0?h:h.slice(0,k)+bl+h.slice(k)}
+  return h.replace('Ficha recusada? O Chefe do Departamento de Segurança do Tráfego Aquaviário verifica e corrige. Se pedirem, refaça o lançamento.','Ficha recusada? Use "Refazer a partir desta ficha" (no quadro de fichas recusadas): os dados voltam para o aparelho, você corrige e envia de novo.')};
  // data fixa na ficha refeita; aviso quando a data da Ação ficou para trás
  var _info=TELAS.info;TELAS.info=function(){var h=_info(),a=A();if(!a)return h;
   if(a.refazDe)return h.replace(/<select class="in" onchange="setA\('data',this.value\)">[\s\S]*?<\/select><div class="hint"[^>]*>[^<]*<\/div>/,'<div class="in" style="display:flex;align-items:center;background:#f3f5f9">'+br(a.data)+'</div><div class="hint" style="margin-top:4px">Data da ficha recusada '+esc(a.refazDe)+' (não muda).</div>');
