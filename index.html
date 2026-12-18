@@ -158,8 +158,8 @@ var SESS=null;try{SESS=JSON.parse(localStorage.getItem(SK))}catch(e){}
 var ARMAZ=(function(){try{var k='__teste__';localStorage.setItem(k,'1');localStorage.removeItem(k);return true}catch(e){return false}})();
 var EMBUTIDO=/FBAN|FBAV|Instagram|WhatsApp|Line\/|; wv\)|GSA\//i.test(navigator.userAgent||'');
 var DADOS={pins:[],locs:{},meios:[],comb:['Gasolina','ODR'],enq:[]};
-var TIPOS=['Pesca','Transporte de passageiros','Transporte de passageiros e pesca','Esporte e recreio (exceto motoaquáticas)','Motoaquática','Balsa','Rebocador','Draga','Outra'];
-var TIPOS_CURTO={'Transporte de passageiros':'Passageiros','Transporte de passageiros e pesca':'Passageiros e pesca','Esporte e recreio (exceto motoaquáticas)':'Esporte e recreio'};
+var TIPOS=['Pesca','Transporte de passageiros','Transporte de passageiros e carga','Esporte e recreio (exceto motoaquáticas)','Motoaquática','Balsa','Rebocador','Draga','Outra'];
+var TIPOS_CURTO={'Transporte de passageiros':'Passageiros','Transporte de passageiros e carga':'Passageiros e carga','Esporte e recreio (exceto motoaquáticas)':'Esporte e recreio'};
 function tc(t){return TIPOS_CURTO[t]||t}
 var MEDIDAS=['a) Apreensão do certificado de habilitação','b) Apreensão de embarcação','c) Retirada do tráfego ou impedimento de saída de embarcação','d) Embargo de construção, reparo ou alteração das características de embarcação','e) Embargo de obra','f) Embargo de atividade de mineração e de benfeitorias realizadas'];
 var MOT_SEMIN=['Deslocamento para o PIN','Regresso para a CPBA','Condições meteoceanográficas','Meio indisponível','Fainas diversas'];
@@ -651,13 +651,13 @@ TELAS.conffic=function(){var f=CONF.ficha;
  if(f.tipo==='Sem IN'){
   h+='<div class="card">'+kv([['Data',br(f.data)],['PIN',esc(f.pin)],['Motivo',esc(f.motivo)],['Observação',esc(f.obs||'—')],['Equipe ('+f.equipe.length+')',f.equipe.map(esc).join('<br>')]])+'</div>';
  } else {
-  h+='<div class="lbl">INFORMAÇÕES GERAIS</div><div class="card">'+kv([['Data',br(f.data)],['PIN',esc(f.pin)],['Localidades',esc(f.localidades)],['Saída / chegada',esc(f.saida)+' / '+esc(f.chegada)+(f.chegSeg?' (dia seguinte)':'')+' · duração '+(durAcao(f)?fmtHM(durAcao(f)):dec1(f.horasAcao)+' h')],['Equipe ('+f.equipe.length+')',f.equipe.map(esc).join('<br>')]].concat(f.obsGeral?[['Observações',esc(f.obsGeral).replace(/\n/g,'<br>')]]:[]))+'</div>';
+  h+='<div class="lbl">INFORMAÇÕES GERAIS</div><div class="card">'+kv([['Data',br(f.data)],['PIN',esc(f.pin)],['Localidades',esc(f.localidades)],['Saída / chegada',esc(f.saida)+' / '+esc(f.chegada)+(f.chegSeg?' (dia seguinte)':'')+' · duração '+(durAcao(f)?fmtHM(durAcao(f)):dec1(f.horasAcao)+' h')],['Equipe ('+f.equipe.length+')',f.equipe.map(esc).join('<br>')]])+'</div>';
   h+='<div class="lbl">MEIOS</div><div class="card">'+f.meios.map(function(m){return '<div class="it"><div class="tx"><div class="t1">'+esc(m.nome)+'</div><div class="t2">'+(m.categoria==='Viatura'?'odômetro '+esc(m.ks)+' → '+esc(m.kc)+' = <b>'+dec1(m.km)+' km</b>':'<b>'+fmtHM(m.ciclos&&m.ciclos.length?m.ciclos.reduce(function(t,c){return t+(minCiclo(c)||0)},0):Math.round(m.horas*60))+'</b> de funcionamento do motor ('+m.ciclos.length+' ciclo'+(m.ciclos.length>1?'s':'')+': '+m.ciclos.map(function(c){return c.p+'–'+c.c}).join(', ')+')')+'</div></div></div>'}).join('')
    +(f.abast.length?'<div class="t2" style="margin-top:8px">Abastecimentos: '+f.abast.length+' registro'+(f.abast.length>1?'s':'')+' · total '+dec1(f.litros)+' L ('+f.abast.map(function(a){return a.hora+' '+esc(a.meio)+' '+dec1(a.litros)+' L '+esc(a.comb)}).join('; ')+')</div>':'<div class="t2" style="margin-top:8px">Sem abastecimento.</div>')+'</div>';
   var abm={};f.abord.forEach(function(a){abm[a.tipo]=a.n});
   h+='<div class="lbl">ABORDAGENS ('+f.abordagens+')</div><div class="card">'+(f.abord.length?kv(abordLinhas(abm).map(function(a){return [(a[2]?'<span style="padding-left:12px">':'')+esc(a[0])+(a[2]?'</span>':''),a[2]?a[1]:'<b>'+a[1]+'</b>']})):'<div class="t2">Nenhuma. Motivo: '+esc(f.motivo)+(f.obs?' ('+esc(f.obs)+')':'')+'</div>')+'<div class="t2" style="margin-top:6px">Testes de alcoolemia: '+f.testes+' · positivos: '+f.positivos+'</div></div>';
   h+='<div class="lbl">PAPELETAS ('+f.infr.length+')</div>'+(f.infr.length?f.infr.map(function(x,i){return '<div class="card"><div class="row" style="flex-wrap:wrap;margin-bottom:6px"><span class="nn" style="width:24px;height:24px;border-radius:50%;background:#143a6b;color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center">'+(i+1)+'</span><b>'+esc(x.pap)+'</b>'+(x.alc?'<span class="pill rec">Alcoolemia positiva</span>':'')+'<span class="t2" style="margin-left:auto">'+esc(x.loc)+'</span></div>'
-   +kv([['Embarcação','<b>'+esc(tc(x.tipo))+'</b><br>'+identEmb(x)+(x.confDup?'<br><span class="t2">repetição de medida confirmada pelo inspetor</span>':'')],['Enquadramento'+(x.enq.length>1?'s':''),x.enq.map(function(q){return q===OUT?'Outros: '+esc(x.outro):esc(enqCurto(q))}).join('<br>')],['Medidas',x.med.length?x.med.map(esc).join('<br>'):'<span class="t2">nenhuma</span>']])+'</div>'}).join(''):'<div class="hint" style="margin:0 4px">Nenhuma infração registrada.</div>');
+   +kv([['Embarcação','<b>'+esc(tc(x.tipo))+'</b><br>'+identEmb(x)+(x.confDup?'<br><span class="t2">repetição de medida confirmada pelo inspetor</span>':'')],['Enquadramento'+(x.enq.length>1?'s':''),x.enq.map(function(q){return q===OUT?'Outros: '+esc(x.outro):esc(enqCurto(q))}).join('<br>')],['Medidas',x.med.length?x.med.map(esc).join('<br>'):'<span class="t2">nenhuma</span>']].concat(x.obs?[['Observação',esc(x.obs).replace(/\n/g,'<br>')]]:[]))+'</div>'}).join(''):'<div class="hint" style="margin:0 4px">Nenhuma infração registrada.</div>');
   h+='<div class="lbl">RESUMO DA FICHA</div><div class="card">'+resumoHTML({abord:abm,motivo:f.abordagens?'':f.motivo,obs:f.obs,testes:f.testes,positivos:f.positivos,infr:f.infr})+'</div>';
  }
  if(f.situacao==='Aguardando')h+='<div class="g2" style="position:sticky;bottom:0;background:rgba(242,244,248,.96);padding:10px 0"><button class="btn" style="color:#b3261e;border-color:#f0c4bf" onclick="recusarConf(\''+f.codigo+'\')">Recusar</button><button class="btn pri" onclick="aprovarConf(\''+f.codigo+'\')">Aprovar</button></div>';
@@ -728,8 +728,8 @@ function iniciarCorrecao(){var f=COR.ficha;
   locs:String(f.localidades||'').split(';').map(function(x){return limpaNome(x)}).filter(String),equipe:f.equipe.map(limpaNome),ext:(f.equipeExt||[]).reduce(function(o,n){o[limpaNome(n)]=1;return o},{}),
   saida:f.saida,chegada:f.chegada,chegSeg:!!f.chegSeg,meios:f.meios.map(function(m){return limpaNome(m.nome)}),md:md,
   abast:f.abast.map(function(x){return {id:uid(),meio:limpaNome(x.meio),comb:x.comb,litros:x.litros,hora:x.hora}}),abord:ab,testes:f.testes,
-  infr:f.infr.map(function(x){return {pap:x.pap,tipo:x.tipo,loc:limpaNome(x.loc),enq:x.enq,outro:x.outro||'',alc:!!x.alc,med:x.med.map(function(t){return MEDIDAS.indexOf(t)}).filter(function(i){return i>=0}),insc:x.insc||'',naoInsc:!!x.naoInsc,desc:x.desc||'',confDup:!!x.confDup,legado:!x.insc&&!x.naoInsc}}),
-  motivoZero:f.abordagens?'':f.motivo,obsZero:f.abordagens?'':(f.obs||''),obsGeral:f.obsGeral||''};
+  infr:f.infr.map(function(x){return {pap:x.pap,tipo:x.tipo,loc:limpaNome(x.loc),enq:x.enq,outro:x.outro||'',alc:!!x.alc,med:x.med.map(function(t){return MEDIDAS.indexOf(t)}).filter(function(i){return i>=0}),insc:x.insc||'',naoInsc:!!x.naoInsc,desc:x.desc||'',obs:x.obs||'',confDup:!!x.confDup,legado:!x.insc&&!x.naoInsc}}),
+  motivoZero:f.abordagens?'':f.motivo,obsZero:f.abordagens?'':(f.obs||'')};
  S.acoes.push(a);S.cur=a.id;save();ir('acao');toast('Corrija o que for preciso e salve no Resumo.')}
 function desistirCorrecao(id){sheet('<h3>Desistir da correção?</h3><div style="font-size:15.5px">O que foi alterado neste aparelho é descartado. A ficha no sistema continua como estava.</div><div class="g2"><button class="btn" onclick="fecharSheet()">Continuar corrigindo</button><button class="btn red" onclick="S.acoes=S.acoes.filter(function(x){return x.id!==\''+id+'\'});S.cur=null;save();fecharSheet();ir(\'cor\')">Desistir</button></div>')}
 function tentarCorrecao(){var a=A(),p=pendencias(a);if(p.length){tentarEnvio();return}
@@ -1460,8 +1460,8 @@ function refazerRecusada(cod){toast('Buscando a ficha recusada…');
    locs:String(f.localidades||'').split(';').map(function(x){return limpaNome(x)}).filter(String),equipe:f.equipe.map(limpaNome),ext:(f.equipeExt||[]).reduce(function(o,n){o[limpaNome(n)]=1;return o},{}),nips:nips,
    saida:f.saida,chegada:f.chegada,chegSeg:!!f.chegSeg,meios:f.meios.map(function(m){return limpaNome(m.nome)}),md:md,
    abast:f.abast.map(function(x){return {id:uid(),meio:limpaNome(x.meio),comb:x.comb,litros:x.litros,hora:x.hora}}),abord:ab,testes:f.testes,
-   infr:f.infr.map(function(x){return {pap:x.pap,tipo:x.tipo,loc:limpaNome(x.loc),enq:x.enq,outro:x.outro||'',alc:!!x.alc,med:x.med.map(function(t){return MEDIDAS.indexOf(t)}).filter(function(i){return i>=0}),insc:x.insc||'',naoInsc:!!x.naoInsc,desc:x.desc||''}}),
-   motivoZero:f.abordagens?'':f.motivo,obsZero:f.abordagens?'':(f.obs||''),obsGeral:f.obsGeral||''};
+   infr:f.infr.map(function(x){return {pap:x.pap,tipo:x.tipo,loc:limpaNome(x.loc),enq:x.enq,outro:x.outro||'',alc:!!x.alc,med:x.med.map(function(t){return MEDIDAS.indexOf(t)}).filter(function(i){return i>=0}),insc:x.insc||'',naoInsc:!!x.naoInsc,desc:x.desc||'',obs:x.obs||''}}),
+   motivoZero:f.abordagens?'':f.motivo,obsZero:f.abordagens?'':(f.obs||'')};
   if(a.equipe.indexOf(EU)<0)a.equipe.unshift(EU);
   S.acoes.push(a);S.cur=a.id;S.refeitas=S.refeitas||{};S.refeitas[f.codigo]=a.id;save();ir('acao');
   setTimeout(function(){sheet('<h3>Refazer a ficha '+esc(f.codigo)+'</h3><div class="card"><div class="t2">Motivo da recusa</div><div class="t1" style="color:#b42318">'+esc(a.motivoRecusa||'—')+'</div></div><div style="font-size:15.5px">A ficha foi copiada para este aparelho com todos os dados. Corrija o que o conferente apontou e envie: ela entra como <b>ficha nova</b>, e a recusada continua no registro.</div><button class="btn pri" onclick="fecharSheet()">Começar a corrigir</button>')},120)
@@ -1795,14 +1795,44 @@ function incluirLocInf(){var v=limpaNome(($('inovi')||{}).value||'');if(!v){toas
   return _rem(i)};
 })();
 
-/* ---------- Observações (facultativo) da Ação ---------- */
+
+/* ---------- Observação de cada embarcação autuada (facultativo) ---------- */
 (function(){
- var _info=TELAS.info;TELAS.info=function(){var h=_info(),a=A();if(!a)return h;
-  var c='<div class="card col"><label>Observações (facultativo)</label><textarea class="in" id="obsg" maxlength="1000" rows="3" placeholder="Ex.: foi apresentado condutor habilitado para retirar a embarcação" oninput="A().obsGeral=this.value;save();var n=$(\'obsgn\');if(n)n.textContent=this.value.length+\' / 1000\'">'+esc(a.obsGeral||'')+'</textarea><div class="t2" id="obsgn" style="text-align:right;font-size:12px">'+String(a.obsGeral||'').length+' / 1000</div></div>';
-  var k=h.lastIndexOf('<button class="btn back" onclick="ir(\'acao\')">');return k<0?h:h.slice(0,k)+c+h.slice(k)};
- var _pay=payloadAcao;payloadAcao=function(a){var r=_pay(a);r.obsGeral=String(a.obsGeral||'').trim().slice(0,1000);return r};
- var _f=fichaHTML;fichaHTML=function(a){var h=_f(a);if(!String(a.obsGeral||'').trim())return h;
-  return h.replace(/<\/div>(<h4>Equipe)/,'<span>Observações</span>'+esc(String(a.obsGeral).trim()).replace(/\n/g,'<br>')+'</div>$1')};
+ var _cad=TELAS.cadinf;TELAS.cadinf=function(){var h=_cad(),d=S.draft&&S.draft.d;if(!d)return h;if(d.obs==null)d.obs='';
+  var c='<div class="card col" id="f-obs"><label>Observação sobre esta embarcação (facultativo)</label><textarea class="in" id="obsinf" maxlength="500" rows="3" placeholder="Ex.: foi apresentado condutor habilitado para retirar a embarcação" oninput="S.draft.d.obs=this.value;save();var n=$(\'obsinfn\');if(n)n.textContent=this.value.length+\' / 500\'">'+esc(d.obs)+'</textarea><div class="t2" id="obsinfn" style="text-align:right;font-size:12px">'+d.obs.length+' / 500</div></div>';
+  return h.replace('<div id="ierr"></div>',c+'<div id="ierr"></div>')};
+ var _pay=payloadAcao;payloadAcao=function(a){var r=_pay(a);(r.infr||[]).forEach(function(x,i){var o=a.infr[i];x.obs=o?String(o.obs||'').trim().slice(0,500):''});return r};
+ var _f=fichaHTML;fichaHTML=function(a){var h=_f(a),k=0;
+  return h.replace(/<div style="padding:6px 0;border-bottom:1px solid #eef1f5">([\s\S]*?)(?=<div style="padding:6px 0;border-bottom:1px solid #eef1f5">|<h4>Resumo<\/h4>|<div style="text-align:center;color:#8a95a6)/g,function(m){var x=a.infr[k++];
+   if(!x||!String(x.obs||'').trim())return m;return m.replace(/<\/div>$/,'<div class="t2"><b>Observação:</b> '+esc(String(x.obs).trim())+'</div></div>')})};
+ // lista das infrações da Ação: mostra a observação
+ var _j=juntarPapeleta;juntarPapeleta=function(i){var a=A(),d=S.draft.d,x=a.infr[i];if(d&&x&&String(d.obs||'').trim())x.obs=[String(x.obs||'').trim(),String(d.obs).trim()].filter(String).join('; ');return _j(i)};
+})();
+
+/* ---------- abordagem antes da infração, e só de tipo abordado ---------- */
+function infSemAbord(a){return !totAb(a)}
+(function(){
+ var _n=novaInf;novaInf=function(){var a=A();
+  if(infSemAbord(a)){sheet('<h3>Cadastre antes as abordagens</h3><div style="font-size:15.5px">Toda embarcação autuada foi abordada. Lance primeiro, em <b>ABORDAGENS</b>, as embarcações abordadas por tipo; depois cadastre a infração.</div><div class="g2"><button class="btn" onclick="fecharSheet()">Fechar</button><button class="btn pri" onclick="fecharSheet();ir(\'abord\')">Ir para Abordagens</button></div>');return}
+  return _n()};
+ // tipos sem abordagem ficam indisponíveis no cadastro da infração
+ var _cad=TELAS.cadinf;TELAS.cadinf=function(){var h=_cad(),a=A(),d=S.draft&&S.draft.d;if(!a||!d)return h;
+  TIPOS.forEach(function(t){if(a.abord[t]>0||d.tipo===t)return;
+   var re=new RegExp('<button class="opt"( onclick="S\\.draft\\.d\\.tipo=\''+attrJs(t).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\';save\\(\\);render\\(\\)")>','g');
+   h=h.replace(re,'<button class="opt" style="opacity:.45" onclick="toast(\'Não há abordagem de '+attrJs(tc(t))+' nesta Ação. Lance antes em ABORDAGENS.\')" aria-disabled="true">')});
+  if(d.tipo&&!(a.abord[d.tipo]>0))h=h.replace('<div id="ierr"></div>','<div class="hora-erro" style="margin:0 4px">Não há abordagem de '+esc(tc(d.tipo))+' nesta Ação. Lance antes em ABORDAGENS ou escolha outro tipo.</div><div id="ierr"></div>');
+  return h.replace('<span class="lb">Tipo de embarcação</span>','<span class="lb">Tipo de embarcação</span><div class="hint" style="margin:-2px 0 6px">Só os tipos com abordagem nesta Ação.</div>')};
+ // ao salvar: nada de "somar e salvar"; abordagem tem de estar lançada antes
+ var _sal=salvarInf;salvarInf=function(){var a=A(),d=S.draft&&S.draft.d;
+  if(d&&d.tipo&&!(a.abord[d.tipo]>0)){sheet('<h3>Tipo de embarcação não abordado</h3><div style="font-size:15.5px">Não há abordagem de <b>'+esc(tc(d.tipo))+'</b> nesta Ação. Lance antes a abordagem em <b>ABORDAGENS</b> ou corrija o tipo.</div><div class="g2"><button class="btn" onclick="fecharSheet()">Voltar e corrigir</button><button class="btn pri" onclick="fecharSheet();ir(\'abord\')">Ir para Abordagens</button></div><div class="hint" style="text-align:center">A infração em edição fica guardada.</div>');return}
+  var r=_sal();var o=$('ov');if(o&&/Falta a abordagem desta embarcação/.test(o.innerHTML)){
+   o.innerHTML=o.innerHTML.replace(/<button class="btn acc"[^>]*>Somar e salvar<\/button>/,'<button class="btn pri" onclick="fecharSheet();ir(\'abord\')">Ir para Abordagens</button>').replace(/<div class="hint" style="text-align:center">"Somar e salvar"[\s\S]*?<\/div>/,'<div class="hint" style="text-align:center">Lance as abordagens antes; a infração em edição fica guardada.</div>')}
+  return r};
+ // diminuir as abordagens abaixo das embarcações autuadas vira pendência
+ var _p=pendencias;pendencias=function(a){var p=_p(a);if(a.tipo==='Sem IN'||!a.infr)return p;
+  var emb={};a.infr.forEach(function(x,i){var c=chaveInsc(x.insc);emb[x.tipo]=emb[x.tipo]||{};emb[x.tipo][(!x.naoInsc&&c)?'I'+c:'N'+i]=1});
+  Object.keys(emb).forEach(function(t){var n=Object.keys(emb[t]).length;if((a.abord[t]||0)<n)p.push({t:'Abordagens de '+tc(t)+' ('+(a.abord[t]||0)+') menores que as embarcações autuadas desse tipo ('+n+')',s:'Ir para Abordagens',v:'abord'})});
+  return p};
 })();
 
 
