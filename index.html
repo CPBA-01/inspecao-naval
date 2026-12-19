@@ -309,7 +309,7 @@ TELAS.main=function(){S.cur=null;
   +'<div class="row" style="margin-top:10px"><button class="btn pri" style="flex:1" onclick="abrirAcao(\''+a.id+'\')">Abrir</button><button class="btn sm" style="color:#b3261e;min-height:54px" onclick="descartar(\''+a.id+'\')">Descartar</button></div></div>';
  });
  if(S.envios.length){h+='<div class="lbl">MEUS ÚLTIMOS ENVIOS</div><div class="card">';
-  S.envios.slice(0,6).forEach(function(e){var cls=e.situacao==='Aprovada'?'ok':e.situacao==='Recusada'?'rec':'';h+='<div class="it"><div class="tx"><div class="t1">'+esc(e.codigo)+'</div><div class="t2">'+brc(e.data)+' · '+esc(e.pin)+' · '+(e.tipo==='Sem IN'?'sem IN':e.abordagens+' abordage'+(e.abordagens!==1?'ns':'m')+((e.autos||e.notificacoes)?' · '+papeletasTxt(e.autos||0,e.notificacoes||0):(e.infracoes?' · '+e.infracoes+' papeleta'+(e.infracoes>1?'s':''):'')))+'</div>'+(e.situacao==='Recusada'?'<div class="t2" style="color:#b42318">Motivo: '+esc(e.motivoRecusa)+'</div>':'')+'</div><span class="pill '+cls+'">'+esc(e.situacao)+'</span></div>'});
+  S.envios.slice(0,5).forEach(function(e){var cls=e.situacao==='Aprovada'?'ok':e.situacao==='Recusada'?'rec':'';h+='<div class="it"><div class="tx"><div class="t1">'+esc(e.codigo)+'</div><div class="t2">'+brc(e.data)+' · '+esc(e.pin)+' · '+(e.tipo==='Sem IN'?'sem IN':e.abordagens+' abordage'+(e.abordagens!==1?'ns':'m')+((e.autos||e.notificacoes)?' · '+papeletasTxt(e.autos||0,e.notificacoes||0):(e.infracoes?' · '+e.infracoes+' papeleta'+(e.infracoes>1?'s':''):'')))+'</div>'+(e.situacao==='Recusada'?'<div class="t2" style="color:#b42318">Motivo: '+esc(e.motivoRecusa)+'</div>':'')+'</div><span class="pill '+cls+'">'+esc(e.situacao)+'</span></div>'});
   h+='</div><div class="hint" style="margin:0 4px">Ficha recusada? O Chefe do Departamento de Segurança do Tráfego Aquaviário verifica e corrige. Se pedirem, refaça o lançamento.</div>'}
  h+='</main>';
  return h};
@@ -652,7 +652,7 @@ TELAS.conffic=function(){var f=CONF.ficha;
   h+='<div class="card">'+kv([['Data',br(f.data)],['PIN',esc(f.pin)],['Motivo',esc(f.motivo)],['Observação',esc(f.obs||'—')],['Equipe ('+f.equipe.length+')',f.equipe.map(esc).join('<br>')]])+'</div>';
  } else {
   h+='<div class="lbl">INFORMAÇÕES GERAIS</div><div class="card">'+kv([['Data',br(f.data)],['PIN',esc(f.pin)],['Localidades',esc(f.localidades)],['Saída / chegada',esc(f.saida)+' / '+esc(f.chegada)+(f.chegSeg?' (dia seguinte)':'')+' · duração '+(durAcao(f)?fmtHM(durAcao(f)):dec1(f.horasAcao)+' h')],['Equipe ('+f.equipe.length+')',f.equipe.map(esc).join('<br>')]])+'</div>';
-  h+='<div class="lbl">MEIOS</div><div class="card">'+f.meios.map(function(m){return '<div class="it"><div class="tx"><div class="t1">'+esc(m.nome)+'</div><div class="t2">'+(m.categoria==='Viatura'?'odômetro '+esc(m.ks)+' → '+esc(m.kc)+' = <b>'+dec1(m.km)+' km</b>':'<b>'+fmtHM(m.ciclos&&m.ciclos.length?m.ciclos.reduce(function(t,c){return t+(minCiclo(c)||0)},0):Math.round(m.horas*60))+'</b> de funcionamento do motor ('+m.ciclos.length+' ciclo'+(m.ciclos.length>1?'s':'')+': '+m.ciclos.map(function(c){return c.p+'–'+c.c}).join(', ')+')')+'</div></div></div>'}).join('')
+  h+='<div class="lbl">MEIOS</div><div class="card">'+(f.meios.length?'':'<div class="t2">Nenhum: Ação sem embarcação nem viatura.</div>')+f.meios.map(function(m){return '<div class="it"><div class="tx"><div class="t1">'+esc(m.nome)+'</div><div class="t2">'+(m.categoria==='Viatura'?'odômetro '+esc(m.ks)+' → '+esc(m.kc)+' = <b>'+dec1(m.km)+' km</b>':'<b>'+fmtHM(m.ciclos&&m.ciclos.length?m.ciclos.reduce(function(t,c){return t+(minCiclo(c)||0)},0):Math.round(m.horas*60))+'</b> de funcionamento do motor ('+m.ciclos.length+' ciclo'+(m.ciclos.length>1?'s':'')+': '+m.ciclos.map(function(c){return c.p+'–'+c.c}).join(', ')+')')+'</div></div></div>'}).join('')
    +(f.abast.length?'<div class="t2" style="margin-top:8px">Abastecimentos: '+f.abast.length+' registro'+(f.abast.length>1?'s':'')+' · total '+dec1(f.litros)+' L ('+f.abast.map(function(a){return a.hora+' '+esc(a.meio)+' '+dec1(a.litros)+' L '+esc(a.comb)}).join('; ')+')</div>':'<div class="t2" style="margin-top:8px">Sem abastecimento.</div>')+'</div>';
   var abm={};f.abord.forEach(function(a){abm[a.tipo]=a.n});
   h+='<div class="lbl">ABORDAGENS ('+f.abordagens+')</div><div class="card">'+(f.abord.length?kv(abordLinhas(abm).map(function(a){return [(a[2]?'<span style="padding-left:12px">':'')+esc(a[0])+(a[2]?'</span>':''),a[2]?a[1]:'<b>'+a[1]+'</b>']})):'<div class="t2">Nenhuma. Motivo: '+esc(f.motivo)+(f.obs?' ('+esc(f.obs)+')':'')+'</div>')+'<div class="t2" style="margin-top:6px">Testes de alcoolemia: '+f.testes+' · positivos: '+f.positivos+'</div></div>';
@@ -733,7 +733,7 @@ function iniciarCorrecao(){var f=COR.ficha;
  var md={};f.meios.forEach(function(m){var n=limpaNome(m.nome);md[n]=m.categoria==='Viatura'?{ks:String(m.ks),kc:String(m.kc)}:{ciclos:m.ciclos.map(function(c){return {p:c.p,c:c.c}})}});
  var a={id:uid(),correcao:{codigo:f.codigo,resp:limpaNome(f.responsavel),situacao:f.situacao},criada:agoraHM(),data:f.data,pin:f.pin,
   locs:String(f.localidades||'').split(';').map(function(x){return limpaNome(x)}).filter(String),equipe:f.equipe.map(limpaNome),ext:(f.equipeExt||[]).reduce(function(o,n){o[limpaNome(n)]=1;return o},{}),
-  saida:f.saida,chegada:f.chegada,chegSeg:!!f.chegSeg,meios:f.meios.map(function(m){return limpaNome(m.nome)}),md:md,
+  saida:f.saida,chegada:f.chegada,chegSeg:!!f.chegSeg,meios:f.meios.map(function(m){return limpaNome(m.nome)}),semMeio:!f.meios.length,md:md,
   abast:f.abast.map(function(x){return {id:uid(),meio:limpaNome(x.meio),comb:x.comb,litros:x.litros,hora:x.hora}}),abord:ab,testes:f.testes,
   infr:f.infr.map(function(x){return {pap:x.pap,tipo:x.tipo,loc:limpaNome(x.loc),enq:x.enq,outro:x.outro||'',alc:!!x.alc,med:x.med.map(function(t){return MEDIDAS.indexOf(t)}).filter(function(i){return i>=0}),insc:x.insc||'',naoInsc:!!x.naoInsc,desc:x.desc||'',obs:x.obs||'',confDup:!!x.confDup,legado:!x.insc&&!x.naoInsc}}),
   motivoZero:f.abordagens?'':f.motivo,obsZero:f.abordagens?'':(f.obs||'')};
@@ -1084,18 +1084,13 @@ TELAS.est=function(){var u=SESS.usuario,so=!(u.lanca||u.aprova||u.corrige);
  Rc+=o_(estEvolucao(P,R),1);
  Lc+=o_(estPresenca(P,R),2);
  // enquadramentos
- var tipos=[],pinsI=[];R.infr.forEach(function(x){var p=D.fichas[x[0]][2];if(tipos.indexOf(x[2])<0)tipos.push(x[2]);if(pinsI.indexOf(p)<0)pinsI.push(p)});
+ EST.enqModo='total';var tipos=[],pinsI=[];R.infr.forEach(function(x){var p=D.fichas[x[0]][2];if(tipos.indexOf(x[2])<0)tipos.push(x[2]);if(pinsI.indexOf(p)<0)pinsI.push(p)});
  if(EST.enqModo==='pin'&&pinsI.indexOf(EST.enqVal)<0)EST.enqVal=pinsI[0]||'';if(tipos.some(ehER))tipos.push(ER_TOT);if(EST.enqModo==='tipo'&&tipos.indexOf(EST.enqVal)<0)EST.enqVal=tipos[0]||'';
  var ce={};R.infr.forEach(function(x){if(EST.enqModo==='pin'&&D.fichas[x[0]][2]!==EST.enqVal)return;if(EST.enqModo==='tipo'&&!(x[2]===EST.enqVal||(EST.enqVal===ER_TOT&&ehER(x[2]))))return;x[4].forEach(function(q){var c=q==='OUTROS'?'OUTROS':q;ce[c]=(ce[c]||0)+1})});
  var le=Object.keys(ce).map(function(c){return [c==='OUTROS'?'Outros (transcritos)':esc(enqCurto(c)),ce[c],c==='OUTROS'?'Outros':enqCurto(c)]}).sort(function(a,b){return b[1]-a[1]});
- var fe='<div class="seg">'+[['total','Total'],['pin','Por PIN'],['tipo','Por tipo']].map(function(x){return '<button class="'+(EST.enqModo===x[0]?'on':'')+'" onclick="EST.enqModo=\''+x[0]+'\';EST.mais.enq=false;render()">'+x[1]+'</button>'}).join('')+'</div>'
-  +(EST.enqModo==='pin'?estSel(pinsI.sort(),EST.enqVal,'EST.enqVal=this.value;render()'):EST.enqModo==='tipo'?estSel(tipos.map(function(t){return [t,t===ER_TOT?'Esporte e recreio (total)':tc(t)]}),EST.enqVal,'EST.enqVal=this.value;render()'):'');
- Rc+=o_(estCard('📋','Infrações mais comuns',estBarras(le,0,'enq'),fe),3);
+ Rc+=o_(estCard('📋','Infrações mais comuns',estBarras(le,0,'enq')+'<div class="hint" style="margin-top:6px">Por PIN: Raio-X da IN. Por tipo de embarcação: toque no tipo em Perfil por tipo.</div>'),3);
  Rc+=o_(estPerfilTipo(R),3);
- // localidades
- var cl={},nm={};R.infr.forEach(function(x){if(EST.locPin&&D.fichas[x[0]][2]!==EST.locPin)return;var kk=estNorm(x[3]);if(!kk)return;cl[kk]=(cl[kk]||0)+1;nm[kk]=nm[kk]||{};nm[kk][x[3]]=(nm[kk][x[3]]||0)+1});
- var ll=Object.keys(cl).map(function(kk){var n=Object.keys(nm[kk]).sort(function(a,b){return nm[kk][b]-nm[kk][a]})[0];return [esc(n),cl[kk],n]}).sort(function(a,b){return b[1]-a[1]});
- Rc+=o_(estCard('📍','Localidades com mais infrações',estBarrasLoc(R.infr.filter(function(x){return !EST.locPin||D.fichas[x[0]][2]===EST.locPin}),'loc','locAb'),estSel(pinsI.slice().sort(),EST.locPin,'EST.locPin=this.value;EST.mais.loc=false;render()','Todos os PINs')),4);
+ // localidades: no Raio-X da IN (total e por PIN)
  // medidas a–f
  var mx=Math.max(1,R.med.a,R.med.b,R.med.c,R.med.d,R.med.e,R.med.f);
  Rc+=o_(estCard('🛡️','Medidas administrativas',D.medidas.map(function(m,i){var l='abcdef'.charAt(i);return '<div class="br'+(R.med[l]?'':' g')+'"><span class="bl" title="'+esc(m)+'">'+esc(m)+'</span><span class="bt"><span class="bf" style="display:block;width:'+(R.med[l]?Math.max(3,Math.round(R.med[l]*100/mx)):0)+'%"></span></span><b'+(R.med[l]?'':' class="cz"')+'>'+R.med[l]+'</b></div>'}).join('')+'<div class="hint" style="margin-top:6px">Cada papeleta com a medida conta uma vez.</div>'),6);
@@ -1138,9 +1133,9 @@ function estPins(extra){var D=EST.dados,l=D.pins.slice();Object.keys(extra||{}).
 function estPresenca(P){var D=EST.dados,h=dtIso(D.hoje),q=Math.floor(h.getMonth()/3),qde=h.getFullYear()+'-'+pad(q*3+1)+'-01',qate=fimMes(h.getFullYear(),q*3+3);
  var dq=estDiasPin(qde,D.hoje),dp=estDiasPin(P.de,P.ate),pins=estPins(Object.assign({},dq,dp)),semMin=0;
  var rows=pins.map(function(p){var n=dq[p]||0,m=D.minimos[p],tem=m!=null&&m>0,ok=tem&&n>=m;if(!tem)semMin++;
-  return '<tr><td><b>'+esc(p)+'</b></td><td style="text-align:left;min-width:150px"><div style="display:flex;gap:8px;align-items:center"><div class="pb" style="flex:1"><i class="'+(!tem?'pn':ok?'pg':'pr')+'" style="width:'+(tem?Math.min(100,Math.round(n*100/m)):(n?100:0))+'%"></i></div><span style="min-width:46px;font-weight:700;color:'+(!tem?'#5a6a85':ok?'#2b6a26':'#a1251b')+'">'+n+(tem?' / '+m:'')+'</span></div></td><td class="dsk">'+(tem?(ok?'<span class="ep g">✓ atingido</span>':'<span class="ep r">faltam '+(m-n)+'</span>'):'<span class="ep n">sem mínimo</span>')+'</td><td><b>'+(dp[p]||0)+'</b></td></tr>'}).join('');
- return estCard('🗺️','Presença nos PINs','<div class="ets"><table class="et"><tr><th>PIN</th><th style="text-align:left">'+(q+1)+'º trim. · dias × mínimo</th><th class="dsk"></th><th><span class="dsk">Dias no período</span><span class="mob">No período</span></th></tr>'+rows+'</table></div>'
-  +'<div class="hint" style="margin-top:8px">Dia no PIN = dia com pelo menos uma equipe no PIN, com ou sem Inspeção Naval. O trimestre é sempre o corrente ('+br(qde).slice(0,5)+' a '+br(qate).slice(0,5)+'); a última coluna segue o período escolhido.'+(semMin?' PIN sem mínimo: preencha a aba "Mínimo de idas por PIN".':'')+'</div>')}
+  return '<tr><td><b>'+esc(p)+'</b></td><td style="text-align:left;min-width:150px"><div style="display:flex;gap:8px;align-items:center"><div class="pb" style="flex:1"><i class="'+(!tem?'pn':ok?'pg':'pr')+'" style="width:'+(tem?Math.min(100,Math.round(n*100/m)):(n?100:0))+'%"></i></div><span style="min-width:46px;font-weight:700;color:'+(!tem?'#5a6a85':ok?'#2b6a26':'#a1251b')+'">'+n+(tem?' / '+m:'')+'</span></div></td><td class="dsk">'+(tem?(ok?'<span class="ep g">✓ atingido</span>':'<span class="ep r">faltam '+(m-n)+'</span>'):'<span class="ep n">sem mínimo</span>')+'</td></tr>'}).join('');
+ return estCard('🗺️','Presença nos PINs','<div class="ets"><table class="et"><tr><th>PIN</th><th style="text-align:left">'+(q+1)+'º trim. · dias × mínimo</th><th class="dsk"></th></tr>'+rows+'</table></div>'
+  +'<div class="hint" style="margin-top:8px">Dia no PIN = dia com pelo menos uma equipe no PIN, com ou sem Inspeção Naval. O trimestre é sempre o corrente ('+br(qde).slice(0,5)+' a '+br(qate).slice(0,5)+'). Os dias no PIN do período escolhido estão em Desempenho por PIN.'+(semMin?' PIN sem mínimo: preencha a aba "Mínimo de idas por PIN".':'')+'</div>')}
 
 function estPorPin(P,R){var D=EST.dados,t={},dp=estDiasPin(P.de,P.ate);
  R.fi.forEach(function(i){var f=D.fichas[i],o=t[f[2]]=t[f[2]]||{ac:0,ab:0,inf:0};if(f[1]==='A'){o.ac++;o.ab+=f[3]}o.inf+=estAutuadas(D.porFicha[i].infr)});
@@ -1267,7 +1262,7 @@ function estLegCmp(Pp){return Pp?'<span class="t2" style="font-size:12.5px">▲�
 /* números principais (os mesmos quadros, agora com a comparação) */
 function estKpis(R,Rp,Pp){EST.cmp=!!Rp;var p=Rp||{med:{}},inf=R.aut,tx=function(o){return o.abord?o.aut*100/o.abord:null};
  return estCard('📊','Números principais','<div class="kp">'+estK('⚓','Ações de IN',estFmt(R.acoes),'',R.acoes,p.acoes)+estK('🚤','Abordagens',estFmt(R.abord),'',R.abord,p.abord)+estK('📄','Notificações',estFmt(R.N),'',R.N,p.N)+estK('⚖️','Autos de Infração',estFmt(R.A),'',R.A,p.A)
-  +estK('✋','Retiradas de tráfego',estFmt(R.med.c),'',R.med.c,p.med.c,'',1)+estK('🔒','Apreensões de embarcação',estFmt(R.med.b),'',R.med.b,p.med.b,'',1)+estK('🧪','Testes de alcoolemia',estFmt(R.testes),estFmt(R.pos)+' positivo'+(R.pos!==1?'s':''),R.testes,p.testes)
+  +estK('🧪','Testes de alcoolemia',estFmt(R.testes),estFmt(R.pos)+' positivo'+(R.pos!==1?'s':''),R.testes,p.testes)
   +estK('％','Embarcações autuadas por 100 abordagens',R.abord?estTaxa(inf,R.abord):'—',R.abord&&R.abord<20?'* poucas abordagens':'',tx(R),Rp?tx(Rp):null)+estK('⛽','Abastecimento ODR',estFmt(R.odr)+' L','',R.odr,p.odr)+estK('⛽','Abastecimento gasolina',estFmt(R.gas)+' L','',R.gas,p.gas)+'</div>',estLegCmp(Pp),1)}
 
 /* esforço e produtividade da equipe */
@@ -1393,7 +1388,7 @@ function estImprimir(){EST.imp=true;EST.exp='';render();window.scrollTo(0,0)}
  var secs=[],re=/<section(?: style="order:(\d+)")?[^>]*>[\s\S]*?<\/section>/g,m,k=0;while((m=re.exec(corpo))){secs.push([m[1]?+m[1]:0,k++,m[0]])}
  // ordem do relatório: quadros largos sozinhos; os estreitos lado a lado (menos páginas)
  var tit=function(x){var t=/<h3><i[^>]*>[^<]*<\/i>([^<]*)/.exec(x[2]);return t?t[1]:''},pega=function(n){var i=secs.findIndex(function(x){return tit(x)===n});return i<0?'':secs.splice(i,1)[0][2]};
- var linhas=[['Números principais'],['Esforço e produtividade da equipe'],['Evolução no período','Infrações mais comuns'],['Perfil por tipo de embarcação'],['Localidades com mais infrações','Medidas administrativas'],['Desempenho por PIN'],['Presença nos PINs'],['Emprego dos meios'],['Dias sem Inspeção Naval','Embarcações reincidentes'],['Raio-X da IN']];
+ var linhas=[['Números principais'],['Esforço e produtividade da equipe'],['Evolução no período','Infrações mais comuns'],['Perfil por tipo de embarcação'],['Desempenho por PIN'],['Presença nos PINs','Medidas administrativas'],['Emprego dos meios'],['Dias sem Inspeção Naval','Embarcações reincidentes'],['Raio-X da IN']];
  var rows=linhas.map(function(l){var cs=l.map(pega).filter(String);return cs.length?'<div class="rrow'+(cs.length>1?' r2':'')+'">'+cs.map(function(c){return '<div>'+c+'</div>'}).join('')+'</div>':''}).join('')+secs.map(function(x){return '<div class="rrow"><div>'+x[2]+'</div></div>'}).join('');
  corpo='<div class="relc">'+rows+'</div>';
  var notas=Object.keys(EST_EXP).map(function(k){return '<b>'+{hh:'Homem-hora',ab10:'Abordagens por 10 HH',hhab:'HH por abordagem',mil:'Militares por Ação',pres:'Horas de presença por dia no PIN',tst:'Testes por 100 abordagens',lit:'Litros de combustível por abordagem',mot:'Horas de motor por Ação',km:'Km de viatura por Ação',sem:'Saídas sem IN'}[k]+':</b> '+EST_EXP[k]}).join('<br>');
@@ -1852,6 +1847,18 @@ function cmpLoc(a,b){return String(a).localeCompare(String(b),'pt-BR',{sensitivi
  var _lp=locsPin;locsPin=function(pin){return _lp(pin).slice().sort(cmpLoc)};
  var _r=render;render=function(){try{var a=(VIEW==='info'||VIEW==='cadinf'||VIEW==='resumo')&&S&&S.cur?A():null;if(a&&a.locs&&a.locs.length>1)a.locs.sort(cmpLoc)}catch(e){}return _r.apply(this,arguments)};
  var _f=fichaHTML;fichaHTML=function(a){if(a&&a.locs)a.locs.sort(cmpLoc);return _f(a)};
+})();
+
+/* Ação sem embarcação nem viatura (18/12): permitida, com marcação expressa para não esquecer o meio */
+(function(){
+ var FALTA=/^Falta incluir a embarcação ou viatura/;
+ var _p=pendencias;pendencias=function(a){var p=_p(a);if(!a||a.tipo==='Sem IN')return p;
+  if(a.meios.length||a.semMeio)return p.filter(function(x){return !FALTA.test(x.t)});
+  return p.map(function(x){if(FALTA.test(x.t))x.t='Falta incluir a embarcação ou viatura usada (ou marcar que a Ação não usou meio)';return x})};
+ var _s=statusPaineis;statusPaineis=function(a){var l=_s(a);if(a&&!a.meios.length&&a.semMeio)l.forEach(function(x){if(x.v==='meios'){x.s='Ação sem embarcação nem viatura';x.ok=true;x.pill='✓ sem meio'}});return l};
+ var _m=TELAS.meios;TELAS.meios=function(){var h=_m(),a=A();if(!a||a.meios.length)return h;
+  var ck='<label class="card" style="display:flex;gap:12px;align-items:center;cursor:pointer;font-size:16px;font-weight:600"><input type="checkbox" style="width:24px;height:24px;flex:none" '+(a.semMeio?'checked':'')+' onchange="A().semMeio=this.checked;save();render()">Esta Ação não usou embarcação nem viatura</label>';
+  return h.replace('<div class="hint" style="margin:0 4px">Nenhuma embarcação ou viatura incluída.</div>','<div class="hint" style="margin:0 4px">Nenhuma embarcação ou viatura incluída. Se a Ação foi feita sem meio (a pé, no cais ou na praia), marque abaixo.</div>'+ck)};
 })();
 
 
