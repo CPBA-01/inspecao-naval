@@ -645,7 +645,7 @@ TELAS.conffic=function(){var f=CONF.ficha;
  var h='<div class="ctx"><div style="flex:1;min-width:0"><div class="k">Conferente · ficha</div><b>'+(f?esc(f.codigo):'Carregando…')+'</b></div></div><main><button class="lnk" style="align-self:flex-start" onclick="history.back()">‹ Voltar à lista</button>';
  if(CONF.erroFicha)return h+'<div class="erro">'+esc(CONF.erroFicha)+'</div></main>';
  if(!f)return h+'<div class="carreg">Carregando a ficha…</div></main>';
- var sit=f.situacao==='Aprovada'?'<span class="pill ok">'+(/\(na correção\)$/.test(f.decididoPor||'')?'Aprovada na correção por '+esc(f.decididoPor.replace(/ \(na correção\)$/,'')):'Aprovada')+' · '+esc(f.decididoEm)+'</span>':f.situacao==='Recusada'?'<span class="pill rec">Recusada</span>':f.situacao==='Cancelada'?'<span class="pill" style="background:#eef1f5;color:#5a6a85">Cancelada</span>':'<span class="pill warn">Aguardando aprovação</span>';
+ var sit=f.situacao==='Aprovada'?'<span class="pill ok" style="white-space:normal;max-width:100%;line-height:1.35">'+(/\(na correção\)$/.test(f.decididoPor||'')?'Aprovada na correção por '+esc(f.decididoPor.replace(/ \(na correção\)$/,'')):'Aprovada')+' · '+esc(f.decididoEm)+'</span>':f.situacao==='Recusada'?'<span class="pill rec">Recusada</span>':f.situacao==='Cancelada'?'<span class="pill" style="background:#eef1f5;color:#5a6a85">Cancelada</span>':'<span class="pill warn">Aguardando aprovação</span>';
  h+='<div class="card"><div class="row" style="flex-wrap:wrap"><b style="flex:1">'+(f.tipo==='Sem IN'?'Não houve Inspeção Naval':'Ação de Inspeção Naval')+'</b>'+sit+'</div><div class="t2" style="margin-top:4px">Enviada por '+esc(f.responsavel)+' em '+esc(f.enviadoEm)+'. O conferente não altera: aprova ou recusa.</div>'+(f.situacao==='Recusada'?'<div class="erro" style="margin-top:8px">Motivo da recusa: '+esc(f.motivoRecusa)+'</div>':'')+'</div>';
  var kv=function(p){return '<div class="kv">'+p.map(function(x){return '<span>'+x[0]+'</span><div>'+x[1]+'</div>'}).join('')+'</div>'};
  if(f.tipo==='Sem IN'){
@@ -719,13 +719,14 @@ TELAS.corfic=function(){var f=COR.ficha;
   +'<div class="lbl">AÇÕES DO CORRETOR</div><div class="card col" style="gap:10px">'
   +(f.situacao!=='Cancelada'?'<button class="btn acc" onclick="iniciarCorrecao()">Corrigir esta ficha</button>':'')
   +(f.situacao!=='Cancelada'?'<button class="btn" style="color:#b3261e;border-color:#f0c4bf" onclick="mudarSit(\'corCancelar\')">Cancelar ficha (ex.: duplicada)</button>':'')
-  +(f.situacao!=='Aguardando'?'<button class="btn" onclick="mudarSit(\'corReabrir\')">'+(f.situacao==='Cancelada'?'Desfazer cancelamento (volta para aprovação)':'Devolver para o conferente aprovar de novo')+'</button>':'')
-  +'<div class="hint">Situação atual: <b>'+esc(f.situacao)+'</b>. Corrigir não muda a situação.</div></div>';
+  +(aprovaDireto(f.situacao)?'<button class="btn" onclick="verReenvio(\''+f.data+'\')">Reenviar o compilado de '+br(f.data)+' aos destinatários</button>':'')
+  +(f.situacao!=='Aguardando'&&!aprovaDireto(f.situacao)?'<button class="btn" onclick="mudarSit(\'corReabrir\')">'+(f.situacao==='Cancelada'?'Desfazer cancelamento (volta para aprovação)':'Devolver para o conferente aprovar de novo')+'</button>':'')
+  +'<div class="hint">Situação atual: <b>'+esc(f.situacao)+'</b>. '+(aprovaDireto(f.situacao)?'As alterações que você salvar já ficam aprovadas, sem passar pelo conferente.':'Corrigir não muda a situação.')+'</div></div>';
  return h.replace(/<\/main>$/,ex+'</main>')};
 function mudarSit(acao){var f=COR.ficha,tit=acao==='corCancelar'?'Cancelar '+f.codigo+'?':'Devolver '+f.codigo+' ao conferente?';
  sheet('<h3>'+esc(tit)+'</h3><div class="hint">'+(acao==='corCancelar'?'A ficha sai das estatísticas e do arquivo do dia, mas continua registrada e pode ser restaurada.':'A ficha volta para "Aguardando" e o conferente decide de novo.')+'</div><textarea class="in" id="motsit" placeholder="Motivo (obrigatório)"></textarea><div id="motsiterr"></div><div class="g2"><button class="btn" onclick="fecharSheet()">Voltar</button><button class="btn '+(acao==='corCancelar'?'red':'pri')+'" onclick="confMudarSit(\''+acao+'\')">Confirmar</button></div>');setTimeout(function(){var e=$('motsit');if(e)e.focus()},60)}
 function confMudarSit(acao){var m=$('motsit').value.trim();if(!m){$('motsiterr').innerHTML='<div class="erro">Escreva o motivo.</div>';return}var cod=COR.ficha.codigo;
- sheet('<h3>Gravando…</h3>');chamar(acao,{codigo:cod,motivo:m}).then(function(r){fecharSheet();toast(r.aviso||(cod+' agora está '+r.situacao.toLowerCase()+'.'));COR.fichas=null;abrirFichaCor(cod)},function(e){sheet('<h3>Não foi possível</h3><div style="font-size:15.5px">'+esc(msgErro(e))+'</div><button class="btn pri" onclick="fecharSheet()">Fechar</button>')})}
+ sheet('<h3>Gravando…</h3>');chamar(acao,{codigo:cod,motivo:m}).then(function(r){fecharSheet();COR.fichas=null;abrirFichaCor(cod);var t=r.aviso||(cod+' agora está '+r.situacao.toLowerCase()+'.');if(r.dias&&r.dias.length)setTimeout(function(){oferecerReenvio(r.dias,t)},150);else toast(t)},function(e){sheet('<h3>Não foi possível</h3><div style="font-size:15.5px">'+esc(msgErro(e))+'</div><button class="btn pri" onclick="fecharSheet()">Fechar</button>')})}
 function iniciarCorrecao(){var f=COR.ficha;
  (f.equipe||[]).forEach(function(n,i){var k=limpaNome(n);if(!NIPS[k])NIPS[k]=(f.equipeNips||[])[i]||''});
  if(f.tipo==='Sem IN'){S.corsem={codigo:f.codigo,situacao:f.situacao,data:f.data,pin:f.pin,equipe:f.equipe.map(limpaNome),motivo:f.motivo,obs:f.obs||'',resp:limpaNome(f.responsavel)};save();ir('corsem');return}
@@ -740,10 +741,10 @@ function iniciarCorrecao(){var f=COR.ficha;
  S.acoes.push(a);S.cur=a.id;save();ir('acao');toast('Corrija o que for preciso e salve no Resumo.')}
 function desistirCorrecao(id){sheet('<h3>Desistir da correção?</h3><div style="font-size:15.5px">O que foi alterado neste aparelho é descartado. A ficha no sistema continua como estava.</div><div class="g2"><button class="btn" onclick="fecharSheet()">Continuar corrigindo</button><button class="btn red" onclick="S.acoes=S.acoes.filter(function(x){return x.id!==\''+id+'\'});S.cur=null;save();fecharSheet();ir(\'cor\')">Desistir</button></div>')}
 function tentarCorrecao(){var a=A(),p=pendencias(a);if(p.length){tentarEnvio();return}
- sheet('<h3>Salvar correção de '+esc(a.correcao.codigo)+'</h3><div class="t2">Ficha como ficará (role para conferir)</div><div class="ficha">'+fichaHTML(a)+'</div><div><label>Motivo da correção (obrigatório)</label><textarea class="in" id="motcor" placeholder="Ex.: abordagens de pesca não lançadas; PIN errado"></textarea></div><div id="motcorerr"></div><div class="g2"><button class="btn" onclick="fecharSheet()">Voltar</button><button class="btn acc" onclick="salvarCorrecao()">Salvar correção</button></div>'+botaoAprovarCor(a.correcao.situacao,'salvarCorrecao(true)'))}
+ sheet('<h3>Salvar correção de '+esc(a.correcao.codigo)+'</h3><div class="t2">Ficha como ficará (role para conferir)</div><div class="ficha">'+fichaHTML(a)+'</div><div><label>Motivo da correção (obrigatório)</label><textarea class="in" id="motcor" placeholder="Ex.: abordagens de pesca não lançadas; PIN errado"></textarea></div><div id="motcorerr"></div><div class="g2"><button class="btn" onclick="fecharSheet()">Voltar</button><button class="btn acc" onclick="salvarCorrecao()">'+rotuloSalvarCor(a.correcao.situacao)+'</button></div>'+notaSalvarCor(a.correcao.situacao)+botaoAprovarCor(a.correcao.situacao,'salvarCorrecao(true)'))}
 function salvarCorrecao(apr){var a=A(),m=$('motcor').value.trim();if(!m){$('motcorerr').innerHTML='<div class="erro">Escreva o motivo da correção.</div>';return}
  fecharSheet();telaEnviando();
- chamar('corrigir',{codigo:a.correcao.codigo,ficha:payloadAcao(a),motivo:m,aprovar:apr===true}).then(function(r){var cod=a.correcao.codigo;S.acoes=S.acoes.filter(function(x){return x.id!==a.id});S.cur=null;save();fecharSheet();COR.fichas=null;history.replaceState({v:'cor'},'','#cor');VIEW='cor';abrirFichaCor(cod);setTimeout(function(){toast(r.aviso||(r.aprovada?'Correção salva e ficha aprovada.':'Correção salva. A ficha mantém a situação.'))},100)},falhaEnvio)}
+ chamar('corrigir',{codigo:a.correcao.codigo,ficha:payloadAcao(a),motivo:m,aprovar:apr===true}).then(function(r){var cod=a.correcao.codigo;S.acoes=S.acoes.filter(function(x){return x.id!==a.id});S.cur=null;save();fecharSheet();COR.fichas=null;history.replaceState({v:'cor'},'','#cor');VIEW='cor';abrirFichaCor(cod);var t=r.aviso||(r.aprovada?'Correção salva e ficha aprovada.':r.situacao==='Aprovada'&&r.dias?'Alterações salvas e aprovadas.':'Correção salva. A ficha mantém a situação.');setTimeout(function(){if(r.dias&&r.dias.length)oferecerReenvio(r.dias,t);else toast(t)},150)},falhaEnvio)}
 TELAS.corsem=function(){var s=S.corsem;if(!s){setTimeout(function(){ir('cor')},0);return ''}
  var livres=MILITARES.filter(function(m){return s.equipe.indexOf(m)<0});
  return '<div class="ctx"><div style="flex:1;min-width:0"><div class="k">Correção · registro sem IN</div><b>'+esc(s.codigo)+'</b></div></div><main>'
@@ -754,10 +755,10 @@ TELAS.corsem=function(){var s=S.corsem;if(!s){setTimeout(function(){ir('cor')},0
  +'<div class="card"><span class="lb">Motivo</span>'+MOT_SEMIN.map(function(m){return '<div class="ln">'+ck(s.motivo===m,m,'S.corsem.motivo=\''+m+'\';save();render()',true)+'</div>'}).join('')
  +'<div style="margin-top:10px"><label>Observação</label><textarea class="in" oninput="S.corsem.obs=this.value;save()">'+esc(s.obs)+'</textarea></div></div>'
  +'<button class="btn acc big" onclick="salvarCorSem()">SALVAR CORREÇÃO</button><button class="btn back" onclick="ir(\'cor\')">Voltar sem salvar (fica guardado neste aparelho)</button></main>'};
-function salvarCorSem(){sheet('<h3>Salvar correção de '+esc(S.corsem.codigo)+'</h3><div><label>Motivo da correção (obrigatório)</label><textarea class="in" id="motcor"></textarea></div><div id="motcorerr"></div><div class="g2"><button class="btn" onclick="fecharSheet()">Voltar</button><button class="btn acc" onclick="confCorSem()">Salvar correção</button></div>'+botaoAprovarCor(S.corsem.situacao,'confCorSem(true)'))}
+function salvarCorSem(){sheet('<h3>Salvar correção de '+esc(S.corsem.codigo)+'</h3><div><label>Motivo da correção (obrigatório)</label><textarea class="in" id="motcor"></textarea></div><div id="motcorerr"></div><div class="g2"><button class="btn" onclick="fecharSheet()">Voltar</button><button class="btn acc" onclick="confCorSem()">'+rotuloSalvarCor(S.corsem.situacao)+'</button></div>'+notaSalvarCor(S.corsem.situacao)+botaoAprovarCor(S.corsem.situacao,'confCorSem(true)'))}
 function confCorSem(apr){var s=S.corsem,m=$('motcor').value.trim();if(!m){$('motcorerr').innerHTML='<div class="erro">Escreva o motivo da correção.</div>';return}
  fecharSheet();telaEnviando();
- chamar('corrigir',{codigo:s.codigo,motivo:m,aprovar:apr===true,ficha:{tipo:'Sem IN',data:s.data,pin:s.pin,equipe:s.equipe.map(function(n){return {nome:n,nip:NIPS[n]||''}}),motivo:s.motivo,obs:s.obs||''}}).then(function(r){var cod=s.codigo;S.corsem=null;save();fecharSheet();COR.fichas=null;history.replaceState({v:'cor'},'','#cor');VIEW='cor';abrirFichaCor(cod);setTimeout(function(){toast(r.aviso||(r.aprovada?'Correção salva e registro aprovado.':'Correção salva.'))},100)},falhaEnvio)}
+ chamar('corrigir',{codigo:s.codigo,motivo:m,aprovar:apr===true,ficha:{tipo:'Sem IN',data:s.data,pin:s.pin,equipe:s.equipe.map(function(n){return {nome:n,nip:NIPS[n]||''}}),motivo:s.motivo,obs:s.obs||''}}).then(function(r){var cod=s.codigo;S.corsem=null;save();fecharSheet();COR.fichas=null;history.replaceState({v:'cor'},'','#cor');VIEW='cor';abrirFichaCor(cod);var t=r.aviso||(r.aprovada?'Correção salva e registro aprovado.':r.situacao==='Aprovada'&&r.dias?'Alterações salvas e aprovadas.':'Correção salva.');setTimeout(function(){if(r.dias&&r.dias.length)oferecerReenvio(r.dias,t);else toast(t)},150)},falhaEnvio)}
 /* ajustes nas telas do formulário quando a Ação é uma correção */
 (function(){
  var _ctx=ctxAcao;ctxAcao=function(a){var h=_ctx(a);return a.correcao?h.replace('Ação de Inspeção Naval','Correção · '+esc(a.correcao.codigo)):h};
@@ -772,6 +773,26 @@ function confCorSem(apr){var s=S.corsem,m=$('motcor').value.trim();if(!m){$('mot
 /* aprovar na correção: Acesso total, ou Corretor e Conferente; só ficha aguardando ou recusada */
 function botaoAprovarCor(sit,fn){if(!(SESS&&SESS.usuario&&SESS.usuario.aprovaCor)||['Aguardando','Recusada'].indexOf(sit||'Aguardando')<0)return '';
  return '<button class="btn pri" style="margin-top:2px" onclick="'+fn+'">Salvar correção e aprovar</button><div class="hint" style="text-align:center">Aprova sem passar pelo conferente. Fica registrado “aprovada na correção por '+esc(EU)+'”.</div>'}
+
+/* aprovar alterações direto e reenviar o compilado: Acesso total, ou Corretor e Conferente (19/12) */
+function aprovaDireto(sit){return !!(SESS&&SESS.usuario&&SESS.usuario.aprovaCor)&&sit==='Aprovada'}
+function rotuloSalvarCor(sit){return aprovaDireto(sit)?'Salvar e aprovar alterações':'Salvar correção'}
+function notaSalvarCor(sit){return aprovaDireto(sit)?'<div class="hint" style="text-align:center">A ficha continua aprovada; estatísticas e PDF do dia já ficam atualizados. Depois você escolhe se reenvia o compilado.</div>':''}
+var REENV={dias:[],env:{},err:{}};
+function oferecerReenvio(dias,msg){REENV.dias=dias;REENV.msg=msg||'';REENV.env={};REENV.err={};telaReenvio()}
+function telaReenvio(){var h='<h3>'+esc(REENV.msg||'Compilado do dia')+'</h3>',bt=0;
+ REENV.dias.forEach(function(d){var D=br(d.data);
+  if(REENV.env[d.data])h+='<div class="card" style="border-color:#b7e1c4;background:#f3fbf5"><b>'+D+'</b>: '+esc(REENV.env[d.data])+'</div>';
+  else if(d.pendentes)h+='<div class="card"><b>'+D+'</b>: há '+d.pendentes+' ficha(s) aguardando decisão. O compilado sai depois que forem decididas.</div>';
+  else if(!d.aprovadas)h+='<div class="card"><b>'+D+'</b>: o dia ficou sem fichas aprovadas, não há compilado para enviar.'+(d.enviado?' O compilado enviado antes deste dia ficou desatualizado; avise os destinatários, se for o caso.':'')+'</div>';
+  else{bt++;h+=(REENV.err[d.data]?'<div class="erro">'+esc(REENV.err[d.data])+'</div>':'')+'<button class="btn pri" id="rv'+d.data+'" onclick="reenviarDia(\''+d.data+'\')">'+(REENV.err[d.data]?'Tentar de novo: ':'')+(d.enviado?'Reenviar':'Enviar')+' o compilado de '+D+' aos destinatários</button>'}});
+ if(bt)h+='<div class="hint">Vai o PDF com todas as fichas aprovadas do dia'+(REENV.dias.some(function(d){return d.enviado})?', marcado como atualizado e com as correções e os motivos no texto':'')+'. Se ainda for corrigir outras fichas do mesmo dia, deixe para reenviar no fim.</div>';
+ h+='<button class="btn" onclick="fecharSheet()">'+(bt?'Agora não':'Fechar')+'</button>';
+ sheet(h)}
+function reenviarDia(dt){var b=$('rv'+dt);if(b){if(b.disabled)return;b.disabled=true;b.textContent='Enviando…'}
+ chamar('corReenviar',{data:dt}).then(function(r){REENV.env[dt]='enviado a '+r.destinatarios+' destinatário(s)'+(r.correcoes?', com '+r.correcoes+' correção(ões) descrita(s)':'')+'.';delete REENV.err[dt];telaReenvio()},
+  function(e){REENV.err[dt]=msgErro(e);telaReenvio()})}
+function verReenvio(dt){sheet('<h3>Verificando o dia…</h3>');chamar('corDiaReenvio',{data:dt}).then(function(r){oferecerReenvio(r.dias,'Compilado do dia aos destinatários')},function(e){sheet('<h3>Não foi possível</h3><div style="font-size:15.5px">'+esc(msgErro(e))+'</div><button class="btn pri" onclick="fecharSheet()">Fechar</button>')})}
 
 
 /* ---------- acesso total: transcrição de fichas em papel ---------- */
