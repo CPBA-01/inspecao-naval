@@ -155,6 +155,8 @@ var HER='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIwAAADICAYAAAA6CQlEAADIe
 var MOTOR=(window.CONFIG&&window.CONFIG.MOTOR_URL)||'';
 var SK='inspecao-naval-sessao';
 var SESS=null;try{SESS=JSON.parse(localStorage.getItem(SK))}catch(e){}
+/* sessão guardada incompleta (ex.: resposta estranha do motor): descarta e pede entrada de novo, sem tocar nas fichas */
+if(SESS&&!(SESS.token&&SESS.usuario&&SESS.usuario.nip)){SESS=null;try{localStorage.removeItem(SK)}catch(e){}}
 var ARMAZ=(function(){try{var k='__teste__';localStorage.setItem(k,'1');localStorage.removeItem(k);return true}catch(e){return false}})();
 var EMBUTIDO=/FBAN|FBAV|Instagram|WhatsApp|Line\/|; wv\)|GSA\//i.test(navigator.userAgent||'');
 var DADOS={pins:[],locs:{},meios:[],comb:['Gasolina','ODR'],enq:[]};
@@ -220,9 +222,9 @@ function chamar(acao,dados,ms){
  var corpo=Object.assign({acao:acao,token:SESS&&SESS.token},dados||{});
  var ctl=window.AbortController?new AbortController():null,tmo=setTimeout(function(){if(ctl)ctl.abort()},ms||45000);
  return fetch(MOTOR,{method:'POST',body:JSON.stringify(corpo),redirect:'follow',signal:ctl?ctl.signal:undefined}).then(function(r){clearTimeout(tmo);return r.text().then(function(t){try{return JSON.parse(t)}catch(e){throw {mensagem:'O sistema respondeu de forma inesperada (HTTP '+r.status+'). Avise o administrador: '+t.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').slice(0,160)}}})},function(e){clearTimeout(tmo);throw {rede:true,mensagem:(e&&e.name==='AbortError')?'O sistema demorou demais para responder. Nada foi perdido: tente de novo.':'Sem conexão com o sistema. Nada foi perdido: tente de novo quando houver sinal.'}})
- .then(function(r){if(!r||!r.ok){if(r&&r.erro==='SESSAO'){encerrarSessao(r.mensagem)}throw r||{mensagem:'Resposta inválida do sistema.'}}return r})}
+ .then(function(r){if(r&&r.sistema&&r.versao&&!r.usuario&&!r.codigo&&!r.dias&&!r.fichas&&!r.ficha&&!r.envios)throw {rede:true,mensagem:'O sistema respondeu como consulta, e não como gravação. Nada foi perdido: tente de novo.'};if(!r||!r.ok){if(r&&r.erro==='SESSAO'){encerrarSessao(r.mensagem)}throw r||{mensagem:'Resposta inválida do sistema.'}}return r})}
 function encerrarSessao(msg){SESS=null;try{localStorage.removeItem(SK)}catch(e){}carregarEstado();VIEW='entrada';try{history.replaceState({v:'entrada'},'','#entrada')}catch(e){}render();if(msg)setTimeout(function(){toast(msg)},100)}
-function guardarSessao(r){SESS={token:r.token||SESS.token,usuario:r.usuario,modo:r.modo,cad:r.cad,em:Date.now()};try{localStorage.setItem(SK,JSON.stringify(SESS))}catch(e){};carregarEstado();aplicarCad()}
+function guardarSessao(r){if(!r||!r.usuario||!r.usuario.nip)return;SESS={token:r.token||SESS.token,usuario:r.usuario,modo:r.modo,cad:r.cad,em:Date.now()};try{localStorage.setItem(SK,JSON.stringify(SESS))}catch(e){};carregarEstado();aplicarCad()}
 function atualizarDoMotor(){if(!SESS)return;chamar('cadastros').then(function(r){guardarSessao(r);if(VIEW==='main')render()},function(){});
  chamar('meusEnvios').then(function(r){S.envios=r.envios;save();if(VIEW==='main')render()},function(){})}
 function msgErro(e){return (e&&e.mensagem)||('Erro na página: '+((e&&e.message)||e||'desconhecido')+'. Tente de novo; se repetir, avise o administrador.')}
@@ -2015,6 +2017,13 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
   else if(h!=='acao'&&h!=='cadinf'){history.pushState({v:h},'','#'+h);VIEW=h}}
  else if(h==='semin'&&S.semin){history.pushState({v:'semin'},'','#semin');VIEW='semin'}
  render()})();
+
+/* proteção: se uma tela falhar ao abrir, mostra aviso (em vez de tela em branco); os dados guardados não mudam */
+(function(){var _r=render,falhas=0;render=function(){try{var x=_r.apply(this,arguments);falhas=0;return x}catch(e){falhas++;try{console.error(e)}catch(x){}
+ var m=document.querySelector('main')||document.body;
+ m.innerHTML='<div class="card" style="margin:16px"><h3 style="margin-top:0">Não foi possível abrir esta tela</h3><div class="hint">As fichas guardadas neste aparelho não foram apagadas. Detalhe para o administrador: '+String(e&&e.message||e).replace(/[<>&]/g,'')+'</div>'
+  +(falhas<3?'<button class="btn pri" onclick="try{VIEW=\'main\';S.cur=S.cur}catch(e){};render()">Voltar ao início</button>':'')
+  +'<button class="btn" onclick="encerrarSessao(\'Entre de novo com o seu NIP e código.\')">Sair e entrar de novo</button></div>'}}})();
 </script>
 </body>
 </html>
