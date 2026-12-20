@@ -669,7 +669,7 @@ TELAS.conffic=function(){var f=CONF.ficha;
   var abm={};f.abord.forEach(function(a){abm[a.tipo]=a.n});
   h+='<div class="lbl">ABORDAGENS ('+f.abordagens+')</div><div class="card">'+(f.abord.length?kv(abordLinhas(abm).map(function(a){return [(a[2]?'<span style="padding-left:12px">':'')+esc(a[0])+(a[2]?'</span>':''),a[2]?a[1]:'<b>'+a[1]+'</b>']})):'<div class="t2">Nenhuma. Motivo: '+esc(f.motivo)+(f.obs?' ('+esc(f.obs)+')':'')+'</div>')+'<div class="t2" style="margin-top:6px">Testes de alcoolemia: '+f.testes+' · positivos: '+f.positivos+'</div></div>';
   h+='<div class="lbl">PAPELETAS ('+f.infr.length+')</div>'+(f.infr.length?f.infr.map(function(x,i){return '<div class="card"><div class="row" style="flex-wrap:wrap;margin-bottom:6px"><span class="nn" style="width:24px;height:24px;border-radius:50%;background:#143a6b;color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center">'+(i+1)+'</span><b>'+esc(x.pap)+'</b>'+(x.alc?'<span class="pill rec">Alcoolemia positiva</span>':'')+'<span class="t2" style="margin-left:auto">'+esc(x.loc)+'</span></div>'
-   +kv([['Embarcação','<b>'+esc(tc(x.tipo))+'</b><br>'+identEmb(x)+(x.confDup?'<br><span class="t2">repetição de medida confirmada pelo inspetor</span>':'')],['Enquadramento'+(x.enq.length>1?'s':''),x.enq.map(function(q){return q===OUT?'Outros: '+esc(x.outro):esc(enqCurto(q))}).join('<br>')],['Medidas',x.med.length?x.med.map(esc).join('<br>'):'<span class="t2">nenhuma</span>']].concat(x.obs?[['Observação',esc(x.obs).replace(/\n/g,'<br>')]]:[]))+'</div>'}).join(''):'<div class="hint" style="margin:0 4px">Nenhuma infração registrada.</div>');
+   +kv([['Embarcação','<b>'+esc(tc(x.tipo))+'</b><br>'+identEmb(x)+(x.confDup?'<br><span class="t2">repetição de medida confirmada pelo inspetor</span>':'')+(ordPap(f.infr,i)>1?'<br><span class="t2" style="color:#8a5a00;font-weight:700">'+ordPap(f.infr,i)+(x.pap==='Auto de Infração'?'º Auto':'ª Notificação')+' da mesma embarcação · confirmado pelo operador</span>':'')],['Enquadramento'+(x.enq.length>1?'s':''),x.enq.map(function(q){return q===OUT?'Outros: '+esc(x.outro):esc(enqCurto(q))}).join('<br>')],['Medidas',x.med.length?x.med.map(esc).join('<br>'):'<span class="t2">nenhuma</span>']].concat(x.obs?[['Observação',esc(x.obs).replace(/\n/g,'<br>')]]:[]))+'</div>'}).join(''):'<div class="hint" style="margin:0 4px">Nenhuma infração registrada.</div>');
   h+='<div class="lbl">RESUMO DA FICHA</div><div class="card">'+resumoHTML({abord:abm,motivo:f.abordagens?'':f.motivo,obs:f.obs,testes:f.testes,positivos:f.positivos,infr:f.infr})+'</div>';
  }
  if(f.situacao==='Aguardando')h+='<div class="g2" style="position:sticky;bottom:0;background:rgba(242,244,248,.96);padding:10px 0"><button class="btn" style="color:#b3261e;border-color:#f0c4bf" onclick="recusarConf(\''+f.codigo+'\')">Recusar</button><button class="btn pri" onclick="aprovarConf(\''+f.codigo+'\')">Aprovar</button></div>';
@@ -748,7 +748,7 @@ function iniciarCorrecao(){var f=COR.ficha;
   locs:String(f.localidades||'').split(';').map(function(x){return limpaNome(x)}).filter(String),equipe:f.equipe.map(limpaNome),ext:(f.equipeExt||[]).reduce(function(o,n){o[limpaNome(n)]=1;return o},{}),
   saida:f.saida,chegada:f.chegada,chegSeg:!!f.chegSeg,meios:f.meios.map(function(m){return limpaNome(m.nome)}),mext:extDeFicha(f),pins2:(f.pins2||[]).slice(),semMeio:!f.meios.length,md:md,
   abast:f.abast.map(function(x){return {id:uid(),meio:limpaNome(x.meio),comb:x.comb,litros:x.litros,hora:x.hora}}),abord:ab,testes:f.testes,
-  infr:f.infr.map(function(x){return {pap:x.pap,tipo:x.tipo,loc:limpaNome(x.loc),enq:x.enq,outro:x.outro||'',alc:!!x.alc,med:x.med.map(function(t){return MEDIDAS.indexOf(t)}).filter(function(i){return i>=0}),insc:x.insc||'',naoInsc:!!x.naoInsc,desc:x.desc||'',obs:x.obs||'',confDup:!!x.confDup,legado:!x.insc&&!x.naoInsc}}),
+  infr:f.infr.map(function(x){return {pap:x.pap,tipo:x.tipo,loc:limpaNome(x.loc),enq:x.enq,outro:x.outro||'',alc:!!x.alc,med:x.med.map(function(t){return MEDIDAS.indexOf(t)}).filter(function(i){return i>=0}),insc:x.insc||'',naoInsc:!!x.naoInsc,desc:x.desc||'',obs:x.obs||'',confDup:!!x.confDup,confPap:!!x.confPap,legado:!x.insc&&!x.naoInsc}}),
   motivoZero:f.abordagens?'':f.motivo,obsZero:f.abordagens?'':(f.obs||'')};
  S.acoes.push(a);S.cur=a.id;save();ir('acao');toast('Corrija o que for preciso e salve no Resumo.')}
 function desistirCorrecao(id){sheet('<h3>Desistir da correção?</h3><div style="font-size:15.5px">O que foi alterado neste aparelho é descartado. A ficha no sistema continua como estava.</div><div class="g2"><button class="btn" onclick="fecharSheet()">Continuar corrigindo</button><button class="btn red" onclick="S.acoes=S.acoes.filter(function(x){return x.id!==\''+id+'\'});S.cur=null;save();fecharSheet();ir(\'cor\')">Desistir</button></div>')}
@@ -873,7 +873,7 @@ function togNaoInsc(){var d=S.draft.d;d.naoInsc=!d.naoInsc;if(d.naoInsc)d.insc='
  var _pend=pendencias;pendencias=function(a){var p=_pend(a),n=a.infr.filter(semIdent).length;
   if(n)p.push({t:'Falta identificar a embarcação em '+n+' infraç'+(n>1?'ões':'ão')+' (nº de inscrição ou "não inscrita")',s:'Ir para Cadastrar infração',v:'infr'});return p};
  var _pay=payloadAcao;payloadAcao=function(a){var r=_pay(a);
-  r.infr=r.infr.map(function(x,i){var o=a.infr[i];x.insc=o.naoInsc?'':String(o.insc||'').trim();x.naoInsc=!!o.naoInsc;x.desc=o.naoInsc?String(o.desc||'').trim():'';x.confDup=!!o.confDup;if(o.legado&&!chaveInsc(o.insc)&&!o.naoInsc)x.legado=true;return x});
+  r.infr=r.infr.map(function(x,i){var o=a.infr[i];x.insc=o.naoInsc?'':String(o.insc||'').trim();x.naoInsc=!!o.naoInsc;x.desc=o.naoInsc?String(o.desc||'').trim():'';x.confDup=!!o.confDup;x.confPap=!!o.confPap;if(o.legado&&!chaveInsc(o.insc)&&!o.naoInsc)x.legado=true;return x});
   if(REP_OK){r.confirmarRepeticao=true;REP_OK=false}return r};
  // envio recusado por repetição de apreensão/retirada no mesmo dia (outra ficha)
  var _falha=falhaEnvio;falhaEnvio=function(e){if(!(e&&e.erro==='REPETICAO'))return _falha(e);
@@ -1630,7 +1630,7 @@ function resumoHTML(o){var L=function(t,n,sub,forte){return '<div class="rz'+(su
  var ce=enqContagem(o.infr||[]);
  h+='<div class="rzt">Infrações</div>'+(ce.length?ce.map(function(x){return L(x[0]===OUT?'Outros'+(x[2].length?': '+x[2].map(esc).join('; '):''):esc(enqCurto(x[0])),x[1]+' ocorrência'+(x[1]>1?'s':''))}).join(''):'<div class="rzn">Nenhuma.</div>');
  var na=(o.infr||[]).filter(function(x){return x.pap==='Auto de Infração'}).length,nn=(o.infr||[]).filter(function(x){return x.pap==='Notificação'}).length;
- h+='<div class="rzt">Papeletas</div>'+L('Autos de Infração <span class="rzh">(um por embarcação autuada)</span>',na,0,1)+L('Notificações <span class="rzh">(uma por embarcação notificada)</span>',nn,0,1);
+ h+='<div class="rzt">Papeletas</div>'+L('Autos de Infração',na,0,1)+L('Notificações',nn,0,1);
  var med=MEDIDAS.map(function(m,i){return [m,(o.infr||[]).filter(function(x){return (x.med||[]).map(medIdx).indexOf(i)>=0}).length]}),tm=0;med.forEach(function(m){tm+=m[1]});
  h+='<div class="rzt">Medidas administrativas</div>'+med.map(function(m){return L(esc(m[0]),m[1])}).join('')+L('Total de medidas aplicadas',tm,0,1);
  return '<div class="rzw">'+h+'</div>'}
@@ -1804,12 +1804,13 @@ function aplicar16(d){if(d.naoInsc&&!d.isento16){if(d.enq.indexOf(ART16)<0)d.enq
 })();
 function tirar16(){sheet('<h3>Embarcação dispensada de inscrição?</h3><div style="font-size:15.5px">O <b>Art. 16, I</b> (deixar de inscrever a embarcação) entra sozinho quando a embarcação não é inscrita. Retire só se esta embarcação for <b>dispensada de inscrição</b>.</div><div class="g2"><button class="btn" onclick="fecharSheet()">Manter</button><button class="btn red" onclick="var d=S.draft.d;d.isento16=true;d.enq=d.enq.filter(function(e){return e!==ART16});save();fecharSheet();render()">Retirar</button></div>')}
 
-/* ---------- uma papeleta de cada tipo por embarcação na Ação ---------- */
+/* ---------- mais de uma papeleta do mesmo tipo para a mesma embarcação: alerta e confirmação ---------- */
 (function(){var _sal=salvarInf;salvarInf=function(){var a=A(),d=S.draft&&S.draft.d;
  if(d&&!d.naoInsc&&chaveInsc(d.insc)&&d.pap&&d.tipo&&d.loc&&d.enq.length&&!(d.enq.indexOf(OUT)>=0&&!String(d.outro||'').trim())){
   var ja=mesmaInsc(a,d).filter(function(o){return o.x.pap===d.pap&&o.x.tipo===d.tipo})[0];
-  if(ja){var nome=d.pap==='Auto de Infração'?'Auto de Infração':'Notificação',fem=d.pap!=='Auto de Infração';
-   sheet('<h3>'+(fem?'Esta embarcação já tem Notificação':'Esta embarcação já tem Auto de Infração')+'</h3><div style="font-size:15.5px">A inscrição <b>'+esc(String(d.insc).trim().toUpperCase())+'</b> já tem '+(fem?'uma ':'um ')+nome+' nesta Ação (nº '+(ja.i+1)+'). Cada embarcação recebe '+(fem?'uma só Notificação':'um só Auto de Infração')+': os enquadramentos e as medidas desta tela vão para '+(fem?'a':'o')+' que já existe.</div><div class="g2"><button class="btn" onclick="fecharSheet()">Voltar e corrigir</button><button class="btn acc" onclick="juntarPapeleta('+ja.i+')">Juntar '+(fem?'à Notificação':'ao Auto')+' nº '+(ja.i+1)+'</button></div>');return}}
+  if(!ja)d.confPap=false;
+  else if(!d.confPap){var auto=d.pap==='Auto de Infração',ins=esc(String(d.insc).trim().toUpperCase());
+   sheet('<h3>'+(auto?'Esta embarcação já tem Auto de Infração':'Esta embarcação já tem Notificação')+'</h3><div style="font-size:15.5px">A embarcação <b>'+ins+'</b> já tem '+(auto?'um Auto de Infração':'uma Notificação')+' nesta Ação (infração nº '+(ja.i+1)+'). Uma mesma abordagem pode gerar mais de '+(auto?'um Auto':'uma Notificação')+', mas verifique se não é lançamento em duplicidade. Se a infração for da mesma embarcação e do mesmo autuado, junte os enquadramentos na papeleta já lançada.</div><div class="g2"><button class="btn" onclick="fecharSheet()">Voltar e corrigir</button><button class="btn acc" onclick="S.draft.d.confPap=true;fecharSheet();salvarInf()">'+(auto?'Confirmar novo Auto':'Confirmar nova Notificação')+'</button></div>');return}}
  return _sal()}})();
 function juntarPapeleta(i){var a=A(),d=S.draft.d,x=a.infr[i];
  var enq=x.enq.slice();d.enq.forEach(function(q){if(enq.indexOf(q)<0)enq.push(q)});
@@ -2024,6 +2025,12 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
  m.innerHTML='<div class="card" style="margin:16px"><h3 style="margin-top:0">Não foi possível abrir esta tela</h3><div class="hint">As fichas guardadas neste aparelho não foram apagadas. Detalhe para o administrador: '+String(e&&e.message||e).replace(/[<>&]/g,'')+'</div>'
   +(falhas<3?'<button class="btn pri" onclick="try{VIEW=\'main\';S.cur=S.cur}catch(e){};render()">Voltar ao início</button>':'')
   +'<button class="btn" onclick="encerrarSessao(\'Entre de novo com o seu NIP e código.\')">Sair e entrar de novo</button></div>'}}})();
+
+/* ---------- papeleta adicional: ordem na Ação e envio devolvido pelo motor ---------- */
+function ordPap(lista,i){var x=lista[i],c=chaveInsc(x&&x.insc);if(!x||x.naoInsc||!c)return 1;var n=0;for(var j=0;j<=i;j++){var y=lista[j];if(!y.naoInsc&&chaveInsc(y.insc)===c&&y.pap===x.pap)n++}return n}
+function confirmarPapeletas(){var a=A(),vis={};a.infr.forEach(function(x){var c=chaveInsc(x.insc);if(x.naoInsc||!c)return;var k=c+'|'+x.pap;if(vis[k])x.confPap=true;vis[k]=1});save();fecharSheet();enviar()}
+(function(){var _f=falhaEnvio;falhaEnvio=function(e){if(!(e&&e.erro==='PAPELETA'))return _f(e);
+ sheet('<h3>Confira as papeletas</h3><div style="font-size:15.5px">'+esc(e.mensagem||'')+'</div><div style="font-size:15px;margin-top:6px">Se a infração for da mesma embarcação e do mesmo autuado, junte os enquadramentos na papeleta já lançada.</div><div class="g2"><button class="btn" onclick="fecharSheet();ir(\'infr\')">Voltar e corrigir</button><button class="btn acc" onclick="confirmarPapeletas()">Confirmar e enviar</button></div><div class="hint">Os dados continuam salvos neste aparelho.</div>')}})();
 </script>
 </body>
 </html>
