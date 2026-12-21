@@ -1,0 +1,166 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Manual do administrador · Inspeção Naval · CPBA</title><link rel="icon" href="../icone-192.png"><style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#eef1f6;color:#152238;line-height:1.55;font-size:17px}
+header{background:linear-gradient(135deg,#0d2a52,#143a6b);color:#fff;padding:22px 18px 20px}
+header .om{font-size:12px;letter-spacing:.12em;font-weight:700;opacity:.85}header h1{margin:4px 0 2px;font-size:26px}header p{margin:0;opacity:.85;font-size:15px}
+main{max-width:760px;margin:0 auto;padding:12px 14px 50px}
+nav.ind{background:#fff;border-radius:16px;padding:14px 18px;margin:14px 0;box-shadow:0 1px 3px #0001}
+nav.ind b{display:block;font-size:13px;letter-spacing:.08em;color:#5a6a85;margin-bottom:6px}nav.ind a{display:block;color:#143a6b;padding:5px 0;font-weight:600;text-decoration:none}
+section{background:#fff;border-radius:16px;padding:18px 18px 8px;margin:16px 0;box-shadow:0 1px 3px #0001}
+h2{font-size:21px;margin:0 0 10px;color:#0d2a52}h2 .n{display:inline-block;background:#f05a28;color:#fff;border-radius:50%;width:30px;height:30px;text-align:center;line-height:30px;font-size:16px;margin-right:8px}
+h3{font-size:17px;margin:18px 0 6px;color:#0d2a52}
+ol,ul{padding-left:22px}li{margin:4px 0}
+.btn{display:inline-block;background:#e9eef6;border:1px solid #c9d4e4;border-radius:8px;padding:0 7px;font-weight:700;font-size:15px;color:#0d2a52;white-space:nowrap}
+.fig{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:12px 0 16px}
+.fig figure{margin:0;max-width:280px;flex:1 1 220px}.fig img{width:100%;border-radius:14px;border:1px solid #d5dce8;box-shadow:0 2px 8px #0002}
+.fig figcaption{font-size:13px;color:#5a6a85;text-align:center;margin-top:4px}
+.dica{background:#eaf3ff;border-left:4px solid #143a6b;padding:10px 14px;border-radius:8px;margin:12px 0;font-size:16px}
+.atencao{background:#fff1ea;border-left:4px solid #f05a28;padding:10px 14px;border-radius:8px;margin:12px 0;font-size:16px}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0 14px}td,th{border:1px solid #d5dce8;padding:7px 9px;text-align:left;vertical-align:top}th{background:#f3f6fa}
+.cards a{display:block;background:#fff;border-radius:16px;padding:18px;margin:14px 0;text-decoration:none;color:#152238;box-shadow:0 1px 3px #0001;border:2px solid transparent}
+.cards a:hover{border-color:#143a6b}.cards b{font-size:20px;color:#0d2a52;display:block}
+footer{text-align:center;color:#5a6a85;font-size:13px;padding:10px}
+.topo{display:inline-block;margin:4px 0 10px;color:#143a6b;font-weight:600}
+@media print{body{background:#fff}section{box-shadow:none;border:1px solid #ccc;break-inside:avoid-page}.fig figure{max-width:200px}nav.ind{display:none}}
+</style><style>.k{font-family:ui-monospace,Menlo,Consolas,monospace;background:#f3f6fa;border:1px solid #d5dce8;border-radius:6px;padding:0 5px;font-size:15px;white-space:nowrap}</style></head><body>
+<header><div class="om">CAPITANIA DOS PORTOS DA BAHIA</div><h1>Manual do administrador</h1><p>Usuários, cadastros, cópias de segurança, recuperação e atualização do sistema</p></header><main>
+<a class="topo" href="index.html">‹ Todos os manuais</a> · <a class="topo" href="../">Abrir o sistema</a>
+<nav class="ind"><b>NESTE MANUAL</b>
+<a href="#s1">1. O administrador</a><a href="#s2">2. Onde fica cada coisa</a><a href="#s3">3. Usuários e códigos de acesso</a><a href="#s4">4. Cadastros</a><a href="#s5">5. Rotina e alertas</a><a href="#s6">6. Cópias de segurança</a><a href="#s7">7. Recuperação de erros</a><a href="#s8">8. Atualizar o sistema</a><a href="#s9">9. Problemas comuns</a><a href="#s10">10. Passagem para o sucessor</a></nav>
+
+<section id="s1"><h2><span class="n">1</span>O administrador</h2>
+<p>O administrador é quem cuida da <b>planilha</b> do sistema. Na CPBA, é o Capitão dos Portos (perfil <b>Acesso total</b>). Só ele:</p>
+<ul><li>cadastra militares e gera os <b>códigos de acesso</b>;</li><li>mantém os cadastros (PINs, localidades, meios, enquadramentos, destinatários do compilado, mínimos por PIN);</li><li>usa o menu <b>Inspeção Naval</b> da planilha (cópias, restauração, apagar ficha, modo de operação);</li><li>atualiza o sistema quando houver nova versão.</li></ul>
+<div class="atencao"><b>A planilha não é compartilhada com ninguém.</b> Ela fica na conta Google da Capitania usada pelo sistema, e só o administrador a abre. Inspetores, conferentes e corretores trabalham <b>só pela página</b>. Não edite as abas de dados à mão: a planilha avisa antes, e a verificação noturna aponta a diferença.</div>
+<p>Para os perfis da página (inspetor, conferente, corretor, painel), veja os <a href="index.html">outros manuais</a>.</p></section>
+
+<section id="s2"><h2><span class="n">2</span>Onde fica cada coisa</h2>
+<table><tr><th>Parte</th><th>Onde</th><th>Para quê</th></tr>
+<tr><td><b>Página</b> (o sistema que os militares usam)</td><td>GitHub, repositório <b>inspecao-naval</b>, publicado no GitHub Pages</td><td>Formulário, aprovação, correção, estatísticas e manuais</td></tr>
+<tr><td><b>Motor</b></td><td>Apps Script ligado à planilha (na planilha: <b>Extensões › Apps Script</b>)</td><td>Recebe, confere e grava as fichas; envia e-mails</td></tr>
+<tr><td><b>Planilha</b> “Inspeção Naval – CPBA”</td><td>Google Drive da conta do sistema</td><td>Base de dados: fichas, cadastros, auditoria</td></tr>
+<tr><td><b>Arquivos do dia</b> (PDF e CSV)</td><td>Pasta <b>Inspeção Naval – arquivo</b>, ao lado da planilha, por modo, OM, ano e mês</td><td>Registro oficial de cada dia aprovado</td></tr>
+<tr><td><b>Backups</b></td><td>Pasta <b>Backups</b>, ao lado da planilha: <b>Diárias</b>, <b>Mensais</b> e <b>Diário de lançamentos</b></td><td>Recuperação (capítulos 6 e 7)</td></tr>
+<tr><td><b>config.js</b></td><td>No GitHub, junto da página</td><td>Guarda o endereço do motor. Só muda se o motor for implantado do zero</td></tr></table>
+<div class="dica">O endereço do motor aparece em <b>Inspeção Naval › Mostrar endereço do motor</b>. Aberto no navegador, ele mostra a <b>versão</b> do sistema (ex.: <span class="k">"versao":"2.8.6"</span>).</div></section>
+
+<section id="s3"><h2><span class="n">3</span>Usuários e códigos de acesso</h2>
+<h3>Incluir um militar</h3>
+<ol><li>Na planilha, aba <b>Usuários</b>, preencha uma linha nova: <b>Posto / Graduação</b>, <b>Nome de guerra</b>, <b>NIP</b> (só números), <b>OM</b> (<span class="k">CPBA</span>) e <b>Ativo</b> = Sim.</li>
+<li>Marque o perfil nas colunas Sim/Não (tabela abaixo). Para um inspetor comum, deixe todas como Não.</li>
+<li>Clique em qualquer célula da linha do militar e use <b>Inspeção Naval › Gerar código de acesso (militar da linha selecionada)</b>.</li>
+<li>Anote o <b>código de 6 dígitos</b> e entregue ao militar. Ele <b>não aparece de novo</b>: a planilha guarda só uma versão embaralhada.</li></ol>
+<h3>O que cada coluna de perfil faz</h3>
+<table><tr><th>Coluna = Sim</th><th>O militar…</th></tr>
+<tr><td>(nenhuma)</td><td>é <b>inspetor</b>: lança e envia fichas</td></tr>
+<tr><td>Conferente</td><td>aprova ou recusa fichas e envia o compilado do dia</td></tr>
+<tr><td>Corretor</td><td>corrige, cancela ou devolve fichas de qualquer data; vê o painel</td></tr>
+<tr><td>Corretor <b>e</b> Conferente</td><td>além disso, aprova na própria correção (“Salvar e aprovar alterações”)</td></tr>
+<tr><td>Estatísticas</td><td>só consulta o painel de estatísticas</td></tr>
+<tr><td>Consulta por militar</td><td>vê também a consulta por militar no painel (dado pessoal)</td></tr>
+<tr><td>Acesso total (Comandante)</td><td>faz tudo, inclusive lançar fichas de papel com data passada</td></tr>
+<tr><td>Recebe alerta de integridade</td><td>recebe o e-mail da verificação noturna (preencha a coluna <b>E-mail</b>)</td></tr></table>
+<div class="atencao">Quem tem Conferente, Corretor, Estatísticas ou Consulta por militar <b>não lança fichas</b>, a menos que tenha também Acesso total.</div>
+<h3>Esqueceu o código, trocou de função ou saiu da OM</h3>
+<ul><li><b>Esqueceu o código:</b> gere um código novo (mesmo menu). O antigo para de funcionar.</li>
+<li><b>Mudou de função:</b> mude as colunas de perfil. Vale na próxima entrada do militar na página.</li>
+<li><b>Saiu da OM:</b> use <b>Inspeção Naval › Cancelar código de acesso</b> e mude <b>Ativo</b> para Não. <b>Não apague a linha</b>: o nome continua nas fichas que ele lançou.</li>
+<li><b>Entrada bloqueada:</b> depois de 5 tentativas erradas, o NIP fica bloqueado por 15 minutos; com 10 erros no dia, por 24 horas. Peça ao militar que aguarde o prazo.</li></ul></section>
+
+<section id="s4"><h2><span class="n">4</span>Cadastros</h2>
+<p>Os cadastros ficam em abas da planilha. Edite à vontade: a página carrega as mudanças na próxima vez que o militar abrir o sistema. Para tirar um item de uso, mude <b>Ativo</b> para Não (não apague a linha, pois fichas antigas usam o nome).</p>
+<table><tr><th>Aba</th><th>O que contém</th></tr>
+<tr><td><b>PINs</b></td><td>Polos de Inspeção Naval da OM</td></tr>
+<tr><td><b>Localidades por PIN</b></td><td>Localidades de cada PIN. As digitadas pelos inspetores entram sozinhas, com a origem anotada; revise os nomes de vez em quando</td></tr>
+<tr><td><b>Cadastro de meios</b></td><td>Embarcações e viaturas: categoria, nome ou placa, tipo/modelo e combustível (Gasolina ou ODR)</td></tr>
+<tr><td><b>Enquadramentos</b></td><td>Código e descrição; a coluna “Resumo (mais usados)” define o texto curto na lista</td></tr>
+<tr><td><b>Destinatários do compilado</b></td><td>Quem recebe o e-mail do dia (OM, nome, e-mail, Ativo)</td></tr>
+<tr><td><b>Mínimo de idas por PIN</b></td><td>Mínimo por trimestre (um número, ou <b>Diário</b> para o PIN que precisa de presença todo dia) e <b>Válido a partir de</b> (em branco: desde sempre). Para mudar um mínimo, <b>inclua uma linha nova</b> com a nova data, sem apagar a antiga: cada trimestre é avaliado pela regra do seu tempo</td></tr></table>
+<div class="dica">Teste os destinatários com <b>Inspeção Naval › Enviar e-mail de teste para mim</b>: ele confirma que a conta consegue enviar e mostra a cota diária restante.</div></section>
+
+<section id="s5"><h2><span class="n">5</span>Rotina e alertas</h2>
+<ul><li><b>Alerta de integridade</b> (e-mail “Inspeção Naval: alerta de integridade dos dados”): a verificação noturna achou algo estranho, como linhas apagadas, coluna renomeada ou total que não bate. <b>O sistema continua funcionando.</b> Faça <b>Inspeção Naval › Verificar integridade agora</b> para ver a lista e, se preciso, siga o capítulo 7.</li>
+<li><b>Falha da cópia noturna:</b> chega pelo mesmo e-mail. Faça uma cópia manual (capítulo 6) e confira as pastas.</li>
+<li><b>Capacidade:</b> <b>Inspeção Naval › Capacidade da planilha</b> mostra quanto da planilha está ocupado. Acima de 60%, o sistema avisa por e-mail; nesse caso, planeje arquivar os anos antigos.</li>
+<li><b>Auditoria:</b> a aba <b>Auditoria</b> registra códigos gerados, envios (com o tempo gasto), aprovações, correções, cópias e restaurações.</li>
+<li><b>Modo:</b> <b>Inspeção Naval › Ver modo atual</b>. Em <b>OPERAÇÃO</b>, as fichas aprovadas entram na estatística oficial. Não volte ao modo de TREINAMENTO com o sistema em uso: tudo passaria a sair como teste.</li></ul></section>
+
+<section id="s6"><h2><span class="n">6</span>Cópias de segurança</h2>
+<p>O sistema guarda duas coisas:</p>
+<ul><li><b>A cópia (a “fotografia”)</b>: todos os dias, às 02:00, uma cópia completa da planilha vai para <b>Backups › Diárias</b>. Ficam as últimas <b>30</b>. A primeira de cada mês vai também para <b>Backups › Mensais</b>, onde ficam as últimas <b>12</b>.</li>
+<li><b>O diário de lançamentos (o “caderno”)</b>: cada envio, aprovação, correção e cancelamento é anotado na hora, com quem fez e quando. Ele cobre o que acontece entre uma cópia e outra.</li></ul>
+<h3>Conferir que está funcionando</h3>
+<ol><li>Na planilha: <b>Inspeção Naval › Fazer cópia de segurança agora</b>. A mensagem deve dizer “cópia diária feita” e “Integridade: tudo certo”.</li>
+<li>No Google Drive, abra <b>Backups › Diárias</b> e veja a cópia com a data e a hora de agora.</li>
+<li>No Apps Script, clique no ícone de <b>relógio (Acionadores)</b>, na barra da esquerda. Deve existir o acionador <b>backupNoturno</b>, diário, entre 2h e 3h. Se não existir, rode <b>Inspeção Naval › Instalar / atualizar estrutura</b>.</li></ol>
+<div class="dica">Faça uma cópia manual antes de qualquer mudança grande: atualização do sistema, limpeza de cadastros, restauração.</div></section>
+
+<section id="s7"><h2><span class="n">7</span>Recuperação de erros</h2>
+<h3>Primeiro, escolha o remédio certo</h3>
+<table><tr><th>O que aconteceu</th><th>O que fazer</th></tr>
+<tr><td>Uma ou algumas fichas com dados errados (mesmo aprovadas)</td><td><b>Corrigir pela página</b>: Correção de fichas › Abrir ficha › <b>Corrigir esta ficha</b> (veja o <a href="corretor.html">manual do corretor</a>)</td></tr>
+<tr><td>Ficha que não deveria existir (duplicada, lançada por engano)</td><td><b>Cancelar ficha</b> pela página: sai das estatísticas, o registro fica</td></tr>
+<tr><td>Ficha que precisa sumir de vez (ex.: teste lançado em operação)</td><td>Aba Fichas, clique na linha › <b>Inspeção Naval › Apagar ficha definitivamente</b> (pede para digitar o código; não tem volta)</td></tr>
+<tr><td>Um dia inteiro errado, sem nada a aproveitar</td><td><b>Restaurar</b> com os dois horários iguais (exemplo 1)</td></tr>
+<tr><td>A planilha estragou: linhas apagadas, colunas mexidas, dados que ninguém lançou</td><td><b>Restaurar até agora</b> (exemplo 3)</td></tr></table>
+<div class="atencao">Lançamento errado do operador quase sempre se resolve com <b>correção</b>. A restauração apaga as fichas do período, e elas teriam de ser lançadas de novo: depois do envio, os celulares não guardam mais os dados.</div>
+<h3>Como a restauração funciona</h3>
+<p>O sistema pega a <b>fotografia</b> (cópia) mais recente antes do <b>momento seguro</b> e <b>reaplica</b>, isto é, refaz um a um os lançamentos anotados no <b>caderno</b> (diário) desde a fotografia, <b>até o horário que você indicar</b>. Ele pergunta três coisas:</p>
+<ol><li><b>Momento seguro:</b> quando a base ainda estava certa, no formato <span class="k">AAAA-MM-DD HH:MM</span>.</li>
+<li><b>Reaplicar até quando:</b> até onde refazer os lançamentos. <b>Em branco = até agora.</b></li>
+<li><b>Fichas que não devem ser reaplicadas:</b> códigos a pular, separados por vírgula. Em branco = nenhum.</li></ol>
+<h3>Passo a passo</h3>
+<ol><li><b>Simule:</b> <b>Inspeção Naval › Simular restauração (não altera nada)…</b>. O relatório mostra a cópia usada, quantas linhas cada aba terá e quais fichas mudam.</li>
+<li>Se o relatório estiver de acordo, <b>restaure</b>: <b>Inspeção Naval › Restaurar a partir de uma data…</b>, com as mesmas respostas.</li>
+<li>Quando perguntar sobre os <b>cadastros</b>, responda <b>Não</b> (os cadastros ficam como estão hoje).</li>
+<li>Confirme. <b>Antes de mudar qualquer coisa, o sistema faz uma cópia do estado atual</b>: até a restauração pode ser desfeita, restaurando a partir dessa cópia.</li>
+<li>Depois, refaça o arquivo de cada dia afetado: <b>Inspeção Naval › Refazer arquivo do dia…</b> (ex.: <span class="k">23/12/2026 CPBA</span>).</li>
+<li>E-mails do compilado já enviados não mudam: se for o caso, avise os destinatários ou reenvie o compilado pela página.</li></ol>
+<h3>Exemplo 1: o dia 21 saiu todo errado; até o dia 20 está certo</h3>
+<table><tr><th>Pergunta</th><th>Resposta</th></tr><tr><td>Momento seguro</td><td><span class="k">2026-12-20 23:59</span></td></tr><tr><td>Reaplicar até</td><td><span class="k">2026-12-20 23:59</span> (o <b>mesmo</b> horário)</td></tr><tr><td>Fichas a pular</td><td>em branco</td></tr></table>
+<p>Resultado: tudo até o fim do dia 20 fica como estava; tudo do dia 21 desaparece.</p>
+<div class="atencao">Neste caso, <b>não deixe o “reaplicar até” em branco</b>: em branco é “até agora”, e os lançamentos errados do dia 21 voltariam.</div>
+<h3>Exemplo 2: percebido no dia 23; o dia 21 está errado e o dia 22 está certo</h3>
+<p><b>Melhor caminho: corrigir pela página</b> as fichas de 21 (ou cancelar as que não deveriam existir). Os dias 20 e 22 não são tocados.</p>
+<p>Se preferir restaurar: anote na aba <b>Fichas</b> os códigos de todas as fichas do dia 21 (terminam em <span class="k">-20261221-01</span>, <span class="k">-02</span>…) e responda:</p>
+<table><tr><th>Pergunta</th><th>Resposta</th></tr><tr><td>Momento seguro</td><td><span class="k">2026-12-20 23:59</span></td></tr><tr><td>Reaplicar até</td><td>em branco (até agora, para manter os dias 22 e 23)</td></tr><tr><td>Fichas a pular</td><td>os códigos do dia 21, separados por vírgula</td></tr></table>
+<p>Resultado: dias 20, 22 e 23 mantidos; dia 21 apagado. As fichas do dia 21 precisam ser lançadas de novo, certas, em <b>LANÇAR FICHA (ACESSO TOTAL)</b>, que aceita data passada.</p>
+<h3>Exemplo 3: a planilha estragou (alguém apagou linhas às 15h do dia 22)</h3>
+<table><tr><th>Pergunta</th><th>Resposta</th></tr><tr><td>Momento seguro</td><td><span class="k">2026-12-22 14:59</span></td></tr><tr><td>Reaplicar até</td><td>em branco (até agora)</td></tr><tr><td>Fichas a pular</td><td>em branco</td></tr></table>
+<p>Resultado: a base volta ao estado certo e todos os lançamentos legítimos feitos depois são refeitos. O estrago, que não passou pelo sistema, não está no diário e não volta.</p>
+<h3>Reprocessar fichas pelo envio original</h3>
+<p><b>Inspeção Naval › Reprocessar fichas pelo envio original…</b> regrava fichas a partir do que o celular enviou. Use só se uma versão do motor gravou fichas errado e já foi corrigida.</p></section>
+
+<section id="s8"><h2><span class="n">8</span>Atualizar o sistema</h2>
+<p>Uma nova versão traz o <b>motor</b> (arquivo de texto para colar no Apps Script) e/ou arquivos da <b>página</b> (para enviar ao GitHub). Faça antes uma cópia de segurança (capítulo 6).</p>
+<h3>Motor</h3>
+<ol><li>Na planilha: <b>Extensões › Apps Script</b>.</li>
+<li>Clique dentro do código, aperte <b>Ctrl+A</b> (no Mac, Cmd+A) e <b>Delete</b>. Cole o conteúdo novo e salve com <b>Ctrl+S</b>.</li>
+<li>Se a versão criar colunas novas, volte à planilha e rode <b>Inspeção Naval › Instalar / atualizar estrutura</b>. Se o Google pedir autorização, aceite com a conta do sistema.</li>
+<li>No Apps Script: botão azul <b>Implantar › Gerenciar implantações</b> › ícone de <b>lápis</b> › em Versão, escolha <b>Nova versão</b> › <b>Implantar</b>. Sem este passo, a página continua usando a versão antiga.</li>
+<li>Abra o endereço do motor no navegador e confira a versão.</li></ol>
+<h3>Página (GitHub)</h3>
+<ol><li>Entre no GitHub com a conta do sistema e abra o repositório <b>inspecao-naval</b>.</li>
+<li>Para um arquivo da pasta principal (ex.: <b>index.html</b>): acima da lista de arquivos, à direita, <b>Add file › Upload files</b>. Clique no link azul <b>choose your files</b> (não arraste o arquivo: solto fora da área, o navegador só o abre), escolha o arquivo e role até o fim: botão verde <b>Commit changes</b>.</li>
+<li>Para um arquivo de subpasta (ex.: <b>manual/inspetor.html</b>): clique primeiro na pasta <b>manual</b> e faça o mesmo de dentro dela.</li>
+<li>O nome precisa ser <b>exatamente igual</b> ao do arquivo que será substituído. Se o arquivo baixou como “index (1).html”, renomeie antes.</li>
+<li><b>Nunca</b> envie nem apague o <b>config.js</b>.</li>
+<li>Espere cerca de 1 minuto e recarregue a página do sistema com <b>Ctrl+Shift+R</b> (no Mac, Cmd+Shift+R).</li></ol></section>
+
+<section id="s9"><h2><span class="n">9</span>Problemas comuns</h2>
+<table><tr><th>Problema</th><th>O que fazer</th></tr>
+<tr><td>Tela em branco ou “Não foi possível abrir esta tela”</td><td>Recarregar (Ctrl+Shift+R). Persistindo, <b>Sair e entrar de novo</b>. As fichas guardadas no celular não se perdem</td></tr>
+<tr><td>“Enviando…” demorado</td><td>O sistema espera até 1 minuto e tenta de novo sozinho, sem duplicar a ficha. Se ainda falhar, a ficha continua no celular: tente mais tarde. O tempo de cada envio fica na Auditoria</td></tr>
+<tr><td>Compilado não chegou</td><td>Confira a aba <b>Destinatários do compilado</b> (Ativo = Sim, e-mail certo) e a cota com <b>Enviar e-mail de teste para mim</b>. Peça para olhar o spam</td></tr>
+<tr><td>Militar não consegue entrar</td><td>Confira NIP e <b>Ativo</b> na aba Usuários; gere um código novo; se estiver bloqueado, aguarde o prazo (capítulo 3)</td></tr>
+<tr><td>Militar não vê um botão (ex.: Aprovação)</td><td>Confira as colunas de perfil (capítulo 3); ele deve sair e entrar de novo</td></tr>
+<tr><td>PIN, localidade ou meio não aparece</td><td>Confira <b>Ativo</b> = Sim e a <b>OM</b> na aba do cadastro</td></tr>
+<tr><td>Página não mostra a mudança feita no GitHub</td><td>Aguarde 1 a 2 minutos e recarregue com Ctrl+Shift+R</td></tr></table></section>
+
+<section id="s10"><h2><span class="n">10</span>Passagem para o sucessor</h2>
+<ol><li><b>Contas:</b> entregue as senhas da conta Google do sistema (dona da planilha, do motor e do Drive) e da conta do GitHub. Recomenda-se trocar as senhas na passagem.</li>
+<li><b>Usuários:</b> na aba Usuários, inclua o novo Comandante com <b>Acesso total</b> = Sim, <b>E-mail</b> e <b>Recebe alerta de integridade</b> = Sim, e gere o código dele. Para o Comandante que sai: <b>Cancelar código de acesso</b> e <b>Ativo</b> = Não (não apague a linha).</li>
+<li><b>Destinatários do compilado:</b> atualize nomes e e-mails.</li>
+<li><b>Cópias:</b> confira o acionador <b>backupNoturno</b> e faça uma cópia manual (capítulo 6).</li>
+<li><b>Ensaio:</b> o sucessor roda <b>Simular restauração</b> com um horário qualquer de hoje, só para conhecer o relatório (não altera nada).</li>
+<li><b>Manuais:</b> mostre esta página e os <a href="index.html">manuais</a> dos demais perfis.</li></ol></section>
+<footer>Sistema de Controle de Inspeções Navais · CPBA · manual do administrador</footer></main></body></html>
