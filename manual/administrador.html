@@ -46,20 +46,22 @@ footer{text-align:center;color:#5a6a85;font-size:13px;padding:10px}
 <section id="s3"><h2><span class="n">3</span>Usuários e códigos de acesso</h2>
 <h3>Incluir um militar</h3>
 <ol><li>Na planilha, aba <b>Usuários</b>, preencha uma linha nova: <b>Posto / Graduação</b>, <b>Nome de guerra</b>, <b>NIP</b> (só números), <b>OM</b> (<span class="k">CPBA</span>) e <b>Ativo</b> = Sim.</li>
-<li>Marque o perfil nas colunas Sim/Não (tabela abaixo). Para um inspetor comum, deixe todas como Não.</li>
+<li>Marque os direitos nas colunas Sim/Não (tabela abaixo). Para um inspetor comum: <b>Preenche fichas = Sim</b> e as demais Não.</li>
 <li>Clique em qualquer célula da linha do militar e use <b>Inspeção Naval › Gerar código de acesso (militar da linha selecionada)</b>.</li>
 <li>Anote o <b>código de 6 dígitos</b> e entregue ao militar. Ele <b>não aparece de novo</b>: a planilha guarda só uma versão embaralhada.</li></ol>
 <h3>O que cada coluna de perfil faz</h3>
-<table><tr><th>Coluna = Sim</th><th>O militar…</th></tr>
-<tr><td>(nenhuma)</td><td>é <b>inspetor</b>: lança e envia fichas</td></tr>
-<tr><td>Conferente</td><td>aprova ou recusa fichas e envia o compilado do dia</td></tr>
-<tr><td>Corretor</td><td>corrige, cancela ou devolve fichas de qualquer data; vê o painel</td></tr>
-<tr><td>Corretor <b>e</b> Conferente</td><td>além disso, aprova na própria correção (“Salvar e aprovar alterações”)</td></tr>
-<tr><td>Estatísticas</td><td>só consulta o painel de estatísticas</td></tr>
-<tr><td>Consulta por militar</td><td>vê também a consulta por militar no painel (dado pessoal)</td></tr>
-<tr><td>Acesso total (Comandante)</td><td>faz tudo, inclusive lançar fichas de papel com data passada</td></tr>
-<tr><td>Recebe alerta de integridade</td><td>recebe o e-mail da verificação noturna (preencha a coluna <b>E-mail</b>)</td></tr></table>
-<div class="atencao">Quem tem Conferente, Corretor, Estatísticas ou Consulta por militar <b>não lança fichas</b>, a menos que tenha também Acesso total.</div>
+<p>Cada <b>Sim</b> soma um direito. Um militar pode ter vários.</p>
+<table><tr><th>Coluna = Sim</th><th>Dá direito a</th></tr>
+<tr><td>Preenche fichas</td><td>lançar e enviar fichas (Ação de IN e "Não houve IN") — <b>exceto se também for Conferente</b>: o conferente nunca preenche</td></tr>
+<tr><td>Conferente</td><td>aprovar ou recusar fichas e enviar o compilado do dia</td></tr>
+<tr><td>Corretor</td><td>corrigir, <b>cancelar</b> ou devolver fichas de qualquer data; vê o painel e a consulta por militar</td></tr>
+<tr><td>Corretor <b>e</b> Conferente</td><td>além disso, aprova na própria correção (“Salvar e aprovar alterações”) e reenvia o compilado; a tela de abertura mostra Aprovação, Correção e Estatísticas</td></tr>
+<tr><td>Estatísticas</td><td>ver o painel de estatísticas</td></tr>
+<tr><td>Consulta por militar</td><td>ver o painel e, nele, a consulta por militar (dado pessoal)</td></tr>
+<tr><td>Acesso total (Comandante)</td><td>tudo, inclusive lançar fichas de papel com data passada</td></tr>
+<tr><td>Recebe alerta de integridade</td><td>receber o e-mail da verificação noturna (preencha a coluna <b>E-mail</b>)</td></tr></table>
+<p>Exemplos: inspetor que também vê o painel = <b>Preenche fichas</b> e <b>Estatísticas</b>; chefe que confere e corrige = <b>Conferente</b> e <b>Corretor</b>; corretor que também lança = <b>Corretor</b> e <b>Preenche fichas</b>.</p>
+<div class="atencao"><b>Preenche fichas em branco:</b> vale a regra antiga (lança só quem não tem nenhum outro perfil). Ao rodar <b>Inspeção Naval › Instalar / atualizar estrutura</b>, o sistema preenche a coluna com a situação de cada um; depois, ajuste à vontade.</div>
 <h3>Esqueceu o código, trocou de função ou saiu da OM</h3>
 <ul><li><b>Esqueceu o código:</b> gere um código novo (mesmo menu). O antigo para de funcionar.</li>
 <li><b>Mudou de função:</b> mude as colunas de perfil. Vale na próxima entrada do militar na página.</li>
@@ -74,6 +76,7 @@ footer{text-align:center;color:#5a6a85;font-size:13px;padding:10px}
 <tr><td><b>Cadastro de meios</b></td><td>Embarcações e viaturas: categoria, nome ou placa, tipo/modelo e combustível (Gasolina ou ODR)</td></tr>
 <tr><td><b>Enquadramentos</b></td><td>Código e descrição; a coluna “Resumo (mais usados)” define o texto curto na lista</td></tr>
 <tr><td><b>Destinatários do compilado</b></td><td>Quem recebe o e-mail do dia (OM, nome, e-mail, Ativo)</td></tr>
+<tr><td><b>Localidades: "Outra localidade… (não listada)"</b></td><td>Em cada PIN, uma linha cujo nome comece com <b>Outra localidade</b> (ex.: <i>Outra localidade da BTS (não listada)</i>) é o botão que abre a digitação de localidades novas na página. Ela não vira localidade de nenhuma ficha. Se faltar num PIN, a página mostra o botão assim mesmo</td></tr>
 <tr><td><b>Mínimo de idas por PIN</b></td><td>Mínimo por trimestre (um número, ou <b>Diário</b> para o PIN que precisa de presença todo dia) e <b>Válido a partir de</b> (em branco: desde sempre). Para mudar um mínimo, <b>inclua uma linha nova</b> com a nova data, sem apagar a antiga: cada trimestre é avaliado pela regra do seu tempo</td></tr></table>
 <div class="dica">Teste os destinatários com <b>Inspeção Naval › Enviar e-mail de teste para mim</b>: ele confirma que a conta consegue enviar e mostra a cota diária restante.</div></section>
 
@@ -135,6 +138,7 @@ footer{text-align:center;color:#5a6a85;font-size:13px;padding:10px}
 <h3>Motor</h3>
 <ol><li>Na planilha: <b>Extensões › Apps Script</b>.</li>
 <li>Clique dentro do código, aperte <b>Ctrl+A</b> (no Mac, Cmd+A) e <b>Delete</b>. Cole o conteúdo novo e salve com <b>Ctrl+S</b>.</li>
+<li><b>Atualize primeiro o motor, depois a página.</b> Uma página nova falando com um motor antigo pode perder dados novos (ex.: números de inscrição).</li>
 <li>Se a versão criar colunas novas, volte à planilha e rode <b>Inspeção Naval › Instalar / atualizar estrutura</b>. Se o Google pedir autorização, aceite com a conta do sistema.</li>
 <li>No Apps Script: botão azul <b>Implantar › Gerenciar implantações</b> › ícone de <b>lápis</b> › em Versão, escolha <b>Nova versão</b> › <b>Implantar</b>. Sem este passo, a página continua usando a versão antiga.</li>
 <li>Abra o endereço do motor no navegador e confira a versão.</li></ol>
