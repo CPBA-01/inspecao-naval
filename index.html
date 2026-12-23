@@ -174,14 +174,20 @@ var CURTO={};MAIS.forEach(function(m){CURTO[m[0]]=m[1]});CURTO[ALC]='embriaguez 
 var DESC={};DADOS.enq.forEach(function(e){DESC[e[0]]=e[1]});
 function enqCurto(c){var d=CURTO[c]||(DESC[c]||'');if(!CURTO[c]&&d.length>42)d=d.slice(0,40).replace(/\s+\S*$/,'')+'…';return c.replace('RLESTA ','')+' · '+d.charAt(0).toLowerCase()+d.slice(1)}
 var MILITARES_PROTO=['1ºSG SILVA','1ºSG NUNES','2ºSG LIMA','2ºSG ALVES','3ºSG ROCHA','3ºSG PEREIRA','CB SOUZA','CB MELO','CB DIAS','CB NUNES','MN COSTA','MN REIS','MN ALVES','MN BRITO'];
-var MILITARES=[],NIPS={},EU='';
+var MILITARES=[],NIPS={},POSTOS={},EU='';
+/* 2.8.8 — militar exibido como POSTO NIP NOME (o nome continua sendo a chave interna) */
+function nipFmt(v){var d=String(v||'').replace(/\D/g,'');if(d.length===7)d='0'+d;return d.length===8?d.slice(0,2)+'.'+d.slice(2,6)+'.'+d.slice(6):''}
+function milRot(k,nip,ext){k=String(k||'');var a=null;try{a=A()}catch(e){}
+ if(ext===undefined)ext=!!(a&&a.ext&&a.ext[k]);if(ext)return k;
+ if(nip===undefined)nip=NIPS[k]||(a&&a.nips&&a.nips[k])||'';var f=nipFmt(nip);if(!f)return k;
+ var p=POSTOS[k],i=(p&&k.indexOf(p+' ')===0)?p.length:k.indexOf(' ');return i>0?k.slice(0,i)+' '+f+' '+k.slice(i+1):f+' '+k}
 function limpaNome(t){return String(t||'').replace(/['"\\]/g,'’').trim()}
 function aplicarCad(){if(!SESS)return;var c=SESS.cad||{};
  DADOS={pins:c.pins||[],locs:{},meios:(c.meios||[]).map(function(m){return [m[0],limpaNome(m[1]),m[2],m[3]]}),comb:c.comb||['Gasolina','ODR'],enq:c.enq||[]};
  Object.keys(c.locs||{}).forEach(function(p){DADOS.locs[p]=c.locs[p].map(limpaNome)});
  if(c.tipos)TIPOS=c.tipos;if(c.medidas)MEDIDAS=c.medidas;if(c.motSemIN)MOT_SEMIN=c.motSemIN;if(c.motZero)MOT_ZERO=c.motZero;
- MILITARES=[];NIPS={};(c.militares||[]).forEach(function(m){var n=limpaNome(m.nome);MILITARES.push(n);NIPS[n]=m.nip});
- EU=limpaNome(SESS.usuario.nome);if(MILITARES.indexOf(EU)<0)MILITARES.unshift(EU);NIPS[EU]=SESS.usuario.nip;
+ MILITARES=[];NIPS={};POSTOS={};(c.militares||[]).forEach(function(m){var n=limpaNome(m.nome);MILITARES.push(n);NIPS[n]=m.nip;if(m.posto)POSTOS[n]=limpaNome(m.posto)});
+ EU=limpaNome(SESS.usuario.nome);if(MILITARES.indexOf(EU)<0)MILITARES.unshift(EU);NIPS[EU]=SESS.usuario.nip;if(SESS.usuario.posto)POSTOS[EU]=limpaNome(SESS.usuario.posto);
  var mais=DADOS.enq.filter(function(e){return e[2]&&e[0]!==ALC});if(mais.length)MAIS=mais.map(function(e){return [e[0],e[2]]});
  CURTO={};MAIS.forEach(function(m){CURTO[m[0]]=m[1]});CURTO[ALC]='embriaguez (alcoolemia positiva)';
  DESC={};DADOS.enq.forEach(function(e){DESC[e[0]]=e[1]});
@@ -359,7 +365,7 @@ TELAS.info=function(){var a=A();
    +'<div class="row" id="lnov" style="display:none;margin-top:8px"><input class="in" id="lnovi" placeholder="Nome da localidade" style="flex:1"><button class="btn pri sm" onclick="var v=$(\'lnovi\').value.trim();if(v)addLoc(v)">Incluir</button></div>'
    :'<div class="hint">Escolha o PIN primeiro: a lista mostra as localidades dele.</div>')+'</div>'
  +'<div><label>Equipe · '+a.equipe.length+' militar'+(a.equipe.length>1?'es':'')+'</label><div class="box">'
- +a.equipe.map(function(m,i){return '<div class="row ln" style="min-height:54px"><span style="flex:1"><b>'+esc(m)+'</b>'+(m===RESPA()?'<span class="t2" style="display:block">Você · responsável pelo envio</span>':'')+'</span>'+(m===RESPA()?'':'<button class="lnk r" style="font-size:20px;padding:6px 10px" onclick="remEq('+i+')" aria-label="Remover">×</button>')+'</div>'}).join('')
+ +a.equipe.map(function(m,i){return '<div class="row ln" style="min-height:54px"><span style="flex:1"><b>'+esc(milRot(m))+'</b>'+(m===RESPA()?'<span class="t2" style="display:block">Você · responsável pelo envio</span>':'')+'</span>'+(m===RESPA()?'':'<button class="lnk r" style="font-size:20px;padding:6px 10px" onclick="remEq('+i+')" aria-label="Remover">×</button>')+'</div>'}).join('')
  +'</div>'+'<button class="btn" style="margin-top:8px" onclick="EQSEL=[];EQBUSCA=\'\';ir(\'equipe\')">+ Adicionar militar</button>'
  +'<div class="hint" style="margin-top:6px">Quem entrou com o código é o responsável pelo envio e já faz parte da equipe.</div></div></div>'
  +'<div class="card col"><div class="g2"><div><label>Hora de saída</label><input class="in" type="time" value="'+a.saida+'" onchange="setA(\'saida\',this.value,1)"></div><div><label>Hora de chegada</label><input class="in" type="time" value="'+a.chegada+'" onchange="setA(\'chegada\',this.value,1)"></div></div>'
@@ -370,7 +376,7 @@ function setA(k,v,r){var a=A();a[k]=v;if(k==='chegada'||k==='saida'){if(!(a.said
 function setPin(v){var a=A();if(a.pin!==v){a.locs=[]}a.pin=v;save();render()}
 function addLoc(l){var a=A();if(a.locs.indexOf(l)<0)a.locs.push(l);save();render()}
 function remLoc(i){A().locs.splice(i,1);save();render()}
-function remEq(i){var a=A(),m=a.equipe[i];sheet('<h3>Retirar da equipe?</h3><div style="font-size:16px"><b>'+esc(m)+'</b> sai da equipe desta Ação.</div><div class="g2"><button class="btn" onclick="fecharSheet()">Voltar</button><button class="btn red" onclick="A().equipe.splice('+i+',1);save();fecharSheet();render()">Retirar</button></div>')}
+function remEq(i){var a=A(),m=a.equipe[i];sheet('<h3>Retirar da equipe?</h3><div style="font-size:16px"><b>'+esc(milRot(m))+'</b> sai da equipe desta Ação.</div><div class="g2"><button class="btn" onclick="fecharSheet()">Voltar</button><button class="btn red" onclick="A().equipe.splice('+i+',1);save();fecharSheet();render()">Retirar</button></div>')}
 
 /* ---------- equipe ---------- */
 var EQSEL=[],EQBUSCA='';
@@ -543,7 +549,7 @@ function tentarEnvio(){var p=pendencias(A());if(!p.length){confirmarEnvio();retu
  sheet('<h3>Antes de enviar, falta:</h3>'+p.map(function(x){return '<button class="pend" onclick="fecharSheet();'+(x.v?'ir(\''+x.v+'\')':'var e=document.getElementById(\'motz\');if(e)e.scrollIntoView({block:\'center\',behavior:\'smooth\'})')+'"><span style="flex:1"><span class="t1" style="display:block;color:#8a2a0b">'+esc(x.t.replace('Nenhuma abordagem: escolha o motivo abaixo','Motivo de nenhuma abordagem'))+'</span><span class="t2" style="display:block;color:#1d4f8f;font-weight:700;text-decoration:underline;text-underline-offset:3px">'+(x.v?x.s:'Ir para o motivo, aqui no Resumo')+'</span></span><span style="font-size:22px;color:#8a2a0b">›</span></button>'}).join('')+'<button class="btn" onclick="fecharSheet()">Fechar</button>')}
 function fichaHTML(a){var lt=litros(a);
  return '<h4>Informações gerais</h4><div class="kv"><span>OM</span>CPBA<span>Data</span>'+br(a.data)+'<span>PIN</span>'+esc(a.pin)+'<span>Localidades</span>'+esc(a.locs.join(', '))+'<span>Saída / chegada</span>'+a.saida+' / '+a.chegada+(a.chegSeg?' (dia seguinte)':'')+'</div>'
- +'<h4>Equipe ('+a.equipe.length+')</h4><div>'+a.equipe.map(esc).join(' · ')+'</div>'
+ +'<h4>Equipe ('+a.equipe.length+')</h4><div>'+a.equipe.map(function(m){return esc(milRot(m))}).join(' · ')+'</div>'
  +'<h4>Meios</h4>'+a.meios.map(function(m){var mi=meioInfo(m)||[],d=(a.md||{})[m]||{};return '<div>'+esc(meioTxt(m))+' · '+(mi[0]==='Viatura'?'odômetro '+d.ks+' → '+d.kc+' = <b>'+kmRod(d)+' km</b>':'<b>'+horas(totMin(d))+' h</b> de funcionamento do motor'+((d.ciclos||[]).length?' ('+d.ciclos.map(function(c){return c.p+'–'+c.c}).join(', ')+')':''))+'</div>'}).join('')+(a.abast.length?'<div class="t2">Abastecimentos ('+a.abast.length+'): '+a.abast.map(function(x){return x.hora+' '+esc(x.meio)+' '+x.litros+' L'}).join(' · ')+' · total '+Object.keys(lt).map(function(k){return k+' '+lt[k]+' L'}).join(', ')+'</div>':'')
  +'<h4>Abordagens ('+totAb(a)+')</h4><div>'+(TIPOS.filter(function(t){return a.abord[t]}).map(function(t){return tc(t)+' '+a.abord[t]}).join(' · ')||'Nenhuma. Motivo: '+esc(a.motivoZero)+(a.obsZero?' ('+esc(a.obsZero)+')':''))+'</div><div class="t2">Testes de alcoolemia: '+a.testes+' ('+positivos(a)+' positivo'+(positivos(a)!==1?'s':'')+')</div>'
  +'<h4>Infrações ('+a.infr.length+')</h4>'+(a.infr.length?a.infr.map(function(x,i){return '<div style="padding:6px 0;border-bottom:1px solid #eef1f5"><b>'+(i+1)+'. '+x.pap+'</b> · '+esc(x.loc)+(x.alc?' · <b style="color:#b3261e">alcoolemia positiva</b>':'')+'<div><b>'+tc(x.tipo)+'</b> · '+identEmb(x)+'</div><div>'+x.enq.map(function(e){return e===OUT?'Outros: '+esc(x.outro):esc(enqCurto(e))}).join('<br>')+'</div>'+(x.med.length?'<div class="t2">'+x.med.map(function(m){return MEDIDAS[m]}).join('; ')+'</div>':'')+'</div>'}).join(''):'<div>Nenhuma.</div>')
@@ -590,14 +596,14 @@ TELAS.semin=function(){var s=S.semin;if(!s){abrirSemIN();return ''}
  var h=ctxSem()+'<main><div class="ttl">Não houve Inspeção Naval no dia de hoje</div><div class="hint" style="margin:-4px 2px 0">Use quando a equipe saiu, mas não houve Inspeção Naval. Conta como ida ao PIN e como dia de missão dos militares.</div>'
  +'<div class="card col"><div><label>Data</label><input class="in" disabled value="'+br(s.data)+' · hoje (fixa)"><div class="hint" style="margin-top:4px">Para um dia anterior, fale com o Chefe do Departamento de Segurança do Tráfego Aquaviário.</div></div>'
  +'<div id="sel-pin"><label>Polo de Inspeção Naval</label><select class="in" onchange="S.semin.pin=this.value;save();render()"><option value="">Escolha o PIN</option>'+DADOS.pins.map(function(p){return '<option'+(p===s.pin?' selected':'')+'>'+p+'</option>'}).join('')+'</select>'+(ja?'<div class="erro" style="margin-top:6px">Já foi enviado hoje um registro sem IN para este PIN. Só um por PIN e por dia.</div>':'')+'</div>'
- +'<div><label>Equipe · '+s.equipe.length+' militar'+(s.equipe.length>1?'es':'')+'</label><div class="box">'+s.equipe.map(function(m,i){return '<div class="row ln" style="min-height:54px"><span style="flex:1"><b>'+esc(m)+'</b>'+(m===RESPA()?'<span class="t2" style="display:block">Você · responsável pelo envio</span>':'')+'</span>'+(m===RESPA()?'':'<button class="lnk r" style="font-size:20px;padding:6px 10px" onclick="S.semin.equipe.splice('+i+',1);save();render()">×</button>')+'</div>'}).join('')+'</div>'
+ +'<div><label>Equipe · '+s.equipe.length+' militar'+(s.equipe.length>1?'es':'')+'</label><div class="box">'+s.equipe.map(function(m,i){return '<div class="row ln" style="min-height:54px"><span style="flex:1"><b>'+esc(milRot(m))+'</b>'+(m===RESPA()?'<span class="t2" style="display:block">Você · responsável pelo envio</span>':'')+'</span>'+(m===RESPA()?'':'<button class="lnk r" style="font-size:20px;padding:6px 10px" onclick="S.semin.equipe.splice('+i+',1);save();render()">×</button>')+'</div>'}).join('')+'</div>'
  +'<button class="btn" style="margin-top:8px" onclick="eqSemIN()">+ Adicionar militar</button></div></div>'
  +'<div class="card" id="sel-mot"><span class="lb">Motivo</span>'+MOT_SEMIN.map(function(m){return '<div class="ln">'+ck(s.motivo===m,m,'S.semin.motivo=\''+m+'\';save();render()',true)+'</div>'}).join('')
  +'<div style="margin-top:12px"><label>Observação (opcional)</label><textarea class="in" placeholder="Ex.: mar de 2,5 m, aviso de mau tempo da Marinha" oninput="S.semin.obs=this.value;save()">'+esc(s.obs)+'</textarea></div></div>'
  +'<button class="btn acc big" onclick="tentarSemIN()">REVISAR E ENVIAR</button>'
  +'<button class="btn" style="color:#5b6779" onclick="ir(\'main\')">Voltar à tela de abertura</button><div class="hint" style="text-align:center;margin-top:-4px">O que já foi preenchido fica salvo neste aparelho.</div></main>';return h};
 function eqSemIN(){var s=S.semin;var livres=MILITARES.filter(function(m){return s.equipe.indexOf(m)<0});SEQSEL=[];
- var draw=function(){sheet('<h3>Adicionar militar</h3><div class="card" style="padding:0 14px">'+livres.map(function(m){return '<div class="ln">'+ck(SEQSEL.indexOf(m)>=0,'<b>'+m+'</b>','var i=SEQSEL.indexOf(\''+m+'\');if(i>=0)SEQSEL.splice(i,1);else SEQSEL.push(\''+m+'\');eqSemINdraw()')+'</div>'}).join('')+'</div><button class="btn pri big" onclick="SEQSEL.forEach(function(m){S.semin.equipe.push(m)});save();fecharSheet();render()">INCLUIR SELECIONADOS</button><button class="btn" onclick="fecharSheet()">Voltar sem incluir</button>')};
+ var draw=function(){sheet('<h3>Adicionar militar</h3><div class="card" style="padding:0 14px">'+livres.map(function(m){return '<div class="ln">'+ck(SEQSEL.indexOf(m)>=0,'<b>'+esc(milRot(m))+'</b>','var i=SEQSEL.indexOf(\''+m+'\');if(i>=0)SEQSEL.splice(i,1);else SEQSEL.push(\''+m+'\');eqSemINdraw()')+'</div>'}).join('')+'</div><button class="btn pri big" onclick="SEQSEL.forEach(function(m){S.semin.equipe.push(m)});save();fecharSheet();render()">INCLUIR SELECIONADOS</button><button class="btn" onclick="fecharSheet()">Voltar sem incluir</button>')};
  window.eqSemINdraw=draw;draw()}
 function tentarSemIN(){var s=S.semin,f=[];if(!s.pin)f.push(['Polo de Inspeção Naval','sel-pin']);if(!s.motivo)f.push(['Motivo','sel-mot']);
  var ja=s.pin&&S.envios.some(function(e){return e.tipo==='Sem IN'&&e.pin===s.pin&&e.data===s.data&&e.situacao!=='Recusada'});
@@ -663,9 +669,9 @@ TELAS.conffic=function(){var f=CONF.ficha;
  h+='<div class="card"><div class="row" style="flex-wrap:wrap"><b style="flex:1">'+(f.tipo==='Sem IN'?'Não houve Inspeção Naval':'Ação de Inspeção Naval')+'</b>'+sit+'</div><div class="t2" style="margin-top:4px">Enviada por '+esc(f.responsavel)+' em '+esc(f.enviadoEm)+'. O conferente não altera: aprova ou recusa.</div>'+(f.situacao==='Recusada'?'<div class="erro" style="margin-top:8px">Motivo da recusa: '+esc(f.motivoRecusa)+'</div>':'')+'</div>';
  var kv=function(p){return '<div class="kv">'+p.map(function(x){return '<span>'+x[0]+'</span><div>'+x[1]+'</div>'}).join('')+'</div>'};
  if(f.tipo==='Sem IN'){
-  h+='<div class="card">'+kv([['Data',br(f.data)],['PIN',esc(f.pin)],['Motivo',esc(f.motivo)],['Observação',esc(f.obs||'—')],['Equipe ('+f.equipe.length+')',f.equipe.map(esc).join('<br>')]])+'</div>';
+  h+='<div class="card">'+kv([['Data',br(f.data)],['PIN',esc(f.pin)],['Motivo',esc(f.motivo)],['Observação',esc(f.obs||'—')],['Equipe ('+f.equipe.length+')',f.equipe.map(function(n,i){return esc(milRot(n,(f.equipeNips||[])[i]||'',(f.equipeExt||[]).indexOf(n)>=0))}).join('<br>')]])+'</div>';
  } else {
-  h+='<div class="lbl">INFORMAÇÕES GERAIS</div><div class="card">'+kv([['Data',br(f.data)],['PIN',esc(f.pinTxt||f.pin)],['Localidades',esc(f.localidades)],['Saída / chegada',esc(f.saida)+' / '+esc(f.chegada)+(f.chegSeg?' (dia seguinte)':'')+' · duração '+(durAcao(f)?fmtHM(durAcao(f)):dec1(f.horasAcao)+' h')],['Equipe ('+f.equipe.length+')',f.equipe.map(esc).join('<br>')]])+'</div>';
+  h+='<div class="lbl">INFORMAÇÕES GERAIS</div><div class="card">'+kv([['Data',br(f.data)],['PIN',esc(f.pinTxt||f.pin)],['Localidades',esc(f.localidades)],['Saída / chegada',esc(f.saida)+' / '+esc(f.chegada)+(f.chegSeg?' (dia seguinte)':'')+' · duração '+(durAcao(f)?fmtHM(durAcao(f)):dec1(f.horasAcao)+' h')],['Equipe ('+f.equipe.length+')',f.equipe.map(function(n,i){return esc(milRot(n,(f.equipeNips||[])[i]||'',(f.equipeExt||[]).indexOf(n)>=0))}).join('<br>')]])+'</div>';
   h+='<div class="lbl">MEIOS</div><div class="card">'+(f.meios.length?'':'<div class="t2">Nenhum: Ação sem embarcação nem viatura.</div>')+f.meios.map(function(m){return '<div class="it"><div class="tx"><div class="t1">'+esc(m.nome)+(m.ext?' <span class="t2" style="font-weight:600">· fora do inventário'+(m.dono?' ('+esc(m.dono)+')':'')+'</span>':'')+'</div><div class="t2">'+(m.categoria==='Viatura'?'odômetro '+esc(m.ks)+' → '+esc(m.kc)+' = <b>'+dec1(m.km)+' km</b>':'<b>'+fmtHM(m.ciclos&&m.ciclos.length?m.ciclos.reduce(function(t,c){return t+(minCiclo(c)||0)},0):Math.round(m.horas*60))+'</b> de funcionamento do motor ('+m.ciclos.length+' ciclo'+(m.ciclos.length>1?'s':'')+': '+m.ciclos.map(function(c){return c.p+'–'+c.c}).join(', ')+')')+'</div></div></div>'}).join('')
    +(f.abast.length?'<div class="t2" style="margin-top:8px">Abastecimentos: '+f.abast.length+' registro'+(f.abast.length>1?'s':'')+' · total '+dec1(f.litros)+' L ('+f.abast.map(function(a){return a.hora+' '+esc(a.meio)+' '+dec1(a.litros)+' L '+esc(a.comb)}).join('; ')+')</div>':'<div class="t2" style="margin-top:8px">Sem abastecimento.</div>')+'</div>';
   var abm={};f.abord.forEach(function(a){abm[a.tipo]=a.n});
@@ -764,8 +770,8 @@ TELAS.corsem=function(){var s=S.corsem;if(!s){setTimeout(function(){ir('cor')},0
  return '<div class="ctx"><div style="flex:1;min-width:0"><div class="k">Correção · registro sem IN</div><b>'+esc(s.codigo)+'</b></div></div><main>'
  +'<div class="card col"><div><label>Data</label><input class="in" type="date" max="'+hoje()+'" value="'+s.data+'" onchange="S.corsem.data=this.value;save()"></div>'
  +'<div><label>Polo de Inspeção Naval</label><select class="in" onchange="S.corsem.pin=this.value;save()">'+DADOS.pins.map(function(p){return '<option'+(p===s.pin?' selected':'')+'>'+esc(p)+'</option>'}).join('')+'</select></div>'
- +'<div><label>Equipe · '+s.equipe.length+'</label><div class="box">'+s.equipe.map(function(m,i){return '<div class="row ln" style="min-height:50px"><span style="flex:1"><b>'+esc(m)+'</b>'+(m===s.resp?'<span class="t2" style="display:block">Responsável pelo envio</span>':'')+'</span>'+(m===s.resp?'':'<button class="lnk r" style="font-size:20px;padding:6px 10px" onclick="S.corsem.equipe.splice('+i+',1);save();render()">×</button>')+'</div>'}).join('')+'</div>'
- +(livres.length?'<div class="row" style="margin-top:8px"><select class="in" id="csadd" style="flex:1"><option value="">Incluir militar</option>'+livres.map(function(m){return '<option>'+esc(m)+'</option>'}).join('')+'</select><button class="btn pri sm" onclick="var v=$(\'csadd\').value;if(v){S.corsem.equipe.push(v);save();render()}">Incluir</button></div>':'')+'</div></div>'
+ +'<div><label>Equipe · '+s.equipe.length+'</label><div class="box">'+s.equipe.map(function(m,i){return '<div class="row ln" style="min-height:50px"><span style="flex:1"><b>'+esc(milRot(m))+'</b>'+(m===s.resp?'<span class="t2" style="display:block">Responsável pelo envio</span>':'')+'</span>'+(m===s.resp?'':'<button class="lnk r" style="font-size:20px;padding:6px 10px" onclick="S.corsem.equipe.splice('+i+',1);save();render()">×</button>')+'</div>'}).join('')+'</div>'
+ +(livres.length?'<div class="row" style="margin-top:8px"><select class="in" id="csadd" style="flex:1"><option value="">Incluir militar</option>'+livres.map(function(m){return '<option value="'+esc(m)+'">'+esc(milRot(m))+'</option>'}).join('')+'</select><button class="btn pri sm" onclick="var v=$(\'csadd\').value;if(v){S.corsem.equipe.push(v);save();render()}">Incluir</button></div>':'')+'</div></div>'
  +'<div class="card"><span class="lb">Motivo</span>'+MOT_SEMIN.map(function(m){return '<div class="ln">'+ck(s.motivo===m,m,'S.corsem.motivo=\''+m+'\';save();render()',true)+'</div>'}).join('')
  +'<div style="margin-top:10px"><label>Observação</label><textarea class="in" oninput="S.corsem.obs=this.value;save()">'+esc(s.obs)+'</textarea></div></div>'
  +'<button class="btn acc big" onclick="salvarCorSem()">SALVAR CORREÇÃO</button><button class="btn back" onclick="ir(\'cor\')">Voltar sem salvar (fica guardado neste aparelho)</button></main>'};
@@ -817,7 +823,7 @@ function desenharPapel(){var mil=MILITARES.slice();
  sheet('<h3>Lançar ficha (acesso total)</h3><div class="hint">Lançamento com data livre e o responsável que o senhor escolher. A ficha fica registrada no nome do responsável, com o seu nome como quem lançou.</div>'
  +'<div class="card col" style="gap:12px"><div><span class="lb">Tipo de registro</span><div class="g2">'+['Ação','Sem IN'].map(function(t){return '<button class="opt'+(PAPEL.tipo===t?' on':'')+'" onclick="PAPEL.tipo=\''+t+'\';desenharPapel()">'+(t==='Ação'?'Ação de Inspeção Naval':'Não houve IN')+'</button>'}).join('')+'</div></div>'
  +'<div><label>Data da ficha</label><input class="in" type="date" max="'+hoje()+'" value="'+PAPEL.data+'" onchange="PAPEL.data=this.value"></div>'
- +'<div><label>Responsável pela ficha</label><select class="in" id="papresp" onchange="PAPEL.resp=this.value"><option value="">Escolha o militar</option>'+mil.map(function(m){return '<option'+(m===PAPEL.resp?' selected':'')+'>'+esc(m)+'</option>'}).join('')+'</select><div class="hint" style="margin-top:4px">Não está na lista? Cadastre-o antes na aba Usuários da planilha.</div></div>'
+ +'<div><label>Responsável pela ficha</label><select class="in" id="papresp" onchange="PAPEL.resp=this.value"><option value="">Escolha o militar</option>'+mil.map(function(m){return '<option value="'+esc(m)+'"'+(m===PAPEL.resp?' selected':'')+'>'+esc(milRot(m))+'</option>'}).join('')+'</select><div class="hint" style="margin-top:4px">Não está na lista? Cadastre-o antes na aba Usuários da planilha.</div></div>'
  +ck(PAPEL.aprovar,'<b>Já aprovar ao salvar</b><span class="t2" style="display:block">Dispensa a aprovação do conferente</span>','PAPEL.aprovar=!PAPEL.aprovar;desenharPapel()')+'</div>'
  +'<div id="paperr"></div><div class="g2"><button class="btn" onclick="fecharSheet()">Voltar</button><button class="btn pri" onclick="comecarPapel()">Começar</button></div>')}
 function comecarPapel(){var d=PAPEL.data,r=PAPEL.resp||($('papresp')&&$('papresp').value);
@@ -961,7 +967,7 @@ TELAS.equipe=function(){var a=A(),q=String(EQBUSCA||'').trim(),dg=soDig(q),porNi
  +'<input class="in" id="eqbusca" placeholder="Buscar por nome de guerra ou NIP" value="'+esc(EQBUSCA)+'" oninput="EQBUSCA=this.value;var p=this.selectionStart;render();var e=$(\'eqbusca\');e.focus();e.setSelectionRange(p,p)">'
  +(sujo?'<div class="aviso-nip" style="background:#fff5e6;border:1px solid #f3d29b;color:#7a4b07;border-radius:10px;padding:8px 10px;font-size:14px;margin-top:6px">Para buscar pelo NIP, digite <b>só os números</b>, sem pontos, traços ou espaços.</div>':'')
  +'<div class="card" style="padding:0 14px">'+lista.map(function(m){var ja=a.equipe.indexOf(m)>=0,on=ja||EQSEL.indexOf(m)>=0;
-   return '<div class="ln" style="'+(ja?'opacity:.55':'')+'">'+ck(on,'<b>'+esc(m)+'</b>'+(porNip&&NIPS[m]?' <span class="t2">NIP '+esc(NIPS[m])+'</span>':'')+(ja?'<span class="t2" style="float:right">'+(m===EU?'você':'na equipe')+'</span>':''),ja?'':'togEq(\''+m+'\')',false,ja)+'</div>'}).join('')
+   return '<div class="ln" style="'+(ja?'opacity:.55':'')+'">'+ck(on,'<b>'+esc(milRot(m))+'</b>'+(ja?'<span class="t2" style="float:right">'+(m===EU?'você':'na equipe')+'</span>':''),ja?'':'togEq(\''+m+'\')',false,ja)+'</div>'}).join('')
  +(lista.length?'':'<div class="hint" style="padding:14px 0">Ninguém encontrado'+(porNip?' com esse NIP':'')+'. Se o militar não está cadastrado, use "Militar não cadastrado".</div>')+'</div>'
  +'<button class="btn" onclick="outroMil()">+ Militar não cadastrado</button>'
  +'<button class="btn pri big" '+(EQSEL.length?'':'disabled')+' onclick="incEq()">'+(EQSEL.length?'INCLUIR '+EQSEL.length+' SELECIONADO'+(EQSEL.length>1?'S':''):'SELECIONE OS MILITARES')+'</button>'
@@ -987,17 +993,17 @@ function ncConferir(){var n=NCAD;
  if(!/[A-ZÀ-Ú]{2,}/.test(n.nome))return outroMilSheet('Informe o nome de guerra.');
  if(n.nip&&n.nip.length!==8)return outroMilSheet('O NIP tem 8 números. Confira ou deixe em branco.');
  var nome=limpaNome(ncNome()),a=A();
- if(a.equipe.indexOf(nome)>=0)return outroMilSheet(esc(nome)+' já está na equipe.');
+ if(a.equipe.indexOf(nome)>=0)return outroMilSheet(esc(milRot(nome))+' já está na equipe.');
  // parecido com alguém do cadastro?
  var igual=MILITARES.filter(function(m){return nomeGuerra(m).toUpperCase()===n.nome||(n.nip&&soDig(NIPS[m])===n.nip)});
- if(igual.length)return sheet('<h3>Já existe no cadastro</h3><div style="font-size:15.5px">'+igual.map(function(m){return '<b>'+esc(m)+'</b>'+(NIPS[m]?' · NIP '+esc(NIPS[m]):'')}).join('<br>')+'</div><div class="hint">Se for a mesma pessoa, use o cadastro (assim ele aparece certo nas estatísticas).</div>'
-  +igual.map(function(m){return '<button class="btn pri" onclick="ncUsarCad(\''+m+'\')">Usar '+esc(m)+'</button>'}).join('')+'<button class="btn" onclick="ncConfirmar(1)">Não, é outro militar</button>');
+ if(igual.length)return sheet('<h3>Já existe no cadastro</h3><div style="font-size:15.5px">'+igual.map(function(m){return '<b>'+esc(milRot(m))+'</b>'}).join('<br>')+'</div><div class="hint">Se for a mesma pessoa, use o cadastro (assim ele aparece certo nas estatísticas).</div>'
+  +igual.map(function(m){return '<button class="btn pri" onclick="ncUsarCad(\''+m+'\')">Usar '+esc(milRot(m))+'</button>'}).join('')+'<button class="btn" onclick="ncConfirmar(1)">Não, é outro militar</button>');
  ncConfirmar(1)}
 function ncConfirmar(){var nome=limpaNome(ncNome());
  sheet('<h3>Incluir militar não cadastrado?</h3><div class="card"><div class="t1">'+esc(nome)+'</div><div class="t2">'+(NCAD.nip?'NIP '+esc(NCAD.nip):'Sem NIP')+' · não está cadastrado no sistema</div></div><div class="hint">Confira a grafia: o nome entra na ficha exatamente assim.</div><div class="g2"><button class="btn" onclick="outroMilSheet()">Voltar e corrigir</button><button class="btn pri" onclick="ncIncluir()">Incluir militar</button></div>')}
 function ncIncluir(){var nome=limpaNome(ncNome()),a=A();if(a.equipe.indexOf(nome)<0)a.equipe.push(nome);a.naoCad=a.naoCad||{};a.naoCad[nome]=1;if(NCAD.nip){a.nips=a.nips||{};a.nips[nome]=NCAD.nip}
  save();fecharSheet();history.back();setTimeout(function(){toast(nome+' incluído (não cadastrado).')},50)}
-function ncUsarCad(m){var a=A();if(a.equipe.indexOf(m)<0)a.equipe.push(m);save();fecharSheet();history.back();setTimeout(function(){toast(m+' incluído na equipe.')},50)}
+function ncUsarCad(m){var a=A();if(a.equipe.indexOf(m)<0)a.equipe.push(m);save();fecharSheet();history.back();setTimeout(function(){toast(milRot(m)+' incluído na equipe.')},50)}
 (function(){
  var _pay=payloadAcao;payloadAcao=function(a){var r=_pay(a);if(a.nips)r.equipe.forEach(function(x){if(!x.nip&&a.nips[x.nome])x.nip=a.nips[x.nome]});return r};
  var _info=TELAS.info;TELAS.info=function(){var a=A(),h=_info();if(a&&a.naoCad)Object.keys(a.naoCad).forEach(function(n){h=h.split('<b>'+esc(n)+'</b>').join('<b>'+esc(n)+'</b><span class="t2" style="display:block">não cadastrado'+(a.nips&&a.nips[n]?' · NIP '+esc(a.nips[n]):'')+'</span>')});return h};
@@ -1008,7 +1014,7 @@ function remEu(){var r=RESPA();sheet('<h3>Retirar você da equipe?</h3><div styl
 function incluirEu(){var l=eqLista(),r=RESPA();if(l.indexOf(r)<0)l.unshift(r);save();render()}
 function reEsc(t){return t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}
 (function(){
- var ajusta=function(h,lista,anc){var r=RESPA(),er=esc(r);
+ var ajusta=function(h,lista,anc){var r=RESPA(),er=esc(milRot(r));
   // botão × também na linha do responsável
   h=h.replace(new RegExp('(<b>'+reEsc(er)+'</b><span class="t2" style="display:block">[^<]*</span></span>)(</div>)'),'$1<button class="lnk r" style="font-size:20px;padding:6px 10px" onclick="remEu()" aria-label="Retirar-me da equipe">×</button>$2');
   if(lista&&lista.indexOf(r)<0){var i=h.indexOf(anc);if(i>=0)h=h.slice(0,i)+'<div class="hint" style="margin-top:6px;color:#8a5a00">'+er+' (responsável pelo envio) não está na equipe desta Ação. <button class="lnk" style="font-size:14px" onclick="incluirEu()">Incluir de novo</button></div>'+h.slice(i)}
@@ -1251,11 +1257,11 @@ function estConsMil(P){var D=EST.dados,q=estNorm(EST.qMil),qd=String(EST.qMil||'
  D.equipe.forEach(function(x){nomes[x[1]]=x[2]});
  if(q.length>=3||qd.length>=5){var hit=Object.keys(nomes).filter(function(n){return (qd.length>=5&&String(nomes[n]).replace(/\D/g,'')===qd)||(q.length>=3&&estNorm(n).indexOf(q)>=0)});
   if(!hit.length)corpo='<div class="hint" style="margin-top:10px">Nenhum militar encontrado nas fichas aprovadas dos últimos 12 meses.</div>';
-  else if(hit.length>1&&!(qd.length>=5))corpo='<div class="hint" style="margin:10px 0 6px">Mais de um militar encontrado. Escolha:</div>'+hit.sort().map(function(n){return '<button class="chip2" style="border:0;cursor:pointer" onclick="EST.qMil=\''+esc(n).replace(/'/g,'')+'\';EST.milExato=1;render()">'+esc(n)+'</button>'}).join('');
+  else if(hit.length>1&&!(qd.length>=5))corpo='<div class="hint" style="margin:10px 0 6px">Mais de um militar encontrado. Escolha:</div>'+hit.sort().map(function(n){return '<button class="chip2" style="border:0;cursor:pointer" onclick="EST.qMil=\''+esc(n).replace(/'/g,'')+'\';EST.milExato=1;render()">'+esc(milRot(n,nomes[n],false))+'</button>'}).join('');
   if(hit.length===1||(hit.length>1&&EST.milExato&&hit.indexOf(String(EST.qMil).toUpperCase())>=0)){var nome=hit.length===1?hit[0]:String(EST.qMil).toUpperCase(),dias={},porPin={},ls=[];
    D.equipe.forEach(function(x){if(x[1]!==nome)return;var f=D.fichas[x[0]];if(f[0]<P.de||f[0]>P.ate)return;dias[f[0]]=1;(porPin[f[2]]=porPin[f[2]]||{})[f[0]]=1;ls.push(f)});
    var nd=Object.keys(dias).length;
-   corpo='<div style="margin:10px 0 6px"><span class="chip2 a">'+esc(nome)+(nomes[nome]?' · NIP '+esc(nomes[nome]):'')+'</span><span class="chip2">'+nd+' dia'+(nd!==1?'s':'')+' em missão</span>'+Object.keys(porPin).sort().map(function(p){return '<span class="chip2">'+esc(p)+' · '+Object.keys(porPin[p]).length+'</span>'}).join('')+'</div>'
+   corpo='<div style="margin:10px 0 6px"><span class="chip2 a">'+esc(milRot(nome,nomes[nome],false))+'</span><span class="chip2">'+nd+' dia'+(nd!==1?'s':'')+' em missão</span>'+Object.keys(porPin).sort().map(function(p){return '<span class="chip2">'+esc(p)+' · '+Object.keys(porPin[p]).length+'</span>'}).join('')+'</div>'
     +(ls.length?'<div class="ets"><table class="et"><tr><th>Data</th><th style="text-align:left">PIN</th><th style="text-align:left">Registro</th></tr>'+ls.sort(function(a,b){return b[0].localeCompare(a[0])}).map(function(f){return '<tr><td>'+br(f[0])+'</td><td style="text-align:left">'+esc(f[2])+'</td><td style="text-align:left;white-space:normal">'+(f[1]==='A'?'Ação de IN':'Sem IN · '+esc(f[6]))+'</td></tr>'}).join('')+'</table></div>':'<div class="hint">Nenhuma missão no período escolhido ('+P.txt+').</div>')}}
  else if(EST.qMil)corpo='<div class="hint" style="margin-top:8px">Digite ao menos 3 letras do nome ou o NIP.</div>';
  return '<section class="ec w2"><div class="eh"><h3><i aria-hidden="true">👤</i>Consulta por militar</h3><span class="ep n">acesso restrito</span></div><div class="row"><input class="in" style="flex:1" list="dlmil" placeholder="Nome de guerra ou NIP" value="'+esc(EST.qMil)+'" onkeydown="if(event.key===\'Enter\'){EST.qMil=this.value;EST.milExato=0;render()}"><button class="btn pri sm" onclick="EST.qMil=this.previousElementSibling.value;EST.milExato=0;render()">Consultar</button></div><datalist id="dlmil">'+Object.keys(nomes).sort().map(function(n){return '<option value="'+esc(n)+'">'}).join('')+'</datalist><div class="hint" style="margin-top:4px">Dias em missão e dias em cada PIN, no período escolhido acima.</div>'+corpo+'</section>'}
