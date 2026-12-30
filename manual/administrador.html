@@ -44,7 +44,23 @@ footer{text-align:center;color:#5a6a85;font-size:13px;padding:10px}
 <div class="dica">O endereço do motor aparece em <b>Inspeção Naval › Mostrar endereço do motor</b>. Aberto no navegador, ele mostra a <b>versão</b> do sistema (ex.: <span class="k">"versao":"2.8.6"</span>).</div></section>
 
 <section id="s3"><h2><span class="n">3</span>Usuários e códigos de acesso</h2>
-<h3>Incluir um militar</h3>
+<div class="dica"><b>Cadastro de operadores (2.9.0):</b> os <b>gestores de cadastro</b> (coluna <b>Gestor de cadastro</b> = Sim; só o Administrador concede) incluem, alteram, desativam e reativam operadores pela página, em <b>Cadastro de operadores</b>, sem acesso à planilha. Cada confirmação é gravada na hora na aba Usuários e na Auditoria. O Administrador usa a mesma tela, sem cadeados, e também a planilha. Veja o <a href="gestor.html">Manual do gestor de cadastro</a>.</div>
+<table><tr><th>Quem pode o quê</th><th>Gestor de cadastro</th><th>Administrador (Acesso total)</th></tr>
+<tr><td>Incluir operador; alterar posto, nome de guerra, nome completo</td><td>Sim</td><td>Sim</td></tr>
+<tr><td>Ativo, Tripulante da CPBA, Lançamento de Ação de IN, Conferente, Corretor, Estatísticas, Consulta por militar</td><td>Sim</td><td>Sim</td></tr>
+<tr><td>Gestor de cadastro, Lançamento manual - contingência, Acesso total</td><td>Não</td><td>Sim</td></tr>
+<tr><td>E-mail, Recebe alerta de integridade</td><td>Não (nem aparecem)</td><td>Sim (na planilha)</td></tr>
+<tr><td>Desativar e reativar</td><td>Sim</td><td>Sim</td></tr>
+<tr><td>Gerar, cancelar ou ver código</td><td>Não (vê só a situação)</td><td>Gera e cancela pela planilha</td></tr>
+<tr><td>Alterar o NIP de quem já está cadastrado</td><td>Não</td><td>Sim</td></tr>
+<tr><td>Editar a própria linha; a linha de outro gestor ou do Administrador</td><td>Não</td><td>Sim (menos tirar o próprio Acesso total pela página)</td></tr></table>
+<ul><li><b>Novo operador e reativado</b> entram só com <b>Ativo</b> e <b>Tripulante da CPBA</b> = Sim; os demais direitos = Não (segurança). Quem cadastra ajusta depois.</li>
+<li><b>Desativar</b> exige motivo (desembarque, fim do destaque, mudança de função a bordo, decisão do Capitão dos Portos ou outros, descrito). O código é cancelado na hora.</li>
+<li><b>Gerar código</b> só funciona para militar <b>ativo</b>. Para quem está inativo, reative antes pela tela de cadastro (que zera os direitos).</li>
+<li><b>Tripulante da CPBA = Não</b> identifica os destacados (só informação; não muda nada nas estatísticas). O filtro <b>Destacados</b> ajuda a retirar o acesso quando o destaque termina.</li></ul>
+<h3>Edições feitas à mão na aba Usuários</h3>
+<p>Desde a 2.9.0, cada edição feita à mão na aba Usuários vai para a <b>Auditoria</b> com o antes e o depois (o código aparece só como “(código)”) e preenche <b>Última alteração por/em</b>. Colar várias células de uma vez fica registrado como “alteração em bloco” (o Google não informa os valores anteriores). <b>Nunca exclua uma linha:</b> desative. A verificação noturna aponta o NIP que sumiu da aba.</p>
+<h3>Incluir um militar pela planilha</h3>
 <ol><li>Na planilha, aba <b>Usuários</b>, preencha uma linha nova: <b>Posto / Graduação</b> (sem espaço: <span class="k">1T(AA)</span>, <span class="k">CB-SQ</span>, <span class="k">CMG(RM1)</span>), <b>Nome de guerra</b>, <b>NIP</b> (digite só os 8 algarismos, ex.: <span class="k">01038656</span>; a planilha mostra <span class="k">01.0386.56</span>), <b>OM</b> (<span class="k">CPBA</span>) e <b>Ativo</b> = Sim. No sistema, cada militar aparece como <b>posto, NIP e nome de guerra</b> (ex.: <b>1T(AA) 01.0386.56 JADEMIR</b>): na escolha da equipe, nas fichas, no PDF e no compilado. Por isso o posto vai <b>sem espaço</b>; com espaço, o NIP sairia no meio do posto.</li>
 <li>Marque os direitos nas colunas Sim/Não (tabela abaixo). Para um inspetor comum: <b>Lançamento de Ação de IN = Sim</b>. Coluna em branco vale como <b>Não</b>: em linha nova, marque também <b>Estatísticas</b> e <b>Consulta por militar</b>, se for o caso.</li>
 <li>Clique em qualquer célula da linha do militar e use <b>Inspeção Naval › Gerar código de acesso (militar da linha selecionada)</b>.</li>
@@ -60,7 +76,7 @@ footer{text-align:center;color:#5a6a85;font-size:13px;padding:10px}
 <tr><td>Corretor <b>e</b> Conferente</td><td>além disso, aprova na própria correção (“Salvar e aprovar alterações”) e reenvia o compilado (exceto ficha em que está na equipe)</td></tr>
 <tr><td>Estatísticas</td><td>ver o painel de estatísticas</td></tr>
 <tr><td>Consulta por militar</td><td>ver o painel e, nele, a consulta por militar (dado pessoal)</td></tr>
-<tr><td>Acesso total (Comandante)</td><td>tudo, inclusive aprovar ficha em que está na equipe</td></tr>
+<tr><td>Gestor de cadastro</td><td>usar a tela <b>Cadastro de operadores</b> (só o Administrador concede)</td></tr> <tr><td>Tripulante da CPBA</td><td>informação: Não = destacado de outra OM</td></tr> <tr><td>Acesso total (Comandante)</td><td>tudo, inclusive aprovar ficha em que está na equipe</td></tr>
 <tr><td>Recebe alerta de integridade</td><td>receber o e-mail da verificação noturna (preencha a coluna <b>E-mail</b>)</td></tr></table>
 <p>Exemplos: inspetor = <b>Lançamento de Ação de IN</b> (e, se o Comandante quiser, Estatísticas e Consulta); chefe que confere e corrige = <b>Conferente</b> e <b>Corretor</b>, e lança se também tiver <b>Lançamento de Ação de IN</b>. Quem é Ativo e tem código, mas nenhum outro Sim, entra e vê a mensagem “nenhuma função liberada”.</p>
 <div class="atencao"><b>Sessão de 30 dias:</b> depois de entrar com o código, o celular fica conectado e o prazo se renova a cada uso; só pede o código de novo depois de 30 dias sem abrir o sistema. Mudanças nas colunas valem na hora para o motor; os botões da página se ajustam quando o militar toca em <b>Atualizar</b> ou abre o sistema de novo. <b>Ativo = Não</b> ou <b>código cancelado</b> derrubam a sessão na hora, em qualquer aparelho.</div>
@@ -68,7 +84,7 @@ footer{text-align:center;color:#5a6a85;font-size:13px;padding:10px}
 <ul><li><b>Esqueceu o código:</b> gere um código novo (mesmo menu). O antigo para de funcionar.</li>
 <li><b>Mudou de função:</b> mude as colunas. O motor passa a valer na hora; os botões, quando o militar abre o sistema de novo.</li>
 <li><b>Ficha recusada de quem perdeu o “Lançamento de Ação de IN”:</b> ele não consegue mais refazê-la. A ficha não se perde: quem é <b>Conferente e Corretor</b> (ou o Comandante) abre a ficha em <b>Correção de fichas</b>, toca em <b>Corrigir esta ficha</b>, ajusta o que motivou a recusa e usa <b>Salvar e aprovar alterações</b>. Ela volta às estatísticas com o mesmo código, e a correção fica no histórico.</li>
-<li><b>Saiu da OM:</b> use <b>Inspeção Naval › Cancelar código de acesso</b> e mude <b>Ativo</b> para Não. <b>Não apague a linha</b>: o nome continua nas fichas que ele lançou.</li>
+<li><b>Saiu da OM:</b> desative pela tela <b>Cadastro de operadores</b> (o código é cancelado na hora e o motivo fica registrado). Pela planilha: <b>Inspeção Naval › Cancelar código de acesso</b> e <b>Ativo</b> = Não. <b>Não apague a linha</b>: o nome continua nas fichas que ele lançou.</li>
 <li><b>Entrada bloqueada:</b> depois de 5 tentativas erradas, o NIP fica bloqueado por 15 minutos; com 10 erros no dia, por 24 horas. Peça ao militar que aguarde o prazo.</li></ul></section>
 
 <section id="s4"><h2><span class="n">4</span>Cadastros</h2>
@@ -143,7 +159,8 @@ footer{text-align:center;color:#5a6a85;font-size:13px;padding:10px}
 <li>Clique dentro do código, aperte <b>Ctrl+A</b> (no Mac, Cmd+A) e <b>Delete</b>. Cole o conteúdo novo e salve com <b>Ctrl+S</b>.</li>
 <li>No Apps Script: botão azul <b>Implantar › Gerenciar implantações</b> › ícone de <b>lápis</b> › no campo Versão, escolha <b>Nova versão</b> (não um número da lista) › confira <b>Executar como: Eu</b> e <b>Quem pode acessar: Qualquer pessoa</b> › <b>Implantar</b>. <b>Sem este passo, os celulares continuam usando a versão antiga</b>, mesmo com o código novo colado.</li>
 <li>Abra o endereço do motor (o que termina em <b>/exec</b>) no navegador e confira a versão nova. Só continue se ela aparecer.</li>
-<li>Se a versão criar colunas novas, volte à planilha e rode <b>Inspeção Naval › Instalar / atualizar estrutura</b>. Se o Google pedir autorização, aceite com a conta do sistema.</li>
+<li>Se a versão criar colunas novas, volte à planilha e rode <b>Inspeção Naval › Instalar / atualizar estrutura</b>. Se o Google pedir autorização, aceite com a conta do sistema. Leia a mensagem final: ela aponta o que conferir (na 2.9.0: postos escritos fora da lista do cadastro, fichas em papel antigas sem o NIP de quem transcreveu, e se o Art. 16, I está ativo).</li>
+<li>Logo depois do motor, envie a <b>página</b>: a página antiga, guardada nos celulares, não grava no motor novo (aparece <b>“Página desatualizada”</b>, e os dados continuam salvos no aparelho até o militar tocar em <b>Atualizar</b>).</li>
 <li><b>Atualize primeiro o motor, depois a página.</b> Se a página ficar mais nova que o motor publicado, ela mostra ao Comandante o aviso <b>“Motor desatualizado”</b>, com o caminho da Nova versão.</li></ol>
 <h3>Página (GitHub)</h3>
 <ol><li>Entre no GitHub com a conta do sistema e abra o repositório <b>inspecao-naval</b>.</li>
@@ -168,7 +185,8 @@ footer{text-align:center;color:#5a6a85;font-size:13px;padding:10px}
 
 <section id="s10"><h2><span class="n">10</span>Passagem para o sucessor</h2>
 <ol><li><b>Contas:</b> entregue as senhas da conta Google do sistema (dona da planilha, do motor e do Drive) e da conta do GitHub. Recomenda-se trocar as senhas na passagem.</li>
-<li><b>Usuários:</b> na aba Usuários, inclua o novo Comandante com <b>Acesso total</b> = Sim, <b>E-mail</b> e <b>Recebe alerta de integridade</b> = Sim, e gere o código dele. Para o Comandante que sai: <b>Cancelar código de acesso</b> e <b>Ativo</b> = Não (não apague a linha).</li>
+<li><b>Usuários:</b> os gestores de cadastro não concedem Acesso total, por isso <b>o Comandante que sai cria a linha do sucessor antes de sair</b>: na aba Usuários (ou na tela Cadastro de operadores), inclua o novo Comandante com <b>Acesso total</b> = Sim, <b>E-mail</b> e <b>Recebe alerta de integridade</b> = Sim, e gere o código dele pelo menu. Confira que ele entra. Depois, o novo Comandante desativa o anterior (tela de cadastro, motivo “Desembarque”), ou o anterior faz pela planilha: <b>Cancelar código de acesso</b> e <b>Ativo</b> = Não (não apague a linha).</li>
+<li><b>Gestores de cadastro:</b> confira quem tem <b>Gestor de cadastro</b> = Sim e se continuam na função.</li>
 <li><b>Destinatários do compilado:</b> atualize nomes e e-mails.</li>
 <li><b>Cópias:</b> confira o acionador <b>backupNoturno</b> e faça uma cópia manual (capítulo 6).</li>
 <li><b>Ensaio:</b> o sucessor roda <b>Simular restauração</b> com um horário qualquer de hoje, só para conhecer o relatório (não altera nada).</li>

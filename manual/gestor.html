@@ -1,0 +1,72 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Manual do gestor de cadastro · Inspeção Naval · CPBA</title><link rel="icon" href="../icone-192.png"><style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#eef1f6;color:#152238;line-height:1.55;font-size:17px}
+header{background:linear-gradient(135deg,#0d2a52,#143a6b);color:#fff;padding:22px 18px 20px}
+header .om{font-size:12px;letter-spacing:.12em;font-weight:700;opacity:.85}header h1{margin:4px 0 2px;font-size:26px}header p{margin:0;opacity:.85;font-size:15px}
+main{max-width:760px;margin:0 auto;padding:12px 14px 50px}
+nav.ind{background:#fff;border-radius:16px;padding:14px 18px;margin:14px 0;box-shadow:0 1px 3px #0001}
+nav.ind b{display:block;font-size:13px;letter-spacing:.08em;color:#5a6a85;margin-bottom:6px}nav.ind a{display:block;color:#143a6b;padding:5px 0;font-weight:600;text-decoration:none}
+section{background:#fff;border-radius:16px;padding:18px 18px 8px;margin:16px 0;box-shadow:0 1px 3px #0001}
+h2{font-size:21px;margin:0 0 10px;color:#0d2a52}h2 .n{display:inline-block;background:#f05a28;color:#fff;border-radius:50%;width:30px;height:30px;text-align:center;line-height:30px;font-size:16px;margin-right:8px}
+h3{font-size:17px;margin:18px 0 6px;color:#0d2a52}
+ol,ul{padding-left:22px}li{margin:4px 0}
+.btn{display:inline-block;background:#e9eef6;border:1px solid #c9d4e4;border-radius:8px;padding:0 7px;font-weight:700;font-size:15px;color:#0d2a52;white-space:nowrap}
+.fig{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:12px 0 16px}
+.fig figure{margin:0;max-width:280px;flex:1 1 220px}.fig img{width:100%;border-radius:14px;border:1px solid #d5dce8;box-shadow:0 2px 8px #0002}
+.fig figcaption{font-size:13px;color:#5a6a85;text-align:center;margin-top:4px}
+.dica{background:#eaf3ff;border-left:4px solid #143a6b;padding:10px 14px;border-radius:8px;margin:12px 0;font-size:16px}
+.atencao{background:#fff1ea;border-left:4px solid #f05a28;padding:10px 14px;border-radius:8px;margin:12px 0;font-size:16px}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0 14px}td,th{border:1px solid #d5dce8;padding:7px 9px;text-align:left;vertical-align:top}th{background:#f3f6fa}
+.cards a{display:block;background:#fff;border-radius:16px;padding:18px;margin:14px 0;text-decoration:none;color:#152238;box-shadow:0 1px 3px #0001;border:2px solid transparent}
+.cards a:hover{border-color:#143a6b}.cards b{font-size:20px;color:#0d2a52;display:block}
+footer{text-align:center;color:#5a6a85;font-size:13px;padding:10px}
+.topo{display:inline-block;margin:4px 0 10px;color:#143a6b;font-weight:600}
+@media print{body{background:#fff}section{box-shadow:none;border:1px solid #ccc;break-inside:avoid-page}.fig figure{max-width:200px}nav.ind{display:none}}
+</style></head><body><header><div class="om">CAPITANIA DOS PORTOS DA BAHIA</div><h1>Manual do gestor de cadastro</h1><p>Incluir, alterar, desativar e reativar operadores pela página</p></header><main><a class="topo" href="index.html">‹ Todos os manuais</a> · <a class="topo" href="../">Abrir o sistema</a><nav class="ind"><b>NESTE MANUAL</b><a href="#s1">1. Quem é o gestor de cadastro</a><a href="#s2">2. A lista de operadores</a><a href="#s3">3. Alterar direitos e dados</a><a href="#s4">4. Incluir um operador</a><a href="#s5">5. Desativar e reativar</a><a href="#s6">6. O que o gestor não faz</a><a href="#s7">7. Problemas comuns</a></nav>
+<section id="s1"><h2><span class="n">1</span>Quem é o gestor de cadastro</h2>
+<p>É quem tem <b>Gestor de cadastro</b> = Sim na aba Usuários (só o Administrador concede). Na tela de abertura aparece o botão <span class="btn">CADASTRO DE OPERADORES</span>. O gestor <b>não precisa de acesso à planilha</b>: tudo é feito pela página e <b>gravado na hora</b> na planilha e na Auditoria, com a mensagem <b>✓ Gravado na planilha</b>.</p>
+<div class="dica">O militar alterado vê a mudança quando toca em <span class="btn">↻ Atualizar</span> ou reabre o sistema. No motor, a mudança vale na hora (inclusive a desativação).</div></section>
+<section id="s2"><h2><span class="n">2</span>A lista de operadores</h2>
+<ul><li><b>Busca</b> por nome, posto ou NIP.</li>
+<li><b>Filtros:</b> Ativos, Inativos, Destacados (Tripulante da CPBA = Não), Sem código (aguardando o Administrador) e Todos.</li>
+<li>Cada operador aparece como <b>POSTO NIP NOME</b>, com etiquetas dos direitos e da situação do código.</li>
+<li>Com <b>🔒</b>: a sua própria linha, a de outro gestor e a do Administrador. Elas só são alteradas pelo Administrador.</li></ul>
+<div class="fig"><figure><img src="fig/g01-lista.jpg" alt="Lista de operadores" loading="lazy"><figcaption>Lista de operadores</figcaption></figure><figure><img src="fig/g07-inativos.jpg" alt="Filtro Inativos" loading="lazy"><figcaption>Filtro Inativos</figcaption></figure></div></section>
+<section id="s3"><h2><span class="n">3</span>Alterar direitos e dados</h2>
+<ol><li>Toque no operador. Abre a ficha dele: NIP (travado), posto, nome de guerra, nome completo (opcional), situação, direitos, código de acesso (só a situação) e histórico.</li>
+<li>Mude o que for preciso: posto (promoção), nome, <b>Tripulante da CPBA</b> (Não = destacado), <b>Lançamento de Ação de IN</b>, <b>Conferente</b>, <b>Corretor</b>, <b>Estatísticas</b> e <b>Consulta por militar</b>.</li>
+<li>Toque em <span class="btn">REVISAR E CONFIRMAR ALTERAÇÕES</span>. Aparece a tabela <b>Antes → Depois</b>, com o aviso “Nada foi gravado ainda”.</li>
+<li>Toque em <span class="btn">Confirmar e gravar na planilha</span>. Aparece <b>✓ Gravado na planilha</b>.</li></ol>
+<div class="atencao">Se outra pessoa alterou o mesmo operador depois que você abriu a tela, o sistema avisa (“Este cadastro foi alterado por … ”) e não grava: recarregue a lista e faça de novo. Assim, uma alteração não apaga a outra.</div>
+<div class="dica">Se a alteração deixar a OM sem nenhum conferente (ou corretor) ativo além do Administrador, a confirmação avisa. Não bloqueia.</div>
+<div class="fig"><figure><img src="fig/g02-operador.jpg" alt="Ficha do operador" loading="lazy"><figcaption>Ficha do operador</figcaption></figure><figure><img src="fig/g02b-direitos.jpg" alt="Direitos" loading="lazy"><figcaption>Direitos</figcaption></figure><figure><img src="fig/g03-confirmar.jpg" alt="Antes → depois" loading="lazy"><figcaption>Antes → depois</figcaption></figure><figure><img src="fig/g04-gravado.jpg" alt="Gravado na planilha" loading="lazy"><figcaption>Gravado na planilha</figcaption></figure></div></section>
+<section id="s4"><h2><span class="n">4</span>Incluir um operador</h2>
+<ol><li>Na lista, toque em <span class="btn">+ NOVO OPERADOR</span>.</li>
+<li>Digite o <b>NIP com os 8 algarismos</b>, incluindo o zero inicial (ex.: 09001234). Escolha o <b>posto</b> na lista e digite o <b>nome de guerra</b>. O nome completo é opcional.</li>
+<li>Confira a linha <b>“CB 09.0012.34 MOTA — confere?”</b>. Depois de gravado, o NIP só é alterado pelo Administrador.</li>
+<li>Os direitos começam com a <b>configuração inicial de segurança</b>: só Ativo e Tripulante da CPBA. Marque o que mais for necessário (por exemplo, Lançamento de Ação de IN).</li>
+<li>Toque em <span class="btn">REVISAR E GRAVAR</span> e confirme. O operador fica <b>sem código</b>: peça ao Administrador que gere o código pela planilha e o entregue ao militar.</li></ol>
+<div class="dica">NIP já cadastrado e inativo: o sistema avisa e leva ao filtro <b>Inativos</b> para reativar, em vez de criar outra linha.</div>
+<div class="fig"><figure><img src="fig/g05-novo.jpg" alt="Novo operador" loading="lazy"><figcaption>Novo operador</figcaption></figure></div></section>
+<section id="s5"><h2><span class="n">5</span>Desativar e reativar</h2>
+<p><b>Desativar</b> (no fim da ficha do operador): escolha o <b>motivo</b>: desembarque, fim do destaque, mudança de função a bordo, decisão do Capitão dos Portos ou outros (descreva com pelo menos 10 letras). O que acontece:</p>
+<ul><li>o código é cancelado na hora e o militar não entra mais (mesmo com o sistema aberto no celular);</li>
+<li>ele sai das listas de equipe;</li>
+<li>as fichas e estatísticas dele continuam;</li>
+<li>se ele tiver fichas recusadas aguardando retificação, a janela avisa: depois de desativado, ele não poderá refazê-las (a contingência relança e o conferente cancela a recusada).</li></ul>
+<p><b>Reativar</b> (filtro Inativos → operador → <span class="btn">Reativar operador</span>): volta com a configuração inicial (Ativo e Tripulante da CPBA) e <b>sem código</b>, até o Administrador gerar um novo.</p>
+<div class="fig"><figure><img src="fig/g06-desativar.jpg" alt="Desativar com motivo" loading="lazy"><figcaption>Desativar com motivo</figcaption></figure></div></section>
+<section id="s6"><h2><span class="n">6</span>O que o gestor não faz</h2>
+<ul><li>Não altera a <b>própria linha</b>, a de <b>outro gestor</b> nem a do <b>Administrador</b>.</li>
+<li>Não concede <b>Gestor de cadastro</b>, <b>Lançamento manual - contingência</b> nem <b>Acesso total</b>.</li>
+<li>Não vê nem altera <b>E-mail</b> e <b>Recebe alerta de integridade</b>.</li>
+<li>Não gera, não cancela e não vê <b>códigos</b> de acesso (vê só se o código está ativo ou se o operador aguarda o Administrador).</li>
+<li>Não altera o NIP de quem já está cadastrado.</li></ul>
+<p>Essas regras são conferidas pelo motor, e não só pela tela.</p></section>
+<section id="s7"><h2><span class="n">7</span>Problemas comuns</h2>
+<table><tr><th>Mensagem</th><th>O que fazer</th></tr>
+<tr><td>“Este cadastro foi alterado por …”</td><td>Outra pessoa mudou o operador depois que a tela foi aberta. Recarregue a lista e confira.</td></tr>
+<tr><td>“Este NIP já está cadastrado”</td><td>Procure o operador na lista (filtro Todos). Se estiver inativo, reative.</td></tr>
+<tr><td>“Só o Administrador concede …”</td><td>O direito é exclusivo do Administrador.</td></tr>
+<tr><td>“Não foi gravado”</td><td>Nada foi alterado na planilha. Tente de novo; se repetir, avise o Administrador.</td></tr>
+<tr><td>O botão Cadastro de operadores sumiu</td><td>O direito foi retirado pelo Administrador. Toque em ↻ Atualizar para confirmar.</td></tr></table></section>
+</main><footer>Sistema de Controle de Inspeções Navais · CPBA · as figuras usam nomes fictícios</footer></body></html>
