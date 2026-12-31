@@ -173,7 +173,7 @@ var MAIS=[['RLESTA Art. 11','conduzir sem habilitação'],['RLESTA Art. 12, II',
 var CURTO={};MAIS.forEach(function(m){CURTO[m[0]]=m[1]});CURTO[ALC]='embriaguez (alcoolemia positiva)';
 var DESC={};DADOS.enq.forEach(function(e){DESC[e[0]]=e[1]});
 function enqCurto(c){var d=CURTO[c]||(DESC[c]||'');if(!CURTO[c]&&d.length>42)d=d.slice(0,40).replace(/\s+\S*$/,'')+'…';return c.replace('RLESTA ','')+' · '+d.charAt(0).toLowerCase()+d.slice(1)}
-var MILITARES_PROTO=['1ºSG SILVA','1ºSG NUNES','2ºSG LIMA','2ºSG ALVES','3ºSG ROCHA','3ºSG PEREIRA','CB SOUZA','CB MELO','CB DIAS','CB NUNES','MN COSTA','MN REIS','MN ALVES','MN BRITO'];
+var MILITARES_PROTO=['1SG SILVA','1SG NUNES','2SG LIMA','2SG ALVES','3SG ROCHA','3SG PEREIRA','CB SOUZA','CB MELO','CB DIAS','CB NUNES','MN COSTA','MN REIS','MN ALVES','MN BRITO'];
 var MILITARES=[],NIPS={},POSTOS={},EU='';
 /* 2.8.8 — militar exibido como POSTO NIP NOME (o nome continua sendo a chave interna) */
 function nipFmt(v){var d=String(v||'').replace(/\D/g,'');if(d.length===7)d='0'+d;return d.length===8?d.slice(0,2)+'.'+d.slice(2,6)+'.'+d.slice(6):''}
@@ -956,7 +956,7 @@ function problemasMotor(a){var out=[],s=horaValida(a.saida)?tLin(a,a.saida):null
 
 
 /* ---------- EQUIPE: busca por nome ou NIP e militar não cadastrado ---------- */
-var POSTOS_MB=['MN','CB','3ºSG','2ºSG','1ºSG','SO','2T','1T','CT','CC','CF','CMG'],NCAD={};
+var POSTOS_MB=['CMG','CF','CC','CT','1T','2T','GM','SO','1SG','2SG','3SG','CB','MN','MNE','SD'],NCAD={};
 function soDig(v){return String(v||'').replace(/\D/g,'')}
 function nomeGuerra(n){var p=String(n).split(' ');return p.length>1?p.slice(1).join(' '):n}
 TELAS.equipe=function(){var a=A(),q=String(EQBUSCA||'').trim(),dg=soDig(q),porNip=dg.length>=3&&/^[\d\s.\-\/]+$/.test(q),sujo=porNip&&/[^\d]/.test(q);
@@ -966,7 +966,7 @@ TELAS.equipe=function(){var a=A(),q=String(EQBUSCA||'').trim(),dg=soDig(q),porNi
  +(sujo?'<div class="aviso-nip" style="background:#fff5e6;border:1px solid #f3d29b;color:#7a4b07;border-radius:10px;padding:8px 10px;font-size:14px;margin-top:6px">Para buscar pelo NIP, digite <b>só os números</b>, sem pontos, traços ou espaços.</div>':'')
  +'<div class="card" style="padding:0 14px">'+lista.map(function(m){var ja=a.equipe.indexOf(m)>=0,on=ja||EQSEL.indexOf(m)>=0;
    return '<div class="ln" style="'+(ja?'opacity:.55':'')+'">'+ck(on,'<b>'+esc(milRot(m))+'</b>'+(ja?'<span class="t2" style="float:right">'+(m===EU?'você':'na equipe')+'</span>':''),ja?'':'togEq(\''+m+'\')',false,ja)+'</div>'}).join('')
- +(lista.length?'':'<div class="hint" style="padding:14px 0">Ninguém encontrado'+(porNip?' com esse NIP':'')+'. Se o militar não está cadastrado, use "Militar não cadastrado".</div>')+'</div>'
+ +(lista.length?'<div class="hint" style="padding:8px 0 10px">Nomes em ordem alfabética em cada posto ou graduação.</div>':'<div class="hint" style="padding:14px 0">Ninguém encontrado'+(porNip?' com esse NIP':'')+'. Se o militar não está cadastrado, use "Militar não cadastrado".</div>')+'</div>'
  +'<button class="btn" onclick="outroMil()">+ Militar não cadastrado</button>'
  +'<button class="btn pri big" '+(EQSEL.length?'':'disabled')+' onclick="incEq()">'+(EQSEL.length?'INCLUIR '+EQSEL.length+' SELECIONADO'+(EQSEL.length>1?'S':''):'SELECIONE OS MILITARES')+'</button>'
  +'<button class="btn back" onclick="history.back()">Voltar sem incluir</button></main>';return h};
@@ -974,7 +974,7 @@ function outroMil(){NCAD={posto:'',quadro:'',forca:'',nome:'',nip:''};outroMilSh
 function outroMilSheet(erro){var n=NCAD,mb=POSTOS_MB.indexOf(n.posto)>=0;
  sheet('<h3>Militar não cadastrado</h3><div class="hint">Use só se o militar não aparece na busca.</div>'
   +'<label>Posto / graduação</label><div class="g3" id="ncposto">'+POSTOS_MB.concat(['Outra Força','Civil']).map(function(p){return '<button class="opt'+(n.posto===p?' on':'')+'" style="min-height:42px;font-size:14px" onclick="ncLer();NCAD.posto=\''+p+'\';outroMilSheet()">'+p+'</button>'}).join('')+'</div>'
-  +(mb?'<label style="margin-top:8px">Quadro / corpo <span class="t2">(opcional)</span></label><input class="in" id="ncq" maxlength="8" autocapitalize="characters" placeholder="Ex.: AA, IM, T, RM2" value="'+esc(n.quadro)+'"><div class="hint">Fica entre parênteses: '+esc(n.posto)+'(AA).</div>':'')
+  +(mb?'<label style="margin-top:8px">Corpo / quadro / especialidade <span class="t2">(opcional)</span></label><input class="in" id="ncq" maxlength="15" autocapitalize="characters" placeholder="'+(P_OFI.indexOf(n.posto)>=0?'Ex.: IM, T, AA, RM1-IM':'Ex.: SQ, RM2-EL')+'" value="'+esc(n.quadro)+'"><div class="hint">'+(P_OFI.indexOf(n.posto)>=0?'Oficial: fica entre parênteses, ex.: '+esc(n.posto)+'(IM).':'Praça: fica com hífen, ex.: '+esc(n.posto)+'-RM2-EL.')+'</div>':'')
   +(n.posto==='Outra Força'?'<label style="margin-top:8px">Posto e Força</label><input class="in" id="ncf" maxlength="20" autocapitalize="characters" placeholder="Ex.: SD PMBA, CB EB, 1T FAB" value="'+esc(n.forca)+'">':'')
   +'<label style="margin-top:8px">Nome de guerra</label><input class="in" id="ncn" maxlength="30" autocapitalize="characters" placeholder="Ex.: FERREIRA" value="'+esc(n.nome)+'">'
   +(mb?'<label style="margin-top:8px">NIP <span class="t2">(opcional, só números)</span></label><input class="in" id="ncnip" inputmode="numeric" maxlength="8" placeholder="Ex.: 12345678" value="'+esc(n.nip)+'" oninput="this.value=this.value.replace(/\\D/g,\'\')">':'')
@@ -984,7 +984,7 @@ function outroMilSheet(erro){var n=NCAD,mb=POSTOS_MB.indexOf(n.posto)>=0;
 function ncLer(){var g=function(id){var e=$(id);return e?e.value.trim():null},v;
  if((v=g('ncq'))!==null)NCAD.quadro=v.toUpperCase().replace(/[^A-Z0-9\-]/g,'');if((v=g('ncf'))!==null)NCAD.forca=v.toUpperCase();
  if((v=g('ncn'))!==null)NCAD.nome=v.toUpperCase().replace(/\s+/g,' ');if((v=g('ncnip'))!==null)NCAD.nip=soDig(v)}
-function ncNome(){var n=NCAD;if(n.posto==='Civil')return 'CIVIL '+n.nome;if(n.posto==='Outra Força')return n.forca+' '+n.nome;return n.posto+(n.quadro?'('+n.quadro+')':'')+' '+n.nome}
+function ncNome(){var n=NCAD;if(n.posto==='Civil')return 'CIVIL '+n.nome;if(n.posto==='Outra Força')return n.forca+' '+n.nome;return montarPosto(n.posto,(n.quadro||'').replace(/^-+|-+$/g,''))+' '+n.nome}
 function ncConferir(){var n=NCAD;
  if(!n.posto)return outroMilSheet('Escolha o posto ou a graduação.');
  if(n.posto==='Outra Força'&&!n.forca)return outroMilSheet('Informe o posto e a Força (ex.: SD PMBA).');
@@ -2195,7 +2195,7 @@ function trMigrar(){if(AMB||!S||!S.acoes)return;var tr=S.acoes.filter(function(a
 function trPode(){var u=SESS&&SESS.usuario;return u?{ficha:!!u.lanca,ret:!!u.lanca,conf:!!u.aprova,cor:!!u.corrige}:{}}
 
 /* ---------- dados de treino (completos, nomes fictícios) ---------- */
-var TR_MIL=[['1ºSG TREINO ALFA','00000901'],['CB TREINO BRAVO','00000902'],['3ºSG TREINO CHARLIE','00000903'],['MN TREINO DELTA','00000904']];
+var TR_MIL=[['1SG TREINO ALFA','00000901'],['CB-SQ TREINO BRAVO','00000902'],['3SG-RM2-EL TREINO CHARLIE','00000903'],['MN TREINO DELTA','00000904']];
 function trBase(){var c=(SESS&&SESS.cad)||{},pins=c.pins||[],pin=pins.filter(function(p){return ((c.locs||{})[p]||[]).length})[0]||pins[0]||'PIN',ls=(c.locs||{})[pin]||['Localidade'];
  var ts=c.tipos||['Pesca'],tP=ts.indexOf('Pesca')>=0?'Pesca':ts[0],tE=ts.filter(function(t){return /Esporte/i.test(t)})[0]||ts[1]||tP;
  var en=(c.enq||[]).map(function(e){return e[0]}).filter(String);
@@ -2459,8 +2459,8 @@ TELAS.treinoret=function(){var t=TREINO,h='<main><div style="height:4px"></div><
 })();
 
 /* ================= 2.9.0 ================= */
-/* VERSAO-PAGINA:2.9.0 */
-VERSAO_PAGINA='2.9.0';MOTOR_MIN='2.9.0';
+/* VERSAO-PAGINA:2.9.1 */
+VERSAO_PAGINA='2.9.1';MOTOR_MIN='2.9.1';
 var ART16='RLESTA Art. 16, I';
 function raizNIp(l,k){var x=(l||[])[k];return x&&x.mesma>=0&&x.mesma<k?x.mesma:k}
 (function(){
@@ -2528,14 +2528,14 @@ TELAS.gest=function(){var u=SESS.usuario;if(!u.gestor){VIEW='main';return TELAS.
  var L=GEST.l,cont={ativos:L.filter(function(o){return o.ativo}).length,inativos:L.filter(function(o){return !o.ativo}).length,dest:L.filter(function(o){return o.ativo&&!o.d.trip}).length,sem:L.filter(function(o){return o.ativo&&o.codigo!=='ativo'}).length,todos:L.length};
  h+='<div class="card col"><input class="in" placeholder="Buscar por nome, posto ou NIP" value="'+esc(GEST.busca)+'" oninput="GEST.busca=this.value;gestLista()"><div class="row" style="flex-wrap:wrap;gap:6px">'
   +[['ativos','Ativos'],['inativos','Inativos'],['dest','Destacados'],['sem','Sem código'],['todos','Todos']].map(function(f){return '<button class="tag'+(GEST.filtro===f[0]?' on':'')+'" onclick="GEST.filtro=\''+f[0]+'\';render()">'+f[1]+' ('+cont[f[0]]+')</button>'}).join('')+'</div></div>'
-  +'<button class="btn pri" onclick="gestNovo()">+ NOVO OPERADOR</button><div id="glista">'+gestListaHTML()+'</div>'
+  +'<button class="btn pri" onclick="gestNovo()">+ NOVO OPERADOR</button><div class="hint" style="margin:8px 4px 0">Nomes em ordem alfabética em cada posto ou graduação.</div><div id="glista">'+gestListaHTML()+'</div>'
   +'<div class="hint" style="margin-top:10px">O código de acesso é gerado só pelo Administrador, na planilha. '+(u.total?'Como Administrador, você altera qualquer linha (inclusive a dos gestores).':'Você não altera a sua própria linha, a de outro gestor nem a do Administrador.')+'</div>'
   +'<button class="btn back" onclick="history.back()">Voltar à tela de abertura</button></main>';
  return h};
 function gestListaHTML(){var q=norm(GEST.busca.trim()),qd=GEST.busca.replace(/\D/g,'');
  var l=(GEST.l||[]).filter(function(o){var f=GEST.filtro;if(f==='ativos'&&!o.ativo)return false;if(f==='inativos'&&o.ativo)return false;if(f==='dest'&&!(o.ativo&&!o.d.trip))return false;if(f==='sem'&&!(o.ativo&&o.codigo!=='ativo'))return false;
   if(!q)return true;return norm(o.posto+' '+o.nome+' '+o.nomeComp).indexOf(q)>=0||(qd&&o.nip.indexOf(qd)>=0)});
- l.sort(function(a,b){return (b.d.total-a.d.total)||(b.d.gestor-a.d.gestor)||a.nome.localeCompare(b.nome)});
+ l.sort(cmpMil);
  if(!l.length)return '<div class="hint" style="margin:10px 4px">Nenhum operador neste filtro.</div>';
  return l.map(function(o){var eu=o.nip===GEST.eu;return '<button class="gop'+(o.ativo?'':' in')+(o.trava?' lk':'')+'" onclick="gestAbrir(\''+o.nip+'\')"><div class="t1">'+gRot(o)+(eu?' <span class="t2">(você)</span>':'')+'</div>'+gTags(o)+(o.trava?'<div class="t2" style="margin-top:5px">🔒 '+esc(o.trava)+'</div>':'')+'</button>'}).join('')}
 function gestLista(){var e=$('glista');if(e)e.innerHTML=gestListaHTML()}
@@ -2872,6 +2872,34 @@ estConsMil=function(P){var D=EST.dados,q=estNorm(EST.qMil),qd=String(EST.qMil||'
  return '<section class="ec w2"><div class="eh"><h3><i aria-hidden="true"></i>Consulta por militar</h3><span class="ep n">acesso restrito</span></div><div class="row"><input class="in" style="flex:1" list="dlmil" placeholder="Nome de guerra ou NIP" value="'+esc(EST.qMil)+'" onkeydown="if(event.key===\'Enter\'){EST.qMil=this.value;EST.milK=null;render()}"><button class="btn pri sm" onclick="EST.qMil=this.previousElementSibling.value;EST.milK=null;render()">Consultar</button></div><datalist id="dlmil">'+Object.keys(nomes).sort().map(function(n){return '<option value="'+esc(n)+'">'}).join('')+'</datalist>'+corpo+'<div class="hint" style="margin-top:6px">Dias em missão e em cada PIN, no período escolhido acima. O mesmo NIP é o mesmo militar, mesmo depois de promoção.</div></section>'};
 
 (function(){var _g=TELAS.gest;TELAS.gest=function(){var h=_g();return typeof comManual==='function'?comManual(h,'gestor.html','Manual do gestor de cadastro'):h}})();
+
+/* ---------- 2.9.1: posto/graduação + complemento (oficial: CT(IM); praça: 3SG-RM2-EL; SC sem complemento) ---------- */
+var P_OFI=['CMG','CF','CC','CT','1T','2T','GM'],P_PRA=['SO','1SG','2SG','3SG','CB','MN','MNE','SD'],P_ALL=P_OFI.concat(P_PRA,['SC']),P_LONG=P_ALL.slice().sort(function(a,b){return b.length-a.length});
+function grupoPosto(b){return P_OFI.indexOf(b)>=0?'ofi':P_PRA.indexOf(b)>=0?'pra':b==='SC'?'sc':''}
+function montarPosto(b,c){var g=grupoPosto(b);c=c||'';if(!g)return '';if(!c||g==='sc')return b;return g==='ofi'?b+'('+c+')':b+'-'+c}
+function separarPosto(t){var s=String(t==null?'':t).toUpperCase().replace(/\s+/g,'').replace(/[º°ª]/g,'');if(!s)return null;
+ for(var i=0;i<P_LONG.length;i++){var b=P_LONG[i];if(s.indexOf(b)!==0)continue;var r=s.slice(b.length);if(r==='')return {base:b,comp:'',texto:b};
+  var m=/^\((.+)\)$/.exec(r)||/^-(.+)$/.exec(r);if(!m||!/^[A-Z0-9]+(-[A-Z0-9]+)*$/.test(m[1])||m[1].length>15||b==='SC')continue;return {base:b,comp:m[1],texto:montarPosto(b,m[1])}}
+ return null}
+function ordemPosto(t){var p=separarPosto(t),i=p?P_ALL.indexOf(p.base):-1;return i<0?99:i}
+function cmpMil(a,b){return (ordemPosto(a.posto)-ordemPosto(b.posto))||String(a.nome).localeCompare(String(b.nome),'pt-BR',{sensitivity:'base'})}
+(function(){
+ var _gf=gestForm;gestForm=function(o){var F=_gf(o),p=o.pp||separarPosto(o.posto);F.base=p?p.base:'';F.comp=p?p.comp:'';F.pfora=!p&&!!o.posto;return F};
+ var _gn=gestNovo;gestNovo=function(){_gn();if(GEST.f){GEST.f.base='';GEST.f.comp='';GEST.f.pfora=false}};
+ var _tg=TELAS.gestop;TELAS.gestop=function(){var h=_tg(),F=GEST.f;if(!F||VIEW!=='gestop')return h;
+  var o=GEST.novo?null:gestOp(GEST.sel),ro=!!(o&&o.trava),dis=ro?' disabled':'',sc=F.base==='SC'||!F.base;
+  var op=function(l){return l.map(function(p){return '<option'+(p===F.base?' selected':'')+'>'+p+'</option>'}).join('')};
+  var nv='<div><label>Posto / graduação</label><select class="in" id="gpbase"'+dis+' onchange="gPBase(this.value)"><option value="">Escolha</option><optgroup label="Oficiais">'+op(P_OFI)+'</optgroup><optgroup label="Praças">'+op(P_PRA)+'</optgroup><optgroup label="Servidor civil">'+op(['SC'])+'</optgroup></select></div>'
+   +'<div><label>Corpo / quadro / especialidade / habilitação <span class="t2">(opcional)</span></label><input class="in" id="gpcomp" maxlength="15" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase"'+(ro||sc?' disabled':'')+' placeholder="'+gPPh()+'" value="'+esc(F.comp)+'" oninput="gPComp(this)"></div>'
+   +'<div class="hint" id="gpfmt" style="margin-top:-4px">'+gPFmt()+'</div>'
+   +(F.pfora?'<div class="erro">Na planilha está “'+esc(F.posto)+'”, fora do padrão. Escolha o posto ou graduação e o complemento.</div>':'');
+  return h.replace(/<div><label>Posto \/ graduação<\/label><select[\s\S]*?<\/select><\/div>/,function(){return nv})};
+})();
+function gPPh(){var F=GEST.f,g=grupoPosto(F&&F.base);return g==='ofi'?'Ex.: IM, T, AA, RM1-IM':g==='pra'?'Ex.: SQ, RM2-EL':g==='sc'?'Servidor civil: sem complemento':'Escolha antes o posto ou graduação'}
+function gPFmt(){var F=GEST.f;if(!F||!F.base)return 'Oficial: CT(IM), CMG(RM1-IM) · Praça: CB-SQ, 3SG-RM2-EL · Servidor civil: SC';return 'Fica na planilha: <b>'+esc(F.posto)+'</b>'}
+function gPAtu(){var F=GEST.f;F.posto=F.base?montarPosto(F.base,F.comp.replace(/-+$/,'')):'';F.pfora=false;var e=$('gpfmt');if(e)e.innerHTML=gPFmt();var c=$('gpcomp');if(c){c.disabled=!F.base||F.base==='SC';c.placeholder=gPPh();if(c.disabled&&c.value){c.value=''}}gestConf()}
+function gPBase(v){var F=GEST.f;F.base=v;if(v==='SC'||!v)F.comp='';gPAtu()}
+function gPComp(el){var v=el.value.toUpperCase().replace(/[^A-Z0-9\-]/g,'').replace(/-{2,}/g,'-').replace(/^-+/,'');if(v!==el.value){var p=el.selectionStart;el.value=v;try{el.setSelectionRange(p,p)}catch(e){}}GEST.f.comp=v;gPAtu()}
 /* ---------- início ---------- */
 window.addEventListener('online',function(){render();atualizarDoMotor()});window.addEventListener('offline',function(){render()});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){navigator.serviceWorker.register('sw.js').catch(function(){})}
