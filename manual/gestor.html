@@ -29,11 +29,12 @@ footer{text-align:center;color:#5a6a85;font-size:13px;padding:10px}
 <ul><li><b>Busca</b> por nome, posto ou NIP.</li>
 <li><b>Filtros:</b> Ativos, Inativos, Destacados (Tripulante da CPBA = Não), Sem código (aguardando o Administrador) e Todos.</li>
 <li>Cada operador aparece como <b>POSTO NIP NOME</b>, com etiquetas dos direitos e da situação do código.</li>
+<li>A lista vem por <b>antiguidade</b> (posto ou graduação) e, em cada posto ou graduação, em ordem alfabética.</li>
 <li>Com <b>🔒</b>: a sua própria linha, a de outro gestor e a do Administrador. Elas só são alteradas pelo Administrador.</li></ul>
 <div class="fig"><figure><img src="fig/g01-lista.jpg" alt="Lista de operadores" loading="lazy"><figcaption>Lista de operadores</figcaption></figure><figure><img src="fig/g07-inativos.jpg" alt="Filtro Inativos" loading="lazy"><figcaption>Filtro Inativos</figcaption></figure></div></section>
 <section id="s3"><h2><span class="n">3</span>Alterar direitos e dados</h2>
 <ol><li>Toque no operador. Abre a ficha dele: NIP (travado), posto, nome de guerra, nome completo (opcional), situação, direitos, código de acesso (só a situação) e histórico.</li>
-<li>Mude o que for preciso: posto (promoção), nome, <b>Tripulante da CPBA</b> (Não = destacado), <b>Lançamento de Ação de IN</b>, <b>Conferente</b>, <b>Corretor</b>, <b>Estatísticas</b> e <b>Consulta por militar</b>.</li>
+<li>Mude o que for preciso: posto ou graduação (promoção), complemento, nome, <b>Tripulante da CPBA</b> (Não = destacado), <b>Lançamento de Ação de IN</b>, <b>Conferente</b>, <b>Corretor</b>, <b>Estatísticas</b> e <b>Consulta por militar</b>.</li>
 <li>Toque em <span class="btn">REVISAR E CONFIRMAR ALTERAÇÕES</span>. Aparece a tabela <b>Antes → Depois</b>, com o aviso “Nada foi gravado ainda”.</li>
 <li>Toque em <span class="btn">Confirmar e gravar na planilha</span>. Aparece <b>✓ Gravado na planilha</b>.</li></ol>
 <div class="atencao">Se outra pessoa alterou o mesmo operador depois que você abriu a tela, o sistema avisa (“Este cadastro foi alterado por … ”) e não grava: recarregue a lista e faça de novo. Assim, uma alteração não apaga a outra.</div>
@@ -41,10 +42,19 @@ footer{text-align:center;color:#5a6a85;font-size:13px;padding:10px}
 <div class="fig"><figure><img src="fig/g02-operador.jpg" alt="Ficha do operador" loading="lazy"><figcaption>Ficha do operador</figcaption></figure><figure><img src="fig/g02b-direitos.jpg" alt="Direitos" loading="lazy"><figcaption>Direitos</figcaption></figure><figure><img src="fig/g03-confirmar.jpg" alt="Antes → depois" loading="lazy"><figcaption>Antes → depois</figcaption></figure><figure><img src="fig/g04-gravado.jpg" alt="Gravado na planilha" loading="lazy"><figcaption>Gravado na planilha</figcaption></figure></div></section>
 <section id="s4"><h2><span class="n">4</span>Incluir um operador</h2>
 <ol><li>Na lista, toque em <span class="btn">+ NOVO OPERADOR</span>.</li>
-<li>Digite o <b>NIP com os 8 algarismos</b>, incluindo o zero inicial (ex.: 09001234). Escolha o <b>posto</b> na lista e digite o <b>nome de guerra</b>. O nome completo é opcional.</li>
-<li>Confira a linha <b>“CB 09.0012.34 MOTA — confere?”</b>. Depois de gravado, o NIP só é alterado pelo Administrador.</li>
+<li>Digite o <b>NIP com os 8 algarismos</b>, incluindo o zero inicial (ex.: 09001234). Escolha o <b>posto ou graduação</b> na lista, preencha o <b>complemento</b> se houver (ver abaixo) e digite o <b>nome de guerra</b>. O nome completo é opcional.</li>
+<li>Confira a linha <b>“3SG-RM2-EL 09.0012.34 MOTA — confere?”</b>. Depois de gravado, o NIP só é alterado pelo Administrador.</li>
 <li>Os direitos começam com a <b>configuração inicial de segurança</b>: só Ativo e Tripulante da CPBA. Marque o que mais for necessário (por exemplo, Lançamento de Ação de IN).</li>
 <li>Toque em <span class="btn">REVISAR E GRAVAR</span> e confirme. O operador fica <b>sem código</b>: peça ao Administrador que gere o código pela planilha e o entregue ao militar.</li></ol>
+<h3>Posto ou graduação e complemento</h3>
+<p>São dois campos: o <b>posto ou graduação</b> (lista) e o <b>corpo / quadro / especialidade / habilitação</b> (opcional; só letras, números e hífen). O sistema junta os dois numa só célula da planilha e mostra o resultado em <b>Fica na planilha</b>:</p>
+<table><tr><th>Quem</th><th>Posto ou graduação</th><th>Complemento</th><th>Fica na planilha</th></tr>
+<tr><td>Oficiais (CMG, CF, CC, CT, 1T, 2T e GM)</td><td>CT</td><td>IM</td><td><b>CT(IM)</b> (entre parênteses)</td></tr>
+<tr><td></td><td>CMG</td><td>RM1-IM</td><td><b>CMG(RM1-IM)</b></td></tr>
+<tr><td>Praças (SO, 1SG, 2SG, 3SG, CB, MN, MNE e SD)</td><td>CB</td><td>SQ</td><td><b>CB-SQ</b> (com hífen)</td></tr>
+<tr><td></td><td>3SG</td><td>RM2-EL</td><td><b>3SG-RM2-EL</b></td></tr>
+<tr><td>Servidor civil</td><td>SC</td><td>(não tem)</td><td><b>SC</b></td></tr></table>
+<p>O complemento pode ser incluído ou alterado depois, a qualquer tempo, na ficha do operador. Se a ficha mostrar “fora do padrão”, escolha de novo o posto e o complemento e grave.</p>
 <div class="dica">NIP já cadastrado e inativo: o sistema avisa e leva ao filtro <b>Inativos</b> para reativar, em vez de criar outra linha.</div>
 <div class="fig"><figure><img src="fig/g05-novo.jpg" alt="Novo operador" loading="lazy"><figcaption>Novo operador</figcaption></figure></div></section>
 <section id="s5"><h2><span class="n">5</span>Desativar e reativar</h2>
